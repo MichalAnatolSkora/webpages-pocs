@@ -8,37 +8,41 @@
   const esc = s => String(s == null ? '' : s).replace(/[<>"]/g, c => ({ '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- produkty (przykładowe) ----------
-  const TYPES = { ebook: 'E-book', checklista: 'Checklista', poradnik: 'Poradnik', spotkanie: 'Spotkanie' };
+  const TYPES = { ebook: 'E-book', checklista: 'Checklista', poradnik: 'Poradnik', spotkanie: 'Spotkanie', bon: 'Bon podarunkowy' };
   const PRODUCTS = [
     { slug: 'jedna-szuflada', type: 'ebook', color: 'greige', price: 39, title: 'Zacznij od jednej szuflady', sub: 'Plan na pierwszy tydzień porządków', file: '48 stron, PDF',
       desc: 'Krok po kroku przez pierwszą szufladę, szafkę i półkę. Bez wielkiego sprzątania na raz.',
       inside: ['7 dni, po 15 minut dziennie', 'Jak zdecydować, co zostaje, a co znajdzie nowy dom', 'Proste systemy, które da się utrzymać', 'Checklista do wydruku'] },
-    { slug: 'kuchnia', type: 'ebook', color: 'yellow', price: 49, title: 'Kuchnia, która pracuje dla Ciebie', sub: 'Organizacja kuchni i spiżarni', file: '64 strony, PDF',
+    { slug: 'kuchnia', type: 'ebook', color: 'light', price: 49, title: 'Kuchnia, która pracuje dla Ciebie', sub: 'Organizacja kuchni i spiżarni', file: '64 strony, PDF',
       desc: 'Strefy, zapasy i szafki ułożone tak, żeby gotowanie szło szybciej, a zakupy się nie dublowały.',
       inside: ['Podział kuchni na strefy', 'Spiżarnia i zapasy bez marnowania', 'Co warto kupić, a czego nie trzeba', 'Plan na jeden weekend'] },
-    { slug: 'szafa', type: 'ebook', color: 'pink', price: 49, title: 'Szafa bez „nie mam co włożyć”', sub: 'Garderoba krok po kroku', file: '56 stron, PDF',
+    { slug: 'szafa', type: 'ebook', color: 'greige', price: 49, title: 'Szafa bez „nie mam co włożyć”', sub: 'Garderoba krok po kroku', file: '56 stron, PDF',
       desc: 'Jak przejrzeć ubrania bez wyrzutów sumienia i ułożyć szafę, w której wszystko widać.',
       inside: ['Selekcja w czterech krokach', 'Składanie i wieszanie, które ma sens', 'Pudełka na rzeczy sezonowe', 'Co zrobić z ubraniami, które odchodzą'] },
-    { slug: '15-minut', type: 'checklista', color: 'blue', price: 19, title: '15 minut dziennie', sub: 'Checklista na 30 dni', file: '30 kart do druku, PDF',
+    { slug: '15-minut', type: 'checklista', color: 'light', price: 19, title: '15 minut dziennie', sub: 'Checklista na 30 dni', file: '30 kart do druku, PDF',
       desc: 'Codziennie jedno małe zadanie. Po trochę, systematycznie, bez zrywów.',
       inside: ['30 zadań po 15 minut', 'Karta postępów na lodówkę', 'Wersja do druku i na telefon'] },
     { slug: 'przeprowadzka', type: 'checklista', color: 'greige', price: 19, title: 'Przeprowadzka bez chaosu', sub: 'Checklista na 6 tygodni', file: '12 stron, PDF',
       desc: 'Co zrobić tydzień po tygodniu, żeby w nowym mieszkaniu od pierwszego dnia wszystko miało swoje miejsce.',
       inside: ['Plan na sześć tygodni', 'Opisy kartonów do wydruku', 'Lista rzeczy na pierwszą noc'] },
-    { slug: 'swieta', type: 'checklista', color: 'yellow', price: 15, title: 'Odgracanie przed świętami', sub: 'Checklista na grudzień', file: '8 stron, PDF',
+    { slug: 'swieta', type: 'checklista', color: 'light', price: 15, title: 'Odgracanie przed świętami', sub: 'Checklista na grudzień', file: '8 stron, PDF',
       desc: 'Zanim przyjadą goście: kuchnia, przedpokój i jedna szafa na prezenty. Bez maratonu w Wigilię.',
       inside: ['Plan na trzy tygodnie', 'Lista „co wynieść przed świętami”', 'Miejsce na prezenty i ozdoby'] },
-    { slug: 'body-doubling', type: 'poradnik', color: 'pink', price: 29, title: 'Body doubling w domu', sub: 'Jak sprzątać we dwoje, także online', file: '24 strony, PDF',
+    { slug: 'body-doubling', type: 'poradnik', color: 'greige', price: 29, title: 'Body doubling w domu', sub: 'Jak sprzątać we dwoje, także online', file: '24 strony, PDF',
       desc: 'Czym jest body doubling, dlaczego działa i jak umówić się na wspólne porządki z kimś bliskim albo przez internet.',
       inside: ['Jak to działa i dla kogo jest', 'Przebieg pierwszej sesji', 'Zasady, które pomagają nie przerywać'] },
-    { slug: 'adhd', type: 'poradnik', color: 'greige', price: 29, title: 'Porządek przy ADHD', sub: 'Małe kroki zamiast wielkich planów', file: '32 strony, PDF',
+    { slug: 'adhd', type: 'poradnik', color: 'light', price: 29, title: 'Porządek przy ADHD', sub: 'Małe kroki zamiast wielkich planów', file: '32 strony, PDF',
       desc: 'Systemy, które wybaczają gorsze dni: rzeczy na widoku, krótkie zadania i mniej decyzji.',
       inside: ['Dlaczego wielkie plany nie działają', 'Rzeczy na widoku zamiast szuflad bez dna', 'Jak wrócić po przerwie'] },
-    { slug: 'miejsce-na-rozmowe', type: 'spotkanie', color: 'pink', price: 60, title: 'Miejsce na rozmowę', sub: 'Bałagan bez tabu', file: '',
+    { slug: 'miejsce-na-rozmowe', type: 'spotkanie', color: 'blush', price: 60, title: 'Miejsce na rozmowę', sub: 'Bałagan bez tabu', file: '',
       time: '18:00–20:00', place: 'Wrocław, Nadodrze (dokładny adres w bilecie)',
       dates: [{ d: '2026-12-11', left: 5, of: 12 }, { d: '2027-01-15', left: 12, of: 12 }, { d: '2027-02-12', left: 12, of: 12 }],
       desc: 'Cykliczne spotkanie w małej grupie. Rozmawiamy o bałaganie bez wstydu, wymieniamy się sposobami i każda osoba wychodzi z jednym małym zadaniem na tydzień.',
       inside: ['Do 12 osób', 'Herbata i coś słodkiego', 'Jedno małe zadanie na tydzień', 'Bez oceniania'] },
+    { slug: 'bon', type: 'bon', color: 'light', price: 220, title: 'Bon podarunkowy', sub: 'Na wspólne robienie miejsca', file: 'PDF do wydruku, ważny 12 miesięcy',
+      amounts: [[220, 'jedna szuflada, szafka albo półka'], [450, 'pół dnia wspólnej pracy'], [650, 'jedno pomieszczenie od A do Z']],
+      desc: 'Prezent dla kogoś, kto od dawna mówi „muszę wreszcie ogarnąć szafę”. Bon dostaniesz na maila od razu po płatności. Możesz go wydrukować albo wysłać dalej.',
+      inside: ['Ważny 12 miesięcy', 'Termin osoba obdarowana ustala ze mną', 'Działa też na body doubling i konsultację online'] },
   ];
   const bySlug = Object.fromEntries(PRODUCTS.map(p => [p.slug, p]));
   const PAY = { blik: 'BLIK', p24: 'Przelewy24', card: 'Karta', wallet: 'Apple Pay / Google Pay' };
@@ -58,8 +62,10 @@
   const pad = n => String(n).padStart(2, '0');
   const today = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
   const isMeet = p => p.type === 'spotkanie';
+  const isBon = p => p.type === 'bon';
+  const unit = l => (isBon(bySlug[l.slug]) ? l.amt : bySlug[l.slug].price);
   const cartCount = () => S.cart.reduce((n, l) => n + l.qty, 0);
-  const cartTotal = () => S.cart.reduce((n, l) => n + bySlug[l.slug].price * l.qty, 0);
+  const cartTotal = () => S.cart.reduce((n, l) => n + unit(l) * l.qty, 0);
   const emailOk = v => /^\S+@\S+\.\S+$/.test(v);
 
   // ---------- logo i ikony ----------
@@ -140,14 +146,14 @@
         <span class="pc__t">${esc(p.title)}</span>
         ${isMeet(p) ? `<span class="pc__when">Najbliżej: ${fmtDay(nextDate(p).d)}</span>` : ''}
       </a>
-      <p class="pc__row"><span class="pc__price">${zl(p.price)}</span>${isMeet(p)
-        ? `<a class="pc__btn" href="produkt.html?p=${p.slug}">Wybierz termin</a>`
+      <p class="pc__row"><span class="pc__price">${isBon(p) ? 'od ' : ''}${zl(p.price)}</span>${isMeet(p) || isBon(p)
+        ? `<a class="pc__btn" href="produkt.html?p=${p.slug}">${isBon(p) ? 'Wybierz kwotę' : 'Wybierz termin'}</a>`
         : `<button class="pc__btn${inCart ? ' is-in' : ''}" type="button" data-add="${p.slug}">${inCart ? 'W koszyku' : 'Do koszyka'}</button>`}</p>
     </li>`;
   }
-  const fileRow = slug => {
+  const fileRow = (slug, amt) => {
     const p = bySlug[slug];
-    return `<li class="dl__row"><span class="dl__img">${cover(p)}</span><span class="dl__t"><b>${esc(p.title)}</b><small>${TYPES[p.type]} · ${esc(p.file)}</small></span><a class="pc__btn" href="#pobierz" data-dl="${p.slug}">Pobierz PDF</a></li>`;
+    return `<li class="dl__row"><span class="dl__img">${cover(p)}</span><span class="dl__t"><b>${esc(p.title)}${amt ? ` · ${zl(amt)}` : ''}</b><small>${TYPES[p.type]} · ${esc(p.file)}</small></span><a class="pc__btn" href="#pobierz" data-dl="${p.slug}">${isBon(p) ? 'Pobierz bon' : 'Pobierz PDF'}</a></li>`;
   };
 
   // kod biletu narysowany jak kod QR (makieta, nie da się go zeskanować)
@@ -198,11 +204,12 @@
     toastTimer = setTimeout(() => t.classList.remove('is-on'), 3400);
   }
 
-  function addToCart(slug, qty = 1, date = null) {
+  function addToCart(slug, qty = 1, date = null, amt = null) {
     const p = bySlug[slug];
-    const line = S.cart.find(l => l.slug === slug && (l.date || null) === date);
-    if (line) { if (isMeet(p)) line.qty = Math.min(line.qty + qty, 6); }
-    else S.cart.push({ slug, qty: isMeet(p) ? qty : 1, date });
+    const many = isMeet(p) || isBon(p);
+    const line = S.cart.find(l => l.slug === slug && (l.date || null) === date && (l.amt || null) === amt);
+    if (line) { if (many) line.qty = Math.min(line.qty + qty, 6); }
+    else S.cart.push({ slug, qty: many ? qty : 1, date, amt });
     save();
     renderHeader();
     toast(`W koszyku: ${p.title}`, 'koszyk.html', 'Zobacz koszyk');
@@ -226,7 +233,7 @@
 
   // ---------- strona główna ----------
   function home() {
-    $('#shop-strip').innerHTML = ['jedna-szuflada', '15-minut', 'miejsce-na-rozmowe', 'kuchnia'].map(s => card(bySlug[s])).join('');
+    $('#shop-strip').innerHTML = ['jedna-szuflada', '15-minut', 'miejsce-na-rozmowe', 'bon'].map(s => card(bySlug[s])).join('');
     contactForm();
   }
 
@@ -292,7 +299,7 @@
   // ---------- produkt ----------
   function product() {
     const p = bySlug[new URLSearchParams(location.search).get('p')] || PRODUCTS[0];
-    const meet = isMeet(p);
+    const meet = isMeet(p), bon = isBon(p), many = meet || bon;
     document.title = `${p.title} — Sklep Zrób Miejsce`;
     const box = $('#pd');
     box.innerHTML = `
@@ -301,31 +308,38 @@
         <p class="pd__type">${TYPES[p.type]}</p>
         <h1 class="pd__t">${esc(p.title)}</h1>
         <p class="pd__s">${esc(p.sub)}</p>
-        <p class="pd__price">${zl(p.price)}${meet ? ' <small>za osobę</small>' : ''}</p>
+        <p class="pd__price" id="pd-price">${zl(p.price)}${meet ? ' <small>za osobę</small>' : ''}</p>
         <p class="pd__desc">${esc(p.desc)}</p>
         ${meet ? `<fieldset class="dates"><legend>Termin</legend>${p.dates.map((x, i) => `
           <label class="date${x.left <= 5 ? ' is-few' : ''}"><input type="radio" name="date" value="${x.d}"${i === 0 ? ' checked' : ''}><span><b>${fmtDay(x.d)}, ${p.time}</b><small>${x.left < x.of ? `zostało ${x.left} z ${x.of} miejsc` : `${x.of} wolnych miejsc`}</small></span></label>`).join('')}
         </fieldset>` : ''}
+        ${bon ? `<fieldset class="dates"><legend>Kwota</legend>${p.amounts.map(([a, what], i) => `
+          <label class="date"><input type="radio" name="amt" value="${a}"${i === 0 ? ' checked' : ''}><span><b>${zl(a)}</b><small>${what}</small></span></label>`).join('')}
+        </fieldset>` : ''}
         <div class="pd__buy">
-          ${meet ? '<div class="qty" role="group" aria-label="Liczba biletów"><button type="button" data-q="-1" aria-label="Mniej biletów">−</button><output id="q" aria-live="polite">1</output><button type="button" data-q="1" aria-label="Więcej biletów">+</button></div>' : ''}
-          <button class="btn" type="button" id="buy">${meet ? 'Dodaj bilet do koszyka' : 'Do koszyka'}</button>
+          ${many ? `<div class="qty" role="group" aria-label="${meet ? 'Liczba biletów' : 'Liczba bonów'}"><button type="button" data-q="-1" aria-label="Mniej">−</button><output id="q" aria-live="polite">1</output><button type="button" data-q="1" aria-label="Więcej">+</button></div>` : ''}
+          <button class="btn" type="button" id="buy">${meet ? 'Dodaj bilet do koszyka' : bon ? 'Dodaj bon do koszyka' : 'Do koszyka'}</button>
           ${meet ? '' : '<span class="pd__instant">Pobierzesz od razu po płatności.</span>'}
         </div>
-        <h2 class="pd__h">${meet ? 'Na spotkaniu' : 'W środku'}</h2>
+        <h2 class="pd__h">${meet ? 'Na spotkaniu' : bon ? 'Warto wiedzieć' : 'W środku'}</h2>
         <ul class="pd__list">${p.inside.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <p class="pd__meta">${meet ? `${p.time} · ${esc(p.place)}` : `${esc(p.file)}. Plik dostaniesz od razu po płatności: na maila i na konto.`}</p>
       </div>`;
     let qty = 1;
     const chosen = () => meet ? $('input[name="date"]:checked', box).value : null;
-    const seats = () => (p.dates.find(x => x.d === chosen()) || { left: 6 }).left;
+    const seats = () => (meet ? (p.dates.find(x => x.d === chosen()) || { left: 6 }).left : 6);
+    const amount = () => (bon ? Number($('input[name="amt"]:checked', box).value) : null);
     box.addEventListener('click', e => {
       const b = e.target.closest('[data-q]');
       if (!b) return;
       qty = Math.max(1, Math.min(Math.min(6, seats()), qty + Number(b.dataset.q)));
       $('#q').textContent = qty;
     });
-    box.addEventListener('change', () => { if (meet) { qty = Math.min(qty, seats()); $('#q').textContent = qty; } });
-    $('#buy').addEventListener('click', () => addToCart(p.slug, qty, chosen()));
+    box.addEventListener('change', () => {
+      if (meet) { qty = Math.min(qty, seats()); $('#q').textContent = qty; }
+      if (bon) $('#pd-price').textContent = zl(amount());
+    });
+    $('#buy').addEventListener('click', () => addToCart(p.slug, qty, chosen(), amount()));
   }
 
   // ---------- koszyk ----------
@@ -342,9 +356,9 @@
           const p = bySlug[l.slug];
           return `<li class="line">
             <a class="line__img" href="produkt.html?p=${p.slug}" tabindex="-1">${cover(p)}</a>
-            <div class="line__main"><a class="line__t" href="produkt.html?p=${p.slug}">${esc(p.title)}</a><p class="line__s">${isMeet(p) ? `Bilet · ${fmtDay(l.date)}, ${p.time}` : `${TYPES[p.type]} · ${esc(p.file)}`}</p></div>
-            ${isMeet(p) ? `<div class="qty qty--sm" role="group" aria-label="Liczba biletów"><button type="button" data-i="${i}" data-q="-1" aria-label="Mniej">−</button><output>${l.qty}</output><button type="button" data-i="${i}" data-q="1" aria-label="Więcej">+</button></div>` : '<span></span>'}
-            <span class="line__p">${zl(p.price * l.qty)}</span>
+            <div class="line__main"><a class="line__t" href="produkt.html?p=${p.slug}">${esc(p.title)}</a><p class="line__s">${isMeet(p) ? `Bilet · ${fmtDay(l.date)}, ${p.time}` : isBon(p) ? `${zl(l.amt)} · ${esc(p.file)}` : `${TYPES[p.type]} · ${esc(p.file)}`}</p></div>
+            ${isMeet(p) || isBon(p) ? `<div class="qty qty--sm" role="group" aria-label="Liczba"><button type="button" data-i="${i}" data-q="-1" aria-label="Mniej">−</button><output>${l.qty}</output><button type="button" data-i="${i}" data-q="1" aria-label="Więcej">+</button></div>` : '<span></span>'}
+            <span class="line__p">${zl(unit(l) * l.qty)}</span>
             <button class="line__x" type="button" data-rm="${i}" aria-label="Usuń: ${esc(p.title)}">×</button>
           </li>`;
         }).join('')}</ul>
@@ -412,7 +426,7 @@
         <h2>Twoje zamówienie</h2>
         <ul>${S.cart.map(l => {
           const p = bySlug[l.slug];
-          return `<li><span>${esc(p.title)}${l.qty > 1 ? ` × ${l.qty}` : ''}${l.date ? `<small>${fmtDay(l.date)}</small>` : ''}</span><b>${zl(p.price * l.qty)}</b></li>`;
+          return `<li><span>${esc(p.title)}${l.amt ? ` ${zl(l.amt)}` : ''}${l.qty > 1 ? ` × ${l.qty}` : ''}${l.date ? `<small>${fmtDay(l.date)}</small>` : ''}</span><b>${zl(unit(l) * l.qty)}</b></li>`;
         }).join('')}</ul>
         <p class="sum__row sum__row--total"><span>Razem</span><b class="sum__total">${zl(total)}</b></p>
       </aside>
@@ -457,7 +471,7 @@
       if (create) S.user = { name, email };
       S.orders.unshift({
         id, date: t, name, email, pm,
-        items: S.cart.map(l => ({ slug: l.slug, qty: l.qty, date: l.date || null, price: bySlug[l.slug].price })),
+        items: S.cart.map(l => ({ slug: l.slug, qty: l.qty, date: l.date || null, amt: l.amt || null, price: unit(l) })),
         total: cartTotal(),
       });
       S.cart = [];
@@ -481,7 +495,7 @@
     box.innerHTML = `
       <h1 class="h1--page">Dziękuję za zakup!</h1>
       <p class="sub">Zamówienie <b>${o.id}</b> z ${fmtDate(o.date)} jest opłacone (${PAY[o.pm]}). Potwierdzenie wysłałam na <b>${esc(o.email)}</b>.</p>
-      ${files.length ? `<h2 class="ok__h">Twoje pliki</h2><ul class="dl">${files.map(l => fileRow(l.slug)).join('')}</ul>` : ''}
+      ${files.length ? `<h2 class="ok__h">Twoje pliki</h2><ul class="dl">${files.map(l => fileRow(l.slug, l.amt)).join('')}</ul>` : ''}
       ${tickets.length ? `<h2 class="ok__h">Twoje bilety</h2><div class="tickets">${tickets.map(l => ticket(l, o)).join('')}</div>` : ''}
       <p class="ok__next">${onAccount ? 'Wszystko masz też na <a href="konto.html">swoim koncie</a>.' : 'Chcesz mieć pliki i bilety w jednym miejscu? <a href="konto.html">Załóż konto</a> na ten sam adres.'}</p>
       <a class="link" href="sklep.html">Wróć do sklepu</a>`;
@@ -550,7 +564,7 @@
     }
 
     const mine = S.orders.filter(o => o.email === S.user.email).sort((a, b) => b.date.localeCompare(a.date));
-    const files = [...new Set(mine.flatMap(o => o.items.filter(l => !isMeet(bySlug[l.slug])).map(l => l.slug)))];
+    const files = [...new Map(mine.flatMap(o => o.items.filter(l => !isMeet(bySlug[l.slug])).map(l => [l.slug + (l.amt || ''), l]))).values()];
     const tickets = mine.flatMap(o => o.items.filter(l => isMeet(bySlug[l.slug])).map(l => [l, o]));
     const first = S.user.name.split(' ')[0];
     const tabs = [['pliki', `Pliki (${files.length})`], ['bilety', `Bilety (${tickets.length})`], ['zamowienia', `Zamówienia (${mine.length})`], ['dane', 'Dane']];
@@ -561,7 +575,7 @@
       </div>
       <div class="tabs" role="tablist" aria-label="Konto">${tabs.map(([k, t], i) => `<button class="tab" role="tab" id="tab-${k}" aria-controls="panel-${k}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${t}</button>`).join('')}</div>
       <div class="panel" role="tabpanel" id="panel-pliki" aria-labelledby="tab-pliki">${files.length
-        ? `<ul class="dl">${files.map(fileRow).join('')}</ul>`
+        ? `<ul class="dl">${files.map(l => fileRow(l.slug, l.amt)).join('')}</ul>`
         : '<p class="panel__empty">Nie masz jeszcze plików. <a href="sklep.html">Zajrzyj do sklepu</a>.</p>'}</div>
       <div class="panel" role="tabpanel" id="panel-bilety" aria-labelledby="tab-bilety" hidden>${tickets.length
         ? `<div class="tickets">${tickets.map(([l, o]) => ticket(l, o)).join('')}</div>`
@@ -569,7 +583,7 @@
       <div class="panel" role="tabpanel" id="panel-zamowienia" aria-labelledby="tab-zamowienia" hidden>${mine.length
         ? `<table class="orders"><thead><tr><th>Numer</th><th>Data</th><th>Produkty</th><th>Płatność</th><th class="num">Kwota</th><th>Status</th></tr></thead><tbody>${mine.map(o => `
             <tr><td><a href="zamowienie.html?id=${o.id}">${o.id}</a></td><td>${fmtDate(o.date)}</td>
-            <td>${o.items.map(l => `${esc(bySlug[l.slug].title)}${l.qty > 1 ? ` × ${l.qty}` : ''}${l.date ? ` <small>${fmtDay(l.date)}</small>` : ''}`).join('<br>')}</td>
+            <td>${o.items.map(l => `${esc(bySlug[l.slug].title)}${l.amt ? ` ${zl(l.amt)}` : ''}${l.qty > 1 ? ` × ${l.qty}` : ''}${l.date ? ` <small>${fmtDay(l.date)}</small>` : ''}`).join('<br>')}</td>
             <td>${PAY[o.pm]}</td><td class="num">${zl(o.total)}</td><td class="status">opłacone</td></tr>`).join('')}</tbody></table>`
         : '<p class="panel__empty">Nie masz jeszcze zamówień.</p>'}</div>
       <div class="panel" role="tabpanel" id="panel-dane" aria-labelledby="tab-dane" hidden>
