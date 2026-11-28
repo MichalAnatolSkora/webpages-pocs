@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontakt — Zrób Miejsce</title>
+  <meta name="description" content="Umów rozmowę z Agnieszką. Formularz zgłoszeniowy, telefon, e-mail i Instagram.">
+  <meta name="theme-color" content="#F6F2EE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='%23fff' stroke='%231b1b2f' stroke-width='7'%3E%3Cellipse cy='-34' rx='15' ry='22'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(45)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(90)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(135)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(180)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(225)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(270)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='24' fill='%23FFDE59' stroke='%231b1b2f' stroke-width='7'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Bebas+Neue&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&text=ABCDEFGHIJKLMNOPQRSTUVWXYZ%C4%84%C4%86%C4%98%C5%81%C5%83%C3%93%C5%9A%C5%B9%C5%BB%20&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="contact">
+
+<a class="skip" href="#main">Przejdź do treści</a>
+<header class="top" id="top"></header>
+
+<main id="main">
+
+  <!-- v5: podstrona jako kolejna szuflada w tej samej komodzie -->
+  <section class="room" aria-labelledby="page-h">
+    <div class="wrap">
+      <p class="meta"><span>Kontakt</span><span>Zrób Miejsce</span></p>
+      <header class="room__head">
+        <h1 class="h1--page" id="page-h">Umów rozmowę</h1>
+        <p class="sub">Masz miejsce, które potrzebuje nowego pomysłu? Napisz, a porozmawiamy o tym, czego potrzebujesz.</p>
+      </header>
+      <div class="drawer drawer--page">
+        <div class="drawer__in">
+          <div class="tray tray--box contact__info w-5">
+            <p class="contact__me"><img src="media/agnieszka-twarz.jpg" width="255" height="255" alt=""><span>Odpisuję sama, zwykle w&nbsp;ciągu 2 dni roboczych.<b>Agnieszka</b></span></p>
+            <ul class="reach">
+              <li><span class="reach__k">Telefon</span><a class="reach__tel" href="tel:+48600000000">600 000 000</a></li>
+              <li><span class="reach__k">E-mail</span><a href="mailto:hej@przyklad.pl">hej@przyklad.pl</a></li>
+              <li><span class="reach__k">Instagram</span><a href="https://www.instagram.com/zrob_miejsce/" target="_blank" rel="noopener">@zrob_miejsce</a></li>
+              <li><span class="reach__k">Gdzie</span><span>Wrocław i okolice, dojazd do innych miast. Body doubling także online.</span></li>
+            </ul>
+          </div>
+          <div class="sheet tray tray--box w-7">
+            <form class="form" id="form" novalidate>
+              <fieldset class="q">
+                <legend>Gdzie robimy miejsce?</legend>
+                <div class="opts" id="spaces">
+                  <label class="opt"><input type="checkbox" name="space" value="Szuflada lub szafka"><span>Szuflada, szafka</span></label>
+                  <label class="opt"><input type="checkbox" name="space" value="Kuchnia i spiżarnia"><span>Kuchnia, spiżarnia</span></label>
+                  <label class="opt"><input type="checkbox" name="space" value="Szafa i garderoba"><span>Szafa, garderoba</span></label>
+                  <label class="opt"><input type="checkbox" name="space" value="Cały dom"><span>Cały dom</span></label>
+                  <label class="opt"><input type="checkbox" name="space" value="Przeprowadzka"><span>Przeprowadzka</span></label>
+                  <label class="opt"><input type="checkbox" name="space" value="Body doubling"><span>Body doubling</span></label>
+                  <label class="opt"><input type="checkbox" name="space" value="Biuro"><span>Biuro</span></label>
+                  <label class="opt"><input type="checkbox" name="space" value="Gastronomia"><span>Gastronomia</span></label>
+                </div>
+                <p class="err" id="err-space" hidden>Zaznacz przynajmniej jedno miejsce.</p>
+              </fieldset>
+
+              <fieldset class="q">
+                <legend>Dla kogo?</legend>
+                <div class="opts">
+                  <label class="opt"><input type="radio" name="who" value="dom" checked><span>Dla mnie</span></label>
+                  <label class="opt"><input type="radio" name="who" value="firma"><span>Dla firmy</span></label>
+                </div>
+                <label class="fld" id="company-fld" hidden><span>Nazwa firmy</span><input class="in" name="company" autocomplete="organization"></label>
+              </fieldset>
+
+              <div class="q row2">
+                <label class="fld"><span>Imię</span><input class="in" name="name" required autocomplete="given-name"></label>
+                <label class="fld"><span>Telefon albo e-mail</span><input class="in" name="reach" required autocomplete="email"></label>
+              </div>
+
+              <details class="more">
+                <summary>Dodaj kilka słów albo zdjęcia (nie musisz)</summary>
+                <label class="fld"><span>Kilka słów</span><textarea class="in" name="msg" rows="3" placeholder="np. kuchnia mnie przytłacza, a za dwa tygodnie przyjeżdżają goście"></textarea></label>
+                <label class="fld fld--file"><span>Zdjęcia</span><input type="file" name="photos" accept="image/*" multiple></label>
+              </details>
+
+              <label class="consent quizhint" id="quizhint" hidden><input type="checkbox" name="quiz" checked><span id="quizhint-t"></span></label>
+
+              <label class="consent"><input type="checkbox" name="ok" required><span>Zgadzam się na kontakt w sprawie zgłoszenia (<a href="#polityka">polityka prywatności</a>).</span></label>
+              <p class="err" id="err-main" hidden></p>
+              <button class="btn btn--wide" type="submit">Wyślij zgłoszenie</button>
+            </form>
+
+            <div class="done" id="done" hidden tabindex="-1">
+              <svg class="done__badge" aria-hidden="true"><use href="#badge"/></svg>
+              <p class="done__t">Dziękuję<span id="done-name"></span>!</p>
+              <p class="done__s">Zgłoszenie dotarło. Odezwę się w ciągu 2 dni roboczych.</p>
+              <button class="link link--btn" type="button" id="again">Wyślij kolejne</button>
+            </div>
+          </div>
+        </div>
+        <div class="drawer__front" aria-hidden="true"><span class="drawer__label">Kontakt</span><span class="drawer__pull"></span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot" id="foot"></footer>
+
+<script src="app.js"></script>
+</body>
+</html>

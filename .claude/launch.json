@@ -468,6 +468,12 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8180", "--directory", "zrob-miejsce/v4"],
       "port": 8180
+    },
+    {
+      "name": "zrob-miejsce-v5",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8181", "--directory", "zrob-miejsce/v5"],
+      "port": 8181
     }
   ]
 }

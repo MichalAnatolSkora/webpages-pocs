@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zrób Miejsce — Agnieszka Stojanowska, organizatorka przestrzeni · Wrocław</title>
+  <meta name="description" content="Odgracanie, organizacja przestrzeni i body doubling we Wrocławiu i online. Dla domu i dla firm. Agnieszka Stojanowska, Zrób Miejsce.">
+  <meta name="theme-color" content="#F6F2EE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='%23fff' stroke='%231b1b2f' stroke-width='7'%3E%3Cellipse cy='-34' rx='15' ry='22'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(45)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(90)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(135)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(180)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(225)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(270)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='24' fill='%23FFDE59' stroke='%231b1b2f' stroke-width='7'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Bebas+Neue&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&text=ABCDEFGHIJKLMNOPQRSTUVWXYZ%C4%84%C4%86%C4%98%C5%81%C5%83%C3%93%C5%9A%C5%B9%C5%BB%20&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="home">
+
+<a class="skip" href="#main">Przejdź do treści</a>
+<header class="top" id="top"></header>
+
+<main id="main">
+
+  <!-- v5: start jako szuflada z organizerem, widok z góry; każda przegródka to jedna rzecz -->
+  <section class="desk" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="drawer">
+        <div class="drawer__in">
+          <a class="tray tray--me" href="o-mnie.html">
+            <span class="tray__print"><img src="media/agnieszka-twarz.jpg" width="255" height="255" alt="Agnieszka Stojanowska, roześmiana, w okularach"></span>
+            <span class="tray__about">
+              <span class="tray__hi">Cześć, jestem Agnieszka!</span>
+              <span class="tray__txt">Organizatorka przestrzeni z Wrocławia. Robię miejsce w domach i firmach, bez oceniania i w Twoim tempie.</span>
+              <span class="tray__go">Poznaj mnie</span>
+            </span>
+          </a>
+          <div class="tray tray--hero">
+            <h1 id="hero-h"><span class="sr">Bałagan to nie wada charakteru, tylko brak miejsca.</span><span aria-hidden="true">Bałagan to<br><span class="fix"><span class="fix__strike"><s class="fix__old">wada charakteru</s><svg class="fix__line" viewBox="0 0 400 40" preserveAspectRatio="none"><path pathLength="1" d="M4 27C70 20 150 24 230 17C300 11 360 14 396 9"/></svg></span><span class="fix__new">brak miejsca!</span></span></span></h1>
+            <p class="tray__lead">Rzeczy nie mają jeszcze swojego miejsca. Pomogę Ci je znaleźć.</p>
+            <div class="btns"><a class="btn" href="kontakt.html">Umów rozmowę ze mną</a><a class="link" href="oferta.html">Zobacz ofertę</a></div>
+          </div>
+          <a class="tray tray--item tray--dom" href="oferta.html#dom"><svg class="ico" aria-hidden="true"><use href="ikony.svg#p-dom"/></svg><b>W domu</b><span>Kuchnia, szafa, cały dom</span><em>od 220 zł</em></a>
+          <a class="tray tray--item tray--online" href="oferta.html#online"><svg class="ico" aria-hidden="true"><use href="ikony.svg#p-online"/></svg><b>Online</b><span>Body doubling, konsultacje</span><em>od 90 zł</em></a>
+          <a class="tray tray--item tray--test" href="test.html"><span class="tray__icons" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="ikony.svg#t-zapas"/></svg><svg class="ico" aria-hidden="true"><use href="ikony.svg#t-sentyment"/></svg><svg class="ico" aria-hidden="true"><use href="ikony.svg#t-pozniej"/></svg><svg class="ico" aria-hidden="true"><use href="ikony.svg#t-bieg"/></svg></span><b>Jaki masz bałagan?</b><em>Test, 2 min</em></a>
+          <a class="tray tray--item tray--work" href="realizacje.html"><span class="tray__reels" aria-hidden="true"><img src="media/ig-rolka-garderoba.jpg" width="360" height="640" alt=""><img src="media/ig-rolka-biblioteczka.jpg" width="360" height="640" alt=""></span><b>Przed i po</b><span>Metamorfozy z Instagrama</span><em>Realizacje</em></a>
+          <a class="tray tray--item tray--firmy" href="oferta.html#firmy"><svg class="ico" aria-hidden="true"><use href="ikony.svg#p-firma"/></svg><b>W firmie</b><span>Biuro, gastronomia, magazyn</span><em>wycena</em></a>
+          <a class="tray tray--shop" href="sklep.html"><span class="tray__book" id="tray-book"></span><span class="tray__shop"><b>Sklep</b><span>E-booki, checklisty i bilety na „Miejsce na rozmowę”</span><em>od 15 zł</em></span></a>
+          <a class="tray tray--contact" href="kontakt.html"><b>Umów rozmowę</b><span>15 minut, bez zobowiązań. Napisz albo zadzwoń.</span><span class="tray__row"><span class="tray__tel">600 000 000</span><em>Napisz do mnie</em></span></a>
+        </div>
+        <div class="drawer__front" aria-hidden="true"><span class="drawer__label">Zrób Miejsce</span><span class="drawer__pull"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- opinia przykładowa, do podmiany na prawdziwą -->
+  <section class="s s--light s--short" aria-label="Opinia">
+    <div class="wrap">
+      <figure class="line-quote">
+        <blockquote>„Agnieszka ani razu nie dała mi odczuć, że mam bałagan. Po dwóch dniach kuchnia wreszcie działa.”</blockquote>
+        <figcaption>Magda, kuchnia i spiżarnia · <a href="realizacje.html">więcej opinii</a> · <a href="https://www.instagram.com/zrob_miejsce/" target="_blank" rel="noopener">@zrob_miejsce</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot" id="foot"></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
