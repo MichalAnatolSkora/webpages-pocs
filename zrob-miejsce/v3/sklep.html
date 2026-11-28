@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sklep — Zrób Miejsce</title>
+  <meta name="theme-color" content="#F6F2EE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='%23fff' stroke='%231b1b2f' stroke-width='7'%3E%3Cellipse cy='-34' rx='15' ry='22'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(45)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(90)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(135)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(180)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(225)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(270)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='24' fill='%23FFDE59' stroke='%231b1b2f' stroke-width='7'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&text=ZR%C3%93B%20MIEJSCE&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="shop">
+
+<a class="skip" href="#main">Przejdź do treści</a>
+<header class="top" id="top"></header>
+
+<main id="main">
+  <section class="s s--greige page" aria-labelledby="page-h">
+    <div class="wrap">
+      <p class="meta"><span>Sklep</span><span>Zrób Miejsce</span></p>
+      <h1 class="h1--page" id="page-h">Sklep</h1>
+      <p class="sub">E-booki, checklisty i poradniki pobierzesz od razu po zakupie, na maila i na konto. Bilety na spotkania „Miejsce na rozmowę — bałagan bez tabu” też będą na koncie.</p>
+      <div class="chips" id="filter" role="group" aria-label="Rodzaj produktu">
+        <button class="chip" type="button" data-k="" aria-pressed="true">Wszystko</button>
+        <button class="chip" type="button" data-k="ebook" aria-pressed="false">E-booki</button>
+        <button class="chip" type="button" data-k="checklista" aria-pressed="false">Checklisty</button>
+        <button class="chip" type="button" data-k="poradnik" aria-pressed="false">Poradniki</button>
+        <button class="chip" type="button" data-k="spotkanie" aria-pressed="false">Spotkania</button>
+        <button class="chip" type="button" data-k="bon" aria-pressed="false">Bony podarunkowe</button>
+      </div>
+      <ul class="products" id="products"></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="foot"></footer>
+
+<script src="app.js"></script>
+</body>
+</html>

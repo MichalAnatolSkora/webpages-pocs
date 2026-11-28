@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test: jaki jest Twój bałagan? — Zrób Miejsce</title>
+  <meta name="description" content="6 pytań, 2 minuty. Sprawdź, skąd bierze się Twój bałagan, i dostań porady, od czego zacząć.">
+  <meta name="theme-color" content="#F6F2EE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='%23fff' stroke='%231b1b2f' stroke-width='7'%3E%3Cellipse cy='-34' rx='15' ry='22'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(45)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(90)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(135)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(180)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(225)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(270)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='24' fill='%23FFDE59' stroke='%231b1b2f' stroke-width='7'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Bebas+Neue&family=Caveat:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&text=ZR%C3%93B%20MIEJSCE&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="quiz">
+
+<a class="skip" href="#main">Przejdź do treści</a>
+<header class="top" id="top"></header>
+
+<main id="main">
+
+  <!-- test podpatrzony na clutterbug.me; rodzaje bałaganu, pytania i porady są własne -->
+  <section class="s s--light has-flower quiz-s" aria-labelledby="page-h">
+    <svg class="flower" viewBox="-120 -120 240 240" aria-hidden="true"><g><ellipse cy="-62" rx="25" ry="40" transform="rotate(0)"/><ellipse cy="-62" rx="25" ry="40" transform="rotate(36)"/><ellipse cy="-62" rx="25" ry="40" transform="rotate(72)"/><ellipse cy="-62" rx="25" ry="40" transform="rotate(108)"/><ellipse cy="-62" rx="25" ry="40" transform="rotate(144)"/><ellipse cy="-62" rx="25" ry="40" transform="rotate(180)"/><ellipse cy="-62" rx="25" ry="40" transform="rotate(216)"/><ellipse cy="-62" rx="25" ry="40" transform="rotate(252)"/><ellipse cy="-62" rx="25" ry="40" transform="rotate(288)"/><ellipse cy="-62" rx="25" ry="40" transform="rotate(324)"/></g><circle r="42"/></svg>
+    <div class="wrap">
+      <p class="meta"><span>Test</span><span>Zrób Miejsce</span></p>
+      <div class="quiz" id="quiz">
+        <div class="quiz__intro">
+          <p class="quiz__icons" aria-hidden="true"><svg class="ico"><use href="ikony.svg#t-zapas"/></svg><svg class="ico"><use href="ikony.svg#t-sentyment"/></svg><svg class="ico"><use href="ikony.svg#t-pozniej"/></svg><svg class="ico"><use href="ikony.svg#t-bieg"/></svg></p>
+          <h1 class="h1--page" id="page-h">Jaki jest Twój bałagan?</h1>
+          <p class="sub">6 pytań, 2 minuty. Wybieraj to, co jest najbliżej prawdy. Nie ma złych odpowiedzi, a wynik zostaje między nami.</p>
+          <div class="quiz__bar" aria-hidden="true"><span style="width:0"></span></div>
+          <button class="btn" type="button" data-go="start">Zaczynamy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s s--greige scallop s--top" aria-labelledby="types-h">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <h2 id="types-h">Cztery rodzaje bałaganu</h2>
+          <p class="sub">Zwykle masz w sobie trochę każdego. Każdy da się ogarnąć, tylko trochę innym sposobem.</p>
+        </div>
+      </div>
+      <ul class="types" id="types"></ul>
+      <figure class="her">
+        <img class="her__img" src="media/agnieszka-twarz.jpg" width="255" height="255" alt="">
+        <blockquote class="her__q">„Bałagan czy BAŁAAAGAN? Każdy da się ogarnąć. Zaczynamy od tego, który masz Ty.”</blockquote>
+        <figcaption class="her__by">Agnieszka Stojanowska, Zrób Miejsce</figcaption>
+        <a class="link her__link" href="o-mnie.html">Poznaj mnie</a>
+      </figure>
+    </div>
+  </section>
+
+  <div id="cta"></div>
+
+</main>
+
+<footer class="foot" id="foot"></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
