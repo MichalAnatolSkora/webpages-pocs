@@ -133,20 +133,28 @@
         <svg class="foot__badge" aria-hidden="true"><use href="#badge"/></svg>
         <div class="foot__who"><p class="foot__name">Zrób Miejsce</p><p>Agnieszka Stojanowska<br>organizatorka przestrzeni, Wrocław</p></div>
       </div>
-      <nav class="foot__nav" aria-label="Stopka">
+      <nav class="foot__col" aria-label="Strona">
+        <p class="foot__h">Strona</p>
         <a href="o-mnie.html">O mnie</a>
         <a href="oferta.html">Oferta</a>
         <a href="realizacje.html">Realizacje</a>
         <a href="test.html">Test: jaki masz bałagan?</a>
-        <a href="sklep.html">Sklep</a>
-        <a href="konto.html">Konto</a>
       </nav>
-      <ul class="foot__reach">
-        <li><a href="tel:+48600000000">600 000 000</a></li>
-        <li><a href="mailto:hej@przyklad.pl">hej@przyklad.pl</a></li>
-        <li><a href="https://www.instagram.com/zrob_miejsce/" target="_blank" rel="noopener">@zrob_miejsce</a></li>
-      </ul>
-      <p class="foot__c">© 2026 Zrób Miejsce · <a href="#regulamin" id="regulamin">Regulamin</a> · <a href="#polityka" id="polityka">Polityka prywatności</a> · płatności: Przelewy24, BLIK, karty · ikony: <a href="https://www.streamlinehq.com/" target="_blank" rel="noopener">Streamline</a>, licencja <a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener">CC BY 4.0</a></p>
+      <nav class="foot__col" aria-label="Sklep i konto">
+        <p class="foot__h">Sklep</p>
+        <a href="sklep.html">E-booki i bilety</a>
+        <a href="konto.html">Konto</a>
+        <a href="#regulamin" id="regulamin">Regulamin</a>
+        <a href="#polityka" id="polityka">Polityka prywatności</a>
+      </nav>
+      <div class="foot__col foot__col--contact">
+        <p class="foot__h">Kontakt</p>
+        <a class="foot__tel" href="tel:+48600000000">600 000 000</a>
+        <a href="mailto:hej@przyklad.pl">hej@przyklad.pl</a>
+        <a href="https://www.instagram.com/zrob_miejsce/" target="_blank" rel="noopener">@zrob_miejsce</a>
+      </div>
+      <div class="foot__base"><p class="foot__c">© 2026 Zrób Miejsce · Wrocław</p>
+      <p class="foot__credit">Płatności: Przelewy24, BLIK, karty · Ikony: <a href="https://www.streamlinehq.com/" target="_blank" rel="noopener">Streamline</a>, licencja <a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener">CC BY 4.0</a></p></div>
     </div>
     <p class="foot__orn" aria-hidden="true"><svg><use href="#daisy-line"/></svg></p>
     <p class="foot__mega" aria-hidden="true">Zrób Miejsce</p>`;

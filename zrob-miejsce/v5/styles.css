@@ -1427,3 +1427,38 @@ a.tray--contact:hover { background: var(--blue-d); }
   .tray__face { width: 56px; height: 56px; }
   .tray--cta .tray__row { grid-column: 1 / -1; }
 }
+
+/* =====================================================================
+   stopka jak ostatnia szuflada komody: dane Agnieszki i trzy przegródki
+   z linkami, pod spodem drobny druk w dwóch częściach i wielki napis
+   ===================================================================== */
+.foot { padding: 48px 0 28px; }
+.foot__grid { grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.foot__brand { align-self: center; padding-right: 20px; }
+.foot__brand .foot__badge { width: 96px; height: 96px; flex: none; }
+.foot__who .foot__name { margin-bottom: 6px; font-size: 17px; }
+.foot__who p { font-size: 15px; line-height: 1.45; }
+.foot__col { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 20px 20px; background: #F7F2EC; border: 5px solid #FFFDFB; border-radius: 12px; box-shadow: 0 0 0 1px rgba(29, 31, 69, .08), inset 0 0 0 1px rgba(29, 31, 69, .06); }
+.foot__grid .foot__col a { font-size: 15.5px; line-height: 1.35; text-decoration: none; color: var(--ink); border-bottom: 1px solid transparent; }
+.foot__grid .foot__col a:hover { color: var(--blue); border-bottom-color: currentColor; }
+.foot__h { margin: 0 0 4px; font-family: var(--f-cond); font-weight: 600; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--blue); }
+.foot__grid .foot__col .foot__tel { margin-bottom: 2px; font-family: var(--f-disp); font-size: 30px; line-height: 1; letter-spacing: .02em; color: var(--blue); }
+.foot__base { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 10px; padding-top: 16px; border-top: 1px solid rgba(29, 31, 69, .14); }
+.foot__base p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.foot__base .foot__c { grid-column: auto; width: auto; margin: 0; padding: 0; border: 0; }
+.foot__credit a { color: inherit; }
+.foot__orn { margin-top: 30px; }
+
+@media (max-width: 1080px) {
+  .foot__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .foot__brand { grid-column: 1 / -1; padding: 0 0 8px; }
+}
+@media (max-width: 760px) {
+  .foot { padding-top: 36px; }
+  .foot__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .foot__brand .foot__badge { width: 72px; height: 72px; }
+  .foot__col { padding: 14px 14px 16px; border-width: 4px; }
+  .foot__col--contact { grid-column: 1 / -1; }
+  .foot__base { flex-direction: column; }
+}
+
