@@ -444,6 +444,12 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8173", "--directory", "postawne-dzieciaki/v2"],
       "port": 8173
+    },
+    {
+      "name": "zrob-miejsce-v1",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8177", "--directory", "zrob-miejsce/v1"],
+      "port": 8177
     }
   ]
 }
