@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Płatność — Zrób Miejsce</title>
+  <meta name="theme-color" content="#F6F2EE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='%23fff' stroke='%231b1b2f' stroke-width='7'%3E%3Cellipse cy='-34' rx='15' ry='22'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(45)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(90)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(135)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(180)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(225)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(270)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='24' fill='%23FFDE59' stroke='%231b1b2f' stroke-width='7'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&text=ZR%C3%93B%20MIEJSCE&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="checkout">
+
+<a class="skip" href="#main">Przejdź do treści</a>
+<header class="top" id="top"></header>
+
+<main id="main">
+  <section class="s s--greige page" aria-labelledby="page-h">
+    <div class="wrap">
+      <p class="meta"><a href="koszyk.html">← Koszyk</a><span>Zrób Miejsce</span></p>
+      <h1 class="h1--page" id="page-h">Płatność</h1>
+      <div id="checkout"></div>
+    </div>
+  </section>
+  <div class="paying" id="paying" hidden><p><svg class="paying__daisy" aria-hidden="true"><use href="#daisy"/></svg><span id="paying-t">Łączę z bankiem…</span></p></div>
+</main>
+
+<footer class="foot" id="foot"></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
