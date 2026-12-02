@@ -173,6 +173,8 @@ const NAV_ICON = {
   settings: '<circle cx="7" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 1.6v1.8M7 10.6v1.8M1.6 7h1.8M10.6 7h1.8M3.2 3.2l1.3 1.3M9.5 9.5l1.3 1.3M3.2 10.8l1.3-1.3M9.5 4.5l1.3-1.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
 };
 const navIcon = k => ST_ICON[k] ? `<span class="navic st-${k}">${stIcon(k)}</span>` : `<span class="navic navic--${k}"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true">${NAV_ICON[k]}</svg></span>`;
+// inline priority: the chevron stays, the word is a borderless select that saves on change
+const prioPick = t => `<label class="pick prio prio--${PRIO_CODE[t.priority]}"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${PRIO_ICON[PRIO_CODE[t.priority]]}</svg><select data-inline="priority" data-no="${t.no}" aria-label="Priorytet">${PRIORITIES.map(p => `<option${p === t.priority ? ' selected' : ''}>${p}</option>`).join('')}</select></label>`;
 const kindChip = k => `<span class="chip kind--${KIND_CODE[k]}">${k}</span>`;
 function slaTag(t, now = clock.now()) {
   const s = slaState(t, now);
@@ -237,19 +239,28 @@ function statusFlow(t, readOnly = false) {
   const locked = !readOnly && !mayWork(t);
   const node = s => {
     const cls = `snode st-${ST_CODE[s]}`, lab = `<span class="snode__l">${stIcon(ST_CODE[s])}${s}</span>`;
-    if (s === t.status) return `<span class="${cls} is-current" aria-current="step">${lab}<small>${readOnly ? 'teraz' : 'aktualny'}</small></span>`;
+    if (s === t.status) return `<span class="${cls} is-current" aria-current="step">${lab}<small>teraz</small></span>`;
     if (readOnly || locked) return `<span class="${cls}${visited.has(s) ? ' is-visited' : ' is-static'}">${lab}</span>`;
-    if (s === 'Nowe') return `<span class="${cls} is-locked" title="Do statusu Nowe nie da się wrócić">${lab}<small>bez powrotu</small></span>`;
+    if (s === 'Nowe') return `<span class="${cls} is-locked" title="Do statusu Nowe nie da się wrócić">${lab}<svg class="snode__lock" viewBox="0 0 12 12" aria-label="bez powrotu"><rect x="2.5" y="5.25" width="7" height="5" rx="1.2" fill="currentColor"/><path d="M4.1 5.3V4a1.9 1.9 0 0 1 3.8 0v1.3" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span>`;
     return `<button type="button" class="${cls}${visited.has(s) ? ' is-visited' : ''}" data-act="status" data-no="${t.no}" data-to="${s}" aria-label="Ustaw status: ${s}">${lab}${visited.has(s) ? '<small>wcześniej</small>' : ''}</button>`;
   };
-  const arrow = (e, label, dir = '→') => `<span class="sarrow${done.has(e) ? ' is-done' : ''}"><span>${label}</span><b aria-hidden="true">${dir}</b></span>`;
-  return `<div class="sflow" role="group" aria-label="Status zgłoszenia #${t.no}">
-    <div class="sflow__new">${node('Nowe')}</div>
-    <div class="sflow__link">${arrow('react', 'reakcja')}</div>
-    <div class="sgroup"><p>W pracy</p>${node('W toku')}<span class="sswap${done.has('swap') ? ' is-done' : ''}" aria-hidden="true">⇅</span>${node('Czeka na klienta')}</div>
-    <div class="sflow__link sflow__link--two">${arrow('close', 'zamknięcie')}${arrow('reopen', 'wznowienie', '←')}</div>
-    <div class="sgroup"><p>Zamknięte</p>${node('Zrobione')}${node('Odrzucone')}</div>
-  </div>
+  // v5: three numbered stages (Przyjęte → W pracy → Zamknięte) joined by arrows. The stage holding the ticket is framed
+  // in the status colour, stages already passed get a tick, the transitions already taken are drawn solid in the accent.
+  const g = GROUP_OF(t.status);
+  const reached = { new: true, work: visited.has('W toku') || visited.has('Czeka na klienta'), closed: visited.has('Zrobione') || visited.has('Odrzucone') };
+  const tick = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 6.3l2.2 2.2 4.6-4.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const stage = (k, n, name, body) => {
+    const st = g === k ? 'is-current' : reached[k] ? 'is-done' : 'is-todo';
+    return `<li class="flow__stage flow__stage--${k} ${st}${st === 'is-current' ? ` st-${ST_CODE[t.status]}` : ''}"><p class="flow__head"><span class="flow__dot" aria-hidden="true">${st === 'is-done' ? tick : n}</span>${name}${st === 'is-current' ? '<span class="sr-only"> (tu jest zgłoszenie)</span>' : ''}</p><div class="flow__opts">${body}</div></li>`;
+  };
+  const link = edges => `<li class="flow__link" aria-hidden="true">${edges.map(([e, label, back]) => `<span class="flow__edge${done.has(e) ? ' is-done' : ''}${back ? ' flow__edge--back' : ''}"><i></i><small>${label}</small></span>`).join('')}</li>`;
+  return `<ol class="flow" aria-label="Status zgłoszenia #${t.no}">
+    ${stage('new', 1, 'Przyjęte', node('Nowe'))}
+    ${link([['react', 'reakcja']])}
+    ${stage('work', 2, 'W pracy', `${node('W toku')}<span class="flow__swap${done.has('swap') ? ' is-done' : ''}" aria-hidden="true">⇅</span>${node('Czeka na klienta')}`)}
+    ${link([['close', 'zamknięcie'], ['reopen', 'wznowienie', true]])}
+    ${stage('closed', 3, 'Zamknięte', node('Zrobione') + node('Odrzucone'))}
+  </ol>
   <p class="dim small sflow__note">${readOnly ? `Teraz: <b>${t.status}</b>, ${STATUS_HINT[t.status]}.` : locked ? `Zgłoszenie prowadzi <b>${esc(staffName(t.assignee))}</b>. Pracownik zmienia status tylko swoich i nieprzypisanych.` : `${done.has('direct') ? '<b class="accent">Zamknięte od razu z Nowe.</b> ' : ''}${t.status === 'Nowe'
     ? `Kliknij status. Pierwsza zmiana z Nowe zapisze reakcję: <b>${fmtDT(Math.max(clock.now(), t.receivedAt))}</b>. Można też od razu zamknąć, np. pomyłkę jako Odrzucone.`
     : 'Kliknij status, żeby go zmienić. Zamknięcie zapisuje godzinę, wznowienie ją kasuje. Do Nowe nie ma powrotu.'}`}</p>`;
@@ -271,11 +282,11 @@ function sidebarHTML(route) {
   return `
   <div class="side__top">
     <a class="brand" href="#/" aria-label="ClientTracker, skrzynka"><span class="brand__mark" aria-hidden="true"></span>ClientTracker</a>
-    <button type="button" class="iconbtn side__close" data-act="side-close" aria-label="Zamknij menu">×</button>
+    ${panelBtn('side')}<button type="button" class="iconbtn side__close" data-act="side-close" aria-label="Zamknij menu">×</button>
   </div>
   <button type="button" class="btn btn--primary btn--block" data-act="new-ticket">Nowe zgłoszenie <kbd>N</kbd></button>
   <nav class="side__nav" aria-label="Widoki zgłoszeń">
-    ${Object.entries(VIEWS).map(([k, v]) => `<a href="#/v/${k}" class="${page === 'inbox' && route.view === k && !route.klient ? 'is-active' : ''}${k === 'po-terminie' && counts[k] ? ' is-alert' : ''}"${page === 'inbox' && route.view === k && !route.klient ? ' aria-current="page"' : ''}><span class="side__lab">${navIcon(VIEW_ICON[k])}${v.short || v.name}</span><span class="side__n">${counts[k]}</span></a>`).join('')}
+    ${Object.entries(VIEWS).map(([k, v]) => `<a href="#/v/${k}" class="${page === 'inbox' && route.view === k && !route.klient ? 'is-active' : ''}${k === 'po-terminie' && counts[k] ? ' is-alert' : ''}"${page === 'inbox' && route.view === k && !route.klient ? ' aria-current="page"' : ''} title="${v.short || v.name} · ${counts[k]}"><span class="side__lab">${navIcon(VIEW_ICON[k])}${v.short || v.name}</span><span class="side__n">${counts[k]}</span></a>`).join('')}
   </nav>
   <nav class="side__nav" aria-label="Pozostałe">
     <a href="#/czas" class="${page === 'czas' ? 'is-active' : ''}"${page === 'czas' ? ' aria-current="page"' : ''}><span class="side__lab">${navIcon('time')}Czas pracy</span><kbd>T</kbd></a>
@@ -286,7 +297,7 @@ function sidebarHTML(route) {
     <div class="side__head"><span class="cap">Klienci aktywni</span><span class="dim small">${clients.length}</span></div>
     <label for="sideSearch" class="sr-only">Filtruj klientów</label>
     <input type="search" id="sideSearch" placeholder="Filtruj klientów  /" autocomplete="off" value="${esc(sideUI.q)}">
-    <ul class="side__list" id="sideList">${clients.map(c => `<li data-search="${esc(norm(c.name))}"><a href="#/v/wszystkie?klient=${c.id}" class="${route.klient === c.id ? 'is-active' : ''}"${route.klient === c.id ? ' aria-current="page"' : ''}>${clientAv(c)}<span class="side__cname">${esc(c.name)}</span>${lateBy[c.id] ? `<span class="side__late" title="${lateBy[c.id]} po terminie">${lateBy[c.id]}</span>` : openBy[c.id] ? `<span class="side__n">${openBy[c.id]}</span>` : ''}</a></li>`).join('')}</ul>
+    <ul class="side__list" id="sideList">${clients.map(c => `<li data-search="${esc(norm(c.name))}"><a href="#/v/wszystkie?klient=${c.id}" title="${esc(c.name)}" class="${route.klient === c.id ? 'is-active' : ''}"${route.klient === c.id ? ' aria-current="page"' : ''}>${clientAv(c)}<span class="side__cname">${esc(c.name)}</span>${lateBy[c.id] ? `<span class="side__late" title="${lateBy[c.id]} po terminie">${lateBy[c.id]}</span>` : openBy[c.id] ? `<span class="side__n">${openBy[c.id]}</span>` : ''}</a></li>`).join('')}</ul>
     <p class="dim small side__none" id="sideNone" hidden>Brak klientów.</p>
   </div>
   <div class="side__foot">
@@ -372,12 +383,34 @@ function render(force) {
   if (det && location.hash !== lastRoute) det.scrollTop = 0;
   listUI.key = key; lastRoute = location.hash;
   closeSide();
+  applyPanels();
+  $$('.inl').forEach(autosize);
   $('#datasetSelect').value = DB.dataset || 'small';
   tick();
 }
 const forbidden = () => ({ title: 'Brak dostępu', html: '<div class="page"><div class="empty"><h1>Brak dostępu (403)</h1><p>Ta strona jest tylko dla właściciela.</p><p><a href="#/">Wróć do skrzynki</a></p></div></div>' });
 const whoTag = id => id && staffById(id) ? `<span class="who who--${staffById(id).role}" title="Prowadzi: ${esc(staffName(id))}">${staffById(id).initials}</span>` : '';
 const closeSide = () => { sideUI.open = false; document.body.classList.remove('side-open'); };
+
+// ---------- collapsible panels (desktop) ----------
+// The sidebar folds into a rail of icons and client avatars, the ticket list hides so the detail gets the full width.
+// [ and ] toggle them; the choice is remembered per browser. Phones keep the drawer and the list/detail switch.
+const panels = Object.assign({ side: true, list: true }, store.get('panels', {}));
+const PANEL_ICON = {
+  side: '<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.75 3v10" stroke="currentColor" stroke-width="1.5"/><path class="panelbtn__arrow" d="M10.5 6 8.5 8l2 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  list: '<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.25 3v10M3.6 5.75h1.9M3.6 8h1.9M3.6 10.25h1.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path class="panelbtn__arrow" d="M11.5 6 9.75 8l1.75 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const PANEL_LABEL = { side: ['Zwiń panel boczny', 'Rozwiń panel boczny', '['], list: ['Ukryj listę zgłoszeń', 'Pokaż listę zgłoszeń', ']'] };
+const panelBtn = (k, extra = '') => `<button type="button" class="iconbtn panelbtn panelbtn--${k}${extra}" data-act="toggle-${k}" aria-expanded="true"><svg viewBox="0 0 16 16" aria-hidden="true">${PANEL_ICON[k]}</svg></button>`;
+function applyPanels() {
+  document.body.classList.toggle('side-collapsed', !panels.side && !portalId());
+  document.body.classList.toggle('list-collapsed', !panels.list);
+  for (const k of ['side', 'list']) document.querySelectorAll(`[data-act="toggle-${k}"]`).forEach(b => {
+    const [hide, show, key] = PANEL_LABEL[k], label = `${panels[k] ? hide : show} (${key})`;
+    b.setAttribute('aria-expanded', panels[k]); b.setAttribute('aria-label', label); b.title = label;
+  });
+}
+function togglePanel(k) { panels[k] = !panels[k]; store.set('panels', panels); applyPanels(); }
 
 // ---------- inbox: list + detail ----------
 function rowHTML(t, r, now, forClient = false) {
@@ -429,7 +462,7 @@ function viewInbox(r) {
     <p class="ilist__hint dim small">${c ? `${VIEWS[r.view].name} · ${list.length}. ` : ''}${V.hint}${r.view === 'otwarte' ? ` <span class="nowrap">${windowsLine(now)}</span>` : ''}</p>
     <div class="ilist__rows" role="list">${rows || `<div class="empty"><p>Pusto. ${r.view === 'po-terminie' ? 'Nic nie jest po terminie.' : 'Brak zgłoszeń w tym widoku.'}</p></div>`}</div>
   </section>
-  <section class="detail" aria-label="Szczegóły zgłoszenia">${t ? detailHTML(t, r) : `<div class="detail__empty"><p>Wybierz zgłoszenie z listy.</p><p class="dim small"><kbd>J</kbd> <kbd>K</kbd> następne i poprzednie · <kbd>N</kbd> nowe zgłoszenie · <kbd>T</kbd> czas pracy · <kbd>/</kbd> szukaj klienta</p></div>`}</section>
+  <section class="detail" aria-label="Szczegóły zgłoszenia">${panelBtn('list', ' panelbtn--float')}${t ? detailHTML(t, r) : `<div class="detail__empty"><p>Wybierz zgłoszenie z listy.</p><p class="dim small"><kbd>J</kbd> <kbd>K</kbd> następne i poprzednie · <kbd>N</kbd> nowe zgłoszenie · <kbd>T</kbd> czas pracy · <kbd>/</kbd> szukaj klienta</p></div>`}</section>
 </div>`,
   };
 }
@@ -470,22 +503,28 @@ function assignControl(t, me) {
   return `${whoTag(t.assignee)} ${esc(staffName(t.assignee))}`;
 }
 function detailHTML(t, r) {
-  const c = clientById(t.clientId), now = clock.now(), entries = entriesOfTicket(t.no);
+  const c = clientById(t.clientId), now = clock.now(), entries = entriesOfTicket(t.no), ed = can('tickets.edit');
   const late = t.reactedAt != null && t.reactedAt > t.deadline;
   return `
-  <div class="detail__bar"><a class="btn btn--text btn--sm detail__back" href="${inboxHref(r, { z: 0 })}">← Lista</a><span class="detail__crumb"><b class="mono">#${t.no}</b><span aria-hidden="true">·</span><a href="#/v/wszystkie?klient=${c.id}">${clientAv(c)}${esc(c.name)}</a></span><span class="grow"></span>${can('tickets.edit') ? `<button type="button" class="btn btn--sm" data-act="edit-ticket" data-no="${t.no}">Edytuj</button>` : ''}<a class="iconbtn detail__x" href="${inboxHref(r, { z: 0 })}" aria-label="Zamknij szczegóły (Esc)">×</a></div>
+  <div class="detail__bar"><a class="btn btn--text btn--sm detail__back" href="${inboxHref(r, { z: 0 })}">← Lista</a>${panelBtn('list')}<span class="detail__crumb"><b class="mono">#${t.no}</b><span aria-hidden="true">·</span><a href="#/v/wszystkie?klient=${c.id}">${clientAv(c)}${esc(c.name)}</a></span><span class="grow"></span>${can('tickets.edit') ? '<span class="detail__hint dim small">Kliknij tytuł, opis, priorytet albo źródło, żeby zmienić</span>' : ''}<a class="iconbtn detail__x" href="${inboxHref(r, { z: 0 })}" aria-label="Zamknij szczegóły (Esc)">×</a></div>
   <div class="detail__band st-${ST_CODE[t.status]}" aria-hidden="true"></div>
   <div class="detail__body">
-    <h2 class="detail__title">${esc(t.title)}</h2>
-    <p class="detail__meta">${statusChip(t.status)}${prioTag(t.priority)}<span class="dim">źródło: ${t.source}</span>${t.byClient ? '<span class="chip chip--outline">z panelu klienta</span>' : ''}<span class="dim">przyjęte ${fmtDTdow(t.receivedAt)}</span></p>
+    ${ed ? `<h2 class="detail__title"><label class="sr-only" for="inTitle">Tytuł</label><textarea id="inTitle" class="inl inl--title" data-inline="title" data-no="${t.no}" rows="1" maxlength="160" spellcheck="false">${esc(t.title)}</textarea></h2>` : `<h2 class="detail__title">${esc(t.title)}</h2>`}
+    <p class="detail__meta">${statusChip(t.status)}${ed ? prioPick(t) : prioTag(t.priority)}${ed ? `<label class="pick"><span class="dim">źródło:</span><select data-inline="source" data-no="${t.no}" aria-label="Źródło">${SOURCES.map(x => `<option${x === t.source ? ' selected' : ''}>${x}</option>`).join('')}</select></label>` : `<span class="dim">źródło: ${t.source}</span>`}${t.byClient ? '<span class="chip chip--outline">z panelu klienta</span>' : ''}<span class="dim">przyjęte ${fmtDTdow(t.receivedAt)}</span></p>
     <section class="block" aria-label="Status">${statusFlow(t)}<p class="assignline"><span class="dim">Prowadzi:</span> ${assignControl(t, actor())}</p></section>
     <section class="block block--sla" aria-labelledby="slaH">
       <div class="block__head"><h3 id="slaH">Termin reakcji</h3>${slaTag(t, now)}</div>
       <p class="deadline">${fmtDTdow(t.deadline)} <span class="dim small">· ${ruleLabel(RULES[t.pkg][t.priority])}, pakiet ${t.pkg}</span></p>
       <dl class="facts">
+        <div><dt>Przyjęte</dt><dd>${fmtDTdow(t.receivedAt)} <span class="dim">· źródło ${t.source.toLowerCase()}</span></dd></div>
         <div><dt>Reakcja</dt><dd>${t.reactedAt != null ? `<span class="${late ? 'danger' : ''}">${fmtDTdow(t.reactedAt)}</span> <span class="dim">po ${fmtDur(t.reactedAt - t.receivedAt)}</span>` : '<span class="dim">jeszcze nie</span>'}</dd></div>
         <div><dt>Zamknięte</dt><dd>${t.closedAt != null ? fmtDTdow(t.closedAt) : '<span class="dim">otwarte</span>'}</dd></div>
       </dl>
+      ${ed ? `<details class="more"><summary>Popraw godzinę przyjęcia</summary>
+        <form data-form="received" data-no="${t.no}" class="hrow hrow--end" novalidate>
+          <div class="fld"><label for="rcIn">Przyjęte o</label><input type="datetime-local" id="rcIn" name="receivedAt" value="${toLocalInput(t.receivedAt)}" max="${toLocalInput(now)}" aria-describedby="e-receivedAt"><p class="fld__err" id="e-receivedAt" data-err="receivedAt"></p></div>
+          <button type="submit" class="btn btn--sm btn--primary">Zapisz</button>
+        </form><p class="dim small">Godzina z maila albo telefonu. Termin reakcji przeliczy się od nowa.</p></details>` : ''}
       ${t.reactedAt != null && can('tickets.reaction') ? `<details class="more"><summary>Popraw godzinę reakcji</summary>
         <form data-form="reaction" data-no="${t.no}" class="hrow hrow--end" novalidate>
           <div class="fld"><label for="rxIn">Reakcja o</label><input type="datetime-local" id="rxIn" name="reactedAt" value="${toLocalInput(t.reactedAt)}" aria-describedby="e-reactedAt"><p class="fld__err" id="e-reactedAt" data-err="reactedAt"></p></div>
@@ -493,7 +532,7 @@ function detailHTML(t, r) {
         </form><p class="dim small">Nie wcześniej niż przyjęcie i nie w przyszłości.</p></details>` : ''}
       <details class="more"><summary>Jak liczony jest termin</summary>${traceView(t, now)}</details>
     </section>
-    <section class="block" aria-labelledby="dH"><div class="block__head"><h3 id="dH">Opis</h3></div>${t.desc ? `<p class="prewrap">${esc(t.desc)}</p>` : '<p class="dim">Bez opisu.</p>'}</section>
+    <section class="block" aria-labelledby="dH"><div class="block__head"><h3 id="dH">Opis</h3></div>${ed ? `<textarea class="inl inl--desc" data-inline="desc" data-no="${t.no}" rows="2" aria-labelledby="dH" placeholder="Dodaj opis…">${esc(t.desc)}</textarea><p class="inl__help dim small">Zapisuje się po wyjściu z pola. <kbd>Esc</kbd> cofa zmiany, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> zapisuje.</p>` : t.desc ? `<p class="prewrap">${esc(t.desc)}</p>` : '<p class="dim">Bez opisu.</p>'}</section>
     <section class="block" aria-labelledby="eH">
       <div class="block__head"><h3 id="eH">Czas pracy <span class="count">${fmtHours(sumHours(entries))} h</span></h3><button type="button" class="btn btn--sm" data-act="new-entry" data-client="${c.id}" data-ticket="${t.no}">+ Czas</button></div>
       ${entries.length ? `<ul class="entries">${entries.map(e => `<li><span class="mono dim">${fmtDn(dnFromISO(e.date))}</span>${kindChip(e.kind)}<b class="mono">${fmtHours(e.hours)} h</b><span class="entries__desc">${esc(e.desc) || '—'}</span><span class="entries__acts">${entryActs(e)}</span></li>`).join('')}</ul>` : '<p class="dim">Brak wpisów.</p>'}
@@ -671,7 +710,7 @@ function portalSideHTML(c, r, preview) {
   return `
   <div class="side__top">
     <a class="brand" href="#/" aria-label="ClientTracker, panel klienta"><span class="brand__mark" aria-hidden="true"></span>ClientTracker</a>
-    <button type="button" class="iconbtn side__close" data-act="side-close" aria-label="Zamknij menu">×</button>
+    ${panelBtn('side')}<button type="button" class="iconbtn side__close" data-act="side-close" aria-label="Zamknij menu">×</button>
   </div>
   ${preview ? `<div class="side__preview"><p><b>Podgląd jako klient.</b> Tak ten panel widzi ${esc(c.name)}.</p><button type="button" class="btn btn--sm btn--block" data-act="portal-exit">Wróć do widoku właściciela</button></div>` : ''}
   <p class="side__who"><b>${esc(c.name)}</b><span class="dim small">panel klienta · pakiet ${c.pkg}</span></p>
@@ -725,6 +764,8 @@ function renderPortal(pid, force) {
   if (key !== listUI.key) { app.scrollTop = 0; window.scrollTo(0, 0); if (lastRoute !== null) app.focus({ preventScroll: true }); }
   listUI.key = key; lastRoute = location.hash;
   closeSide();
+  applyPanels();
+  $$('.inl').forEach(autosize);
   $('#datasetSelect').value = DB.dataset || 'small';
   tick();
 }
@@ -742,14 +783,14 @@ function pInbox(c, r) {
     ${waiting.length ? `<p class="ilist__ask small">Czekamy na Twoją odpowiedź: ${waiting.map(x => `<a href="${inboxHref(r, { z: x.no })}">#${x.no}</a>`).join(', ')}</p>` : ''}
     <div class="ilist__rows" role="list">${list.map(x => rowHTML(x, r, now, true)).join('') || `<div class="empty"><p>${r.view === 'otwarte' ? 'Nie masz otwartych zgłoszeń.' : 'Brak zgłoszeń.'}</p><p><a href="#/nowe">Dodaj zgłoszenie</a></p></div>`}</div>
   </section>
-  <section class="detail" aria-label="Szczegóły zgłoszenia">${own ? pDetail(t, r) : r.z ? '<div class="detail__empty"><p>Nie ma takiego zgłoszenia.</p></div>' : `<div class="detail__empty"><p>Wybierz zgłoszenie z listy.</p><p class="dim small">Tu zobaczysz, na jakim jest etapie i kiedy najpóźniej zareagujemy.</p></div>`}</section>
+  <section class="detail" aria-label="Szczegóły zgłoszenia">${panelBtn('list', ' panelbtn--float')}${own ? pDetail(t, r) : r.z ? '<div class="detail__empty"><p>Nie ma takiego zgłoszenia.</p></div>' : `<div class="detail__empty"><p>Wybierz zgłoszenie z listy.</p><p class="dim small">Tu zobaczysz, na jakim jest etapie i kiedy najpóźniej zareagujemy.</p></div>`}</section>
 </div>`,
   };
 }
 function pDetail(t, r) {
   const now = clock.now(), entries = entriesOfTicket(t.no), hist = t.history.filter(h => h.field === 'status').slice().reverse();
   return `
-  <div class="detail__bar"><a class="btn btn--text btn--sm detail__back" href="${inboxHref(r, { z: 0 })}">← Lista</a><span class="dim small">#${t.no} · ${t.priority.toLowerCase()}</span><span class="grow"></span><a class="iconbtn detail__x" href="${inboxHref(r, { z: 0 })}" aria-label="Zamknij szczegóły (Esc)">×</a></div>
+  <div class="detail__bar"><a class="btn btn--text btn--sm detail__back" href="${inboxHref(r, { z: 0 })}">← Lista</a>${panelBtn('list')}<span class="dim small">#${t.no} · ${t.priority.toLowerCase()}</span><span class="grow"></span><a class="iconbtn detail__x" href="${inboxHref(r, { z: 0 })}" aria-label="Zamknij szczegóły (Esc)">×</a></div>
   <div class="detail__body">
     <h2 class="detail__title">${esc(t.title)}</h2>
     <p class="detail__meta">${statusChip(t.status)}<span class="dim">${STATUS_HINT[t.status]}</span>${prioTag(t.priority)}<span class="dim">przyjęte ${fmtDTdow(t.receivedAt)}</span></p>
@@ -977,6 +1018,8 @@ function onClick(ev) {
     case 'demo-toggle': { const open = document.querySelector('.demo').classList.toggle('is-open'); b.setAttribute('aria-expanded', open); b.textContent = open ? 'Mniej' : 'Więcej'; return; }
     case 'side-open': sideUI.open = true; document.body.classList.add('side-open'); return $('#sideSearch').focus();
     case 'side-close': return closeSide();
+    case 'toggle-side': return togglePanel('side');
+    case 'toggle-list': return togglePanel('list');
     case 'clock-live': clock.live(); toast('Zegar na żywo.'); return rerenderAll();
     case 'reset-demo': return confirmDialog('reset-demo', 'Usunąć klientów, zgłoszenia, wpisy czasu i Ustawienia, a potem wgrać dane demo? Konta i sesje zostają.', 'Wgraj dane demo', () => {
       resetDemo(); return `reset-demo: ${DB.clients.length} klientów, ${DB.tickets.length} zgłoszeń, ${DB.entries.length} wpisów czasu. Sesja zachowana.`;
@@ -1031,8 +1074,34 @@ document.addEventListener('input', ev => {
   const pf = ev.target.closest('[data-form="portal-ticket"]');
   if (pf) portalPreview(pf);
 });
+// inline edits in the ticket detail: one field at a time, through the same validated updateTicket as the old dialog
+function saveInline(el) {
+  const t = ticketByNo(+el.dataset.no), f = el.dataset.inline;
+  if (!t) return;
+  const d = { title: t.title, desc: t.desc, priority: t.priority, source: t.source, receivedAt: t.receivedAt, [f]: el.value };
+  if (String(d[f]).trim() === String(t[f]).trim()) return;
+  const before = t.deadline;
+  try {
+    updateTicket(t.no, d);
+    render();
+    const LBL = { title: 'tytuł', desc: 'opis', priority: 'priorytet', source: 'źródło' };
+    toast(`#${t.no}: zapisano ${LBL[f]}.${t.deadline !== before ? ` Nowy termin reakcji: ${fmtDTdow(t.deadline)}.` : ''}`);
+  } catch (err) {
+    render();
+    if (err instanceof Invalid) toast(Object.values(err.errors)[0], 'danger'); else if (err.forbidden) toast(err.message, 'danger'); else throw err;
+  }
+}
+document.addEventListener('keydown', ev => {
+  const el = ev.target;
+  if (!el.dataset || !el.dataset.inline) return;
+  if (ev.key === 'Escape') { el.value = el.defaultValue; return; } // the global handler then blurs, nothing changed, nothing saved
+  if (ev.key === 'Enter' && (el.dataset.inline === 'title' || ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); saveInline(el); }
+}, true);
+document.addEventListener('input', ev => { if (ev.target.classList && ev.target.classList.contains('inl')) autosize(ev.target); });
+const autosize = el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; };
 document.addEventListener('change', ev => {
   const t = ev.target;
+  if (t.dataset.inline) return saveInline(t);
   if (t.dataset.assign) { try { const x = assignTicket(+t.dataset.assign, t.value || null); render(); return toast(`#${x.no}: prowadzi ${staffName(x.assignee)}.`); } catch (err) { if (err.forbidden) { render(); return toast(err.message, 'danger'); } throw err; } }
   if (t.id === 'roleSelect') return ['owner', 'employee'].includes(t.value) ? startSession(t.value) : t.value ? startSession('client', t.value) : null;
   if (t.id === 'clientPkg') { clientUI.pkg = t.value; return filterClients(); }
@@ -1065,6 +1134,11 @@ document.addEventListener('submit', ev => {
       location.hash = `#/v/otwarte?z=${t.no}`;
       toast(`Wysłano zgłoszenie #${t.no}. Zareagujemy najpóźniej ${fmtDTdow(t.deadline)}.`);
     }
+    if (kind === 'received') {
+      const t = ticketByNo(+form.dataset.no);
+      updateTicket(t.no, { title: t.title, desc: t.desc, priority: t.priority, source: t.source, receivedAt: fromLocalInput(new FormData(form).get('receivedAt')) });
+      render(); toast(`#${t.no}: poprawiono godzinę przyjęcia. Termin reakcji: ${fmtDTdow(t.deadline)}.`);
+    }
     if (kind === 'reaction') { setReaction(+form.dataset.no, fromLocalInput(new FormData(form).get('reactedAt'))); render(); toast('Poprawiono godzinę reakcji.'); }
     if (kind === 'settings') {
       const fd = new FormData(form);
@@ -1086,10 +1160,12 @@ document.addEventListener('keydown', ev => {
     return;
   }
   if (typing) return;
+  if (ev.key === '[' || ev.key === ']') { if (innerWidth > 900) { ev.preventDefault(); togglePanel(ev.key === '[' ? 'side' : 'list'); } return; }
   const k = ev.key.toLowerCase(), inPortal = !!portalId();
   if (inPortal && k === 'n') { ev.preventDefault(); location.hash = '#/nowe'; return; }
   if (inPortal && (k === 't' || k === '/')) return;
   if (k === 'n') { ev.preventDefault(); return ticketDialog(null, parseHash().klient); }
+  if (k === 'e' && $('#inTitle')) { ev.preventDefault(); const i = $('#inTitle'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }
   if (k === 't') { ev.preventDefault(); return entryDialog(null, { client: parseHash().klient, ticket: parseHash().z || '' }); }
   if (k === '/') { ev.preventDefault(); if (innerWidth < 900) { sideUI.open = true; document.body.classList.add('side-open'); } return $('#sideSearch').focus(); }
   if (k === 'j' || k === 'k') {
