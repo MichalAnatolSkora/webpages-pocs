@@ -1491,7 +1491,7 @@ main img, .duo img { filter: url(#duo-pink); }
 .tile--before { grid-area: before; }
 .tile--before img { object-position: 50% 62%; }
 .tile--after { grid-area: after; }
-.tile--after img { object-position: 50% 30%; }
+.tile--after img { object-position: 50% 45%; }
 .tile--what { grid-area: what; }
 
 .tile--head h1 { font-size: clamp(44px, 5.5vw, 118px); line-height: 1.08; text-transform: uppercase; }
@@ -1654,4 +1654,103 @@ a.tile:hover b { text-decoration: underline; text-decoration-thickness: 3px; tex
 @media (max-width: 360px) {
   .top .wrap.top__row { padding-left: 16px; padding-right: 16px; }
   .top .nav a { font-size: 14px; letter-spacing: .02em; }
+}
+
+/* ---------- v7.1: podstrony od krawędzi do krawędzi jak kafle na starcie, tytuł na żółtym pasie ---------- */
+:root { --tp: clamp(20px, 2.8vw, 52px); }
+.room { padding: 0; background: var(--cream); }
+.room > .wrap { max-width: none; padding: clamp(26px, 3.2vw, 56px) 0 0; background: var(--yel); }
+.room > .wrap > :not(.drawer) { margin-left: var(--tp); margin-right: var(--tp); }
+.room > .wrap > .drawer { margin: clamp(30px, 3.4vw, 60px) 0 0; background: var(--cream); }
+.room .meta { margin-bottom: clamp(28px, 3vw, 48px); color: var(--deep); border-bottom-color: rgba(29, 31, 107, .25); }
+.room .meta a { color: var(--deep); }
+/* pas z samą etykietą (produkt, konto, test, zamówienie) jest niski */
+.room > .wrap:has(> .meta + .drawer) { padding-top: clamp(14px, 1.4vw, 22px); }
+.room > .wrap > .meta:has(+ .drawer) { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.room > .wrap > .meta + .drawer { margin-top: clamp(14px, 1.4vw, 22px); }
+.room__head .h1--page, .page-head .h1--page, .room > .wrap > .h1--page { font-size: clamp(56px, 6.8vw, 124px); color: var(--deep); }
+.room__head .sub, .page-head .sub, .room > .wrap > .sub { max-width: 36em; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.5; color: var(--deep); }
+.room__head .handnote { color: var(--magenta); }
+.room .chips .chip { background: rgba(255, 255, 255, .55); }
+.room .chips .chip[aria-pressed="true"] { background: var(--deep); }
+
+/* kafle: oddech jak na starcie, tekst nie rozlewa się na całą szerokość */
+.drawer--page .tray--box, .drawer__in .sheet { padding: clamp(24px, 2.6vw, 48px) var(--tp); }
+.drawer__in .pd__cover, .drawer__in .pd__info, .drawer__in .lines, .drawer__in .sum, .drawer__in .co__form, .drawer__in .co__sum, .drawer__in > #order, .drawer__in > #account, .drawer__in .empty { align-self: stretch; padding: clamp(24px, 2.6vw, 48px) var(--tp); }
+.drawer__title { padding: clamp(22px, 2.2vw, 40px) var(--tp); }
+.drawer__in .quiz { padding: clamp(32px, 4vw, 72px) var(--tp); }
+.drawer__in .type { padding: clamp(22px, 2.2vw, 40px) var(--tp); }
+.tray--cta { padding: clamp(20px, 2vw, 34px) var(--tp); }
+.drawer--page .tray--box > p, .drawer--page .tray--box > .sub { max-width: 40em; }
+
+/* test: start na żółtym, zlewa się z pasem */
+.drawer--page .drawer__in > .quiz.tray.w-12 { background: var(--yel); }
+.drawer__in .quiz__bar { background: rgba(29, 31, 107, .15); }
+
+/* realizacje: rolki na przemian różowe i kremowe, żadna żółta pod żółtym pasem */
+body[data-page="work"] .drawer--page .drawer__in > .tray--reel:nth-child(odd) { background: var(--pinkl); }
+body[data-page="work"] .drawer--page .drawer__in > .tray--reel:nth-child(even) { background: #FFF6EA; }
+
+/* sklep: neutralne kafle z cienką kreską, kolor niosą okładki; 5 w rzędzie na dużym ekranie */
+body[data-page="shop"] .drawer--page .drawer__in { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.drawer__in > .products > .pc { grid-column: auto; padding: clamp(16px, 1.5vw, 26px); background: #FFF6EA; border-right: 1px solid rgba(29, 31, 107, .14); border-bottom: 1px solid rgba(29, 31, 107, .14); }
+.drawer--page .drawer__in .pd__cover { background: #F3E6D6; }
+
+/* okładki w kolorach v7, z tym samym ziarnem co zdjęcia */
+.cover { color: var(--navy); background: #FFF6EA; box-shadow: none; }
+.cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .4 0 0 0 1.2 -.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.cover--cream { box-shadow: inset 0 0 0 1px rgba(29, 31, 107, .14); }
+.cover--yellow { color: var(--deep); background: var(--yel); }
+.cover--pink { color: var(--deep); background: var(--pinkl); }
+.cover--navy { color: var(--yel); background: var(--navy); }
+.cover--yellow .cover__top, .cover--pink .cover__top { border-bottom-color: var(--deep); }
+.cover--navy .cover__top { color: #fff; border-bottom-color: var(--pinkl); }
+.cover--yellow .cover__s, .cover--pink .cover__s, .cover--cream .cover__s { color: var(--deep); }
+.cover--yellow .cover__by, .cover--pink .cover__by, .cover--cream .cover__by { color: rgba(29, 31, 107, .7); }
+.cover--navy .cover__s { color: #fff; }
+.cover--navy .cover__by { color: rgba(255, 255, 255, .72); }
+.cover--pink .cover__stamp { color: var(--deep); border-color: var(--deep); box-shadow: 0 0 0 1.2cqw var(--pinkl), 0 0 0 1.5cqw var(--deep); }
+
+/* konto: logowanie i rejestracja jako dwa kolorowe kafle */
+.auth { gap: 0; max-width: none; margin-top: clamp(24px, 2.6vw, 40px); }
+.auth form { padding: clamp(24px, 2.6vw, 44px); background: var(--pinkl); }
+.auth form + form { background: #FFF6EA; }
+.auth form > * { max-width: 460px; }
+
+/* start: kafle mówią, dokąd prowadzą; rząd z obietnicą rośnie razem z treścią */
+.bento--row { grid-template-rows: minmax(12vw, auto); }
+.tile--kolez em { margin-top: 1.1vw; }
+.promise__txt { display: flex; flex-direction: column; align-items: flex-start; gap: 1.2vw; padding: 1.6vw 0; }
+.tile--promise em { color: var(--yel); }
+.top .btn--cta { gap: .45em; }
+.tile--intro em { text-wrap: balance; }
+
+/* konto przed zalogowaniem: żółte jak pas nad nim, formularze w różu i kremie */
+.drawer--page .drawer__in > #account:has(.auth) { background: var(--yel); }
+
+/* oferta: wysokie zdjęcie z ramkami nie rozpycha rzędu */
+.tray--annot .annot { max-width: 300px; margin-inline: auto; }
+
+/* o mnie: trzy zdjęcia jak kafle na starcie, bez ramek, wypełniają rząd obok tekstu */
+.drawer--page .tray--prints { contain: size; min-height: 30vw; padding: 0; gap: 0; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); align-content: stretch; }
+.tray--prints .print { width: 100%; height: 100%; min-height: 0; padding: 0; aspect-ratio: auto; object-fit: cover; background: none; box-shadow: none; }
+.tray--prints .about__a { grid-row: 1 / span 2; object-position: 50% 20%; }
+
+@media (max-width: 1279px) {
+  body[data-page="shop"] .drawer--page .drawer__in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1080px) {
+  body[data-page="shop"] .drawer--page .drawer__in { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .tile--kolez em { margin-top: 4vw; }
+  .promise__txt { gap: 5vw; padding: 0; }
+}
+@media (max-width: 1080px) {
+  .drawer--page .tray--prints { min-height: 0; aspect-ratio: 4 / 3; }
+}
+@media (max-width: 760px) {
+  body[data-page="shop"] .drawer--page .drawer__in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .drawer__in > .products > .pc { padding: 12px 12px 14px; }
+  .auth form > * { max-width: none; }
 }
