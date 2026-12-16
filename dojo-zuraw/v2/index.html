@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#161616">
 <title>Żuraw Dojo – aplikacja Kyokushin</title>
-<meta name="description" content="Animowana reklama aplikacji Żuraw Dojo Kyokushin Guide: techniki, kata, wymagania na stopnie i słownik.">
+<meta name="description" content="Animowana reklama aplikacji Żuraw Dojo Kyokushin Guide: techniki ze zdjęciami i filmami, kata, wymagania na stopnie i słownik.">
 <link rel="icon" href="img/logo.png" type="image/png">
 <link rel="apple-touch-icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,8 +79,8 @@ body.no-ui .controls{display:none}
 .say.is-out .say__eyebrow,.say.is-out .say__title,.say.is-out .say__text{opacity:0;transform:translateY(14px)}
 
 /* rozdziały: japońskie liczebniki jak w słowniku apki */
-.flow{list-style:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:12px 24px}
-.is-port .flow{position:absolute;left:80px;right:80px;top:1700px;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;grid-auto-flow:row;gap:22px 24px}
+.flow{list-style:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:12px 24px}
+.is-port .flow{position:absolute;left:80px;right:80px;top:1700px;grid-template-columns:repeat(4,1fr);grid-template-rows:auto auto;grid-auto-flow:row;gap:22px 24px}
 .flow li{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:500;color:rgba(255,255,255,.45);transition:color .3s}
 .is-port .flow li{font-size:24px;gap:16px}
 .flow li span{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center;font-family:var(--jp);font-size:17px;line-height:1;transition:.3s}
@@ -123,6 +123,11 @@ body.no-ui .controls{display:none}
 .typing{position:absolute;display:flex;align-items:center;padding:0 13px;background:#fff;border:2px solid var(--brand);border-radius:6px;font-size:16px;color:#222;z-index:3}
 .typing::after{content:'';width:2px;height:20px;margin-left:1px;background:var(--brand);animation:caret 1s steps(1) infinite}
 @keyframes caret{50%{opacity:0}}
+/* odtwarzacz filmu: prawdziwy klip, pasek postępu i czas leżą na zrzucie (tam są ukryte) */
+.clip{position:absolute;object-fit:contain;background:var(--dark);border-radius:12px;z-index:1}
+.clip-track{position:absolute;border-radius:6px;overflow:hidden;z-index:1}
+.clip-track span{display:block;height:100%;width:0;background:var(--brand)}
+.clip-time{position:absolute;font-size:12.8px;line-height:18px;color:#666;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:1}
 
 /* ================= liczba przy telefonie ================= */
 .stat{position:absolute;z-index:20;background:#fff;color:var(--ink);border-radius:22px;padding:18px 26px 18px 22px;box-shadow:0 24px 50px rgba(0,0,0,.4);display:flex;align-items:center;gap:16px;
@@ -271,10 +276,16 @@ const SCREENS = {
   title:        { bar: DARK, hot: { pl: [20, 486, 350, 56, 28] } },
   menu:         { bar: DARK, hot: { techniki: [20, 257, 350, 56, 28], kata: [20, 329, 350, 56, 28], slownik: [20, 401, 350, 56, 28],
                                     stopnie: [20, 473, 350, 76, 28], przysiega: [20, 565, 350, 56, 28] } },
-  techniques:   { hot: { kopniecia: [20, 101, 350, 68, 12] } },
+  techniques:   { hot: { kopniecia: [20, 101, 350, 68, 12], bloki: [20, 350, 350, 68, 12] } },
   kicks:        { hot: { maegeri: [20, 101, 350, 84, 12] } },
   'mae-geri':   { hot: { foto: [20, 101, 350, 200, 12] } },
   'mae-geri-zoom': { bar: '#0b0b0b', hot: { zamknij: [334, 12, 44, 44, 22] } },
+  blocks:       { hot: { uchiuke: [20, 398, 350, 84, 12] } },
+  'uchi-uke':   { hot: { film: [20, 321, 350, 116, 12] } },
+  // video: film, pasek postępu, czas – na zrzucie są ukryte, animacja kładzie prawdziwe
+  'uchi-uke-video': { video: { src: 'img/video/uchi-uke-1.mp4', frame: [57, 119, 275, 490], track: [14, 628, 362, 10], time: [14, 677] },
+                      hot: { wolno: [226, 77, 55, 32, 16] } },
+  'uchi-uke-video-slow': {},
   kata:         { hot: { taikyoku: [20, 184, 350, 68, 12] } },
   'kata-detail': { long: true, head: 98 },
   requirements: { hot: { dzieci: [20, 101, 350, 76, 28] } },
@@ -287,15 +298,17 @@ const SCREENS = {
 };
 
 /* ---------- teksty ---------- */
-const CHAPTERS = ['Język', 'Techniki', 'Kata', 'Wymagania', 'Słownik', 'Dojo'];
-const KANJI = ['一', '二', '三', '四', '五', '六'];
+const CHAPTERS = ['Język', 'Techniki', 'Filmy', 'Kata', 'Wymagania', 'Słownik', 'Dojo'];
+const KANJI = ['一', '二', '三', '四', '五', '六', '七'];
 const COPY = {
   intro:    { eyebrow: 'Nowa aplikacja Żuraw Dojo', title: 'Całe dojo<br><em>w Twojej kieszeni.</em>',
-              text: 'Techniki, kata, wymagania na stopnie i słownik – dla każdego, kto trenuje z nami Kyokushin.' },
+              text: 'Techniki ze zdjęciami i filmami, kata, wymagania na stopnie i słownik – dla każdego, kto trenuje z nami Kyokushin.' },
   lang:     { title: 'Wybierz język i <em>wejdź do dojo</em>',
               text: 'Polski, angielski, hiszpański albo niemiecki – apka mówi językiem całej rodziny.' },
   tech:     { title: '67 technik <em>rozłożonych na ruchy</em>',
               text: 'Kopnięcia, ciosy, uderzenia, bloki i postawy. Każda faza ruchu na zdjęciu z naszej sali – powiększysz je palcem.' },
+  video:    { title: 'Filmy w zwolnieniu, <em>klatka po klatce</em>',
+              text: 'Technika nagrana w naszym dojo. Zwolnij do 0,25×, przewiń palcem klatka po klatce albo włącz pełny ekran.' },
   kata:     { title: '33 kata, <em>ruch po ruchu</em>',
               text: 'Od Taikyoku Sono Ichi po Kanku Dai i Sushiho. Sprawdzisz kolejność kroków, zanim wyjdziesz na matę.' },
   belts:    { title: 'Wiesz, czego potrzebujesz <em>na egzamin</em>',
@@ -310,6 +323,7 @@ const COPY = {
 const STATS = {
   lang:  ['4 języki', 'PL · EN · ES · DE'],
   tech:  ['67 technik', 'w 5 kategoriach'],
+  video: ['0,25×', 'filmy w zwolnieniu'],
   kata:  ['33 kata', 'krok po kroku'],
   belts: ['10 kyu <em>→</em> 5 dan', 'dzieci i dorośli'],
   dict:  ['70+ słów', 'komendy i liczby'],
@@ -358,7 +372,29 @@ const SCENES = [
       await c.wait(900);
     } },
 
-  { key: 'kata', step: 2, async run(c) {
+  { key: 'video', step: 2, async run(c) {
+      c.finger(false);
+      c.back('techniques');
+      c.stat('video');
+      await c.wait(900);
+      await c.tap('bloki', 'Bloki');
+      c.go('blocks');
+      await c.wait(700);
+      await c.tap('uchiuke', 'Uchi Uke');
+      c.go('uchi-uke');
+      await c.wait(1300);
+      await c.tap('film', 'Obejrzyj film');
+      c.go('uchi-uke-video');
+      c.finger(false);
+      await c.wait(3600);
+      await c.tap('wolno', 'Zwolnij do 0,25×');
+      c.swap('uchi-uke-video-slow', .25);
+      await c.wait(400);
+      c.finger(false);
+      await c.wait(3400);
+    } },
+
+  { key: 'kata', step: 3, async run(c) {
       c.finger(false);
       c.back('menu');
       c.stat('kata');
@@ -374,7 +410,7 @@ const SCENES = [
       await c.wait(900);
     } },
 
-  { key: 'belts', step: 3, async run(c) {
+  { key: 'belts', step: 4, async run(c) {
       c.back('menu');
       c.stat('belts');
       await c.wait(900);
@@ -396,7 +432,7 @@ const SCENES = [
       await c.wait(1700);
     } },
 
-  { key: 'dict', step: 4, async run(c) {
+  { key: 'dict', step: 5, async run(c) {
       c.finger(false);
       c.back('menu');
       c.stat('dict');
@@ -409,7 +445,7 @@ const SCENES = [
       await c.wait(2000);
     } },
 
-  { key: 'dojo', step: 5, async run(c) {
+  { key: 'dojo', step: 6, async run(c) {
       c.finger(false);
       c.back('menu');
       c.stat('dojo');
@@ -420,7 +456,7 @@ const SCENES = [
       await c.wait(2800);
     } },
 
-  { key: 'outro', step: 6, async run(c) {
+  { key: 'outro', step: 7, async run(c) {
       c.stat(null);
       c.back('menu');
       c.mode('outro');
@@ -443,8 +479,36 @@ function viewEl(name) {
     ? `<div class="view__content"><img src="img/app/${name}-content.jpg" alt="">${hotHTML(s)}</div>
        <div class="view__head" style="height:${s.head}px;background-image:url(${src})"></div>
        <div class="view__foot" style="background-image:url(${src})"></div>`
-    : `<img src="${src}" alt="">${hotHTML(s)}`;
+    : `<img src="${src}" alt="">${hotHTML(s)}${s.video ? clipHTML(s.video) : ''}`;
+  const v = el.querySelector('.clip');
+  if (v) {
+    v.playbackRate = v.defaultPlaybackRate = .5;          // apka otwiera film w 0,5×
+    if (!P.paused) v.play().catch(() => {});
+  }
   return el;
+}
+const box = ([x, y, w, h]) => `left:${x}px;top:${y}px` + (w ? `;width:${w}px;height:${h}px` : '');
+function clipHTML(v) {
+  return `<video class="clip" style="${box(v.frame)}" src="${v.src}" poster="${v.src.replace('.mp4', '-poster.jpg')}" muted playsinline loop preload="auto"></video>
+    <div class="clip-track" style="${box(v.track)}"><span></span></div>
+    <span class="clip-time" style="${box(v.time)}">0,00 s</span>`;
+}
+// pasek i czas idą za filmem (setInterval, bo rAF bywa dławiony przy nagrywaniu)
+setInterval(() => {
+  document.querySelectorAll('.view').forEach(view => {
+    const v = view.querySelector('.clip');
+    if (!v || !v.duration) return;
+    view.querySelector('.clip-track span').style.width = (v.currentTime / v.duration * 100) + '%';
+    view.querySelector('.clip-time').textContent = v.currentTime.toFixed(2).replace('.', ',') + ' s';
+  });
+}, 40);
+// podmiana samego zrzutu (np. inna prędkość zaznaczona) – film gra dalej bez przerwy
+function swap(name, rate) {
+  curView.querySelector(':scope > img').src = `img/app/${name}.jpg`;
+  curView.dataset.screen = name;
+  curName = name;
+  const v = curView.querySelector('.clip');
+  if (v && rate) v.playbackRate = rate;
 }
 // how: 'push' (z prawej, jak wejście głębiej), 'pop' (powrót), 'fade', 'cut'
 function show(name, how = 'cut') {
@@ -530,6 +594,7 @@ function makeCtx(tok) {
     show: name => show(name, 'cut'),
     go: (name, how = 'push') => show(name, how),
     back: name => show(name, 'pop'),
+    swap,
     stat: setStat,
     stickers(on) {
       document.querySelectorAll('.sticker').forEach((s, i) => {
@@ -656,6 +721,7 @@ function setPaused(on) {
   if (on) P.pausedAt = performance.now(); else P.pausedMs += performance.now() - P.pausedAt;
   P.paused = on;
   stage.classList.toggle('is-paused', on);
+  document.querySelectorAll('.clip').forEach(v => on ? v.pause() : v.play().catch(() => {}));
   $('#cPlay').setAttribute('aria-label', on ? 'Odtwórz' : 'Pauza');
   $('#cPlayIcon').innerHTML = on ? '<path d="M3 2v12l11-6z"/>' : '<path d="M3 2h4v12H3zM9 2h4v12H9z"/>';
 }
