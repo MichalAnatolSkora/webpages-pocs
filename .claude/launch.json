@@ -522,6 +522,12 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8189", "--directory", "dustline-klany/v5"],
       "port": 8189
+    },
+    {
+      "name": "dustline-klany-v6",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8190", "--directory", "dustline-klany/v6"],
+      "port": 8190
     }
   ]
 }
