@@ -34,6 +34,7 @@
     <a href="?mapa=2" data-m="2">Mapa 2 · Kamieniołom</a>
     <a href="?mapa=3" data-m="3">Mapa 3 · Bunkier</a>
   </nav>
+  <button class="new-mode" id="newMode" type="button">Nowy tryb</button>
   <div class="season"><span class="mono" id="seasonN">SEZON 1</span> dzień 12 z 28 · okno walk 18:00–23:00</div>
   <label class="as">Grasz jako
     <span id="asEmb"></span>
@@ -159,6 +160,42 @@
 </section>
 
 <footer class="foot">POC sposobu pokazania mapy. Klany, nazwy, złoża i wyniki są przykładowe. Przyciski „symuluj” zamiast prawdziwych meczów. Kadry z filmu promocyjnego Dustline. Ikony klanów i botów: <a href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite i inni), licencja <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</footer>
+
+<div class="unlock" id="unlock" hidden role="dialog" aria-modal="true" aria-labelledby="ulTitle">
+  <div class="ul-bg"></div>
+  <div class="ul-in">
+    <p class="ul-kick">Nowy tryb odblokowany!</p>
+    <h2 class="ul-title" id="ulTitle"><span>Wojna</span> <em>klanów</em></h2>
+    <div class="ul-card" id="ulCard">
+      <div class="ul-slide ul-s1">
+        <div class="ul-logo">
+          <svg class="ul-crest" viewBox="0 0 200 170" aria-hidden="true">
+            <defs>
+              <radialGradient id="ulBurst"><stop offset="0" stop-color="#ffb347" stop-opacity=".95"/><stop offset=".35" stop-color="#ff7a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>
+              <linearGradient id="ulMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8d9b0"/><stop offset=".5" stop-color="#b08a45"/><stop offset="1" stop-color="#5e4520"/></linearGradient>
+              <linearGradient id="ulHex" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b332c"/><stop offset="1" stop-color="#15110e"/></linearGradient>
+            </defs>
+            <ellipse cx="100" cy="88" rx="100" ry="70" fill="url(#ulBurst)"/>
+            <g id="ulPicks"></g>
+            <polygon points="100,22 154,53 154,115 100,146 46,115 46,53" fill="url(#ulMetal)" stroke="#0b0b0d" stroke-width="3"/>
+            <polygon points="100,33 144,58 144,110 100,135 56,110 56,58" fill="url(#ulHex)"/>
+            <g id="ulHexIn"></g>
+          </svg>
+          <div class="ul-banner"><span>Wojna</span> <em>klanów</em></div>
+          <p class="ul-welcome">Witaj pod ziemią!</p>
+        </div>
+        <p class="ul-cap ul-cap-low">Witaj w Wojnie klanów!</p>
+      </div>
+      <div class="ul-slide ul-s2">
+        <svg class="ul-map" id="ulMap" viewBox="0 0 300 500" preserveAspectRatio="xMidYMid slice"></svg>
+        <p class="ul-cap ul-cap-mid" id="ulCap">Wybierz poziom, zmierz się z innym klanem i walcz o kontrolę.</p>
+      </div>
+    </div>
+    <div class="ul-dots" id="ulDots"><button data-s="0" aria-label="Powitanie"></button><button data-s="1" aria-label="Mapa poziomów"></button></div>
+    <p class="ul-foot">Wojna klanów jest dostępna. Czas zejść pod ziemię i przejąć teren!</p>
+    <button class="ul-x" id="ulX" aria-label="Zamknij">✕</button>
+  </div>
+</div>
 
 <script src="icons.js"></script>
 <script src="app.js"></script>

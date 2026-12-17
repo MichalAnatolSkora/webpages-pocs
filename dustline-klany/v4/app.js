@@ -987,11 +987,12 @@
     const x = cx + fx * k + sx * kr, z = cz + fz * k + sz * kr;
     PL = t.L;
     const rn = rng(t.L * 997 + (t.q + 9) * 31 + (t.r + 9) * 7 + MAPID * 5), a = [0, 1.047, 2.094][Math.floor(rn() * 3)] + .26;
-    PO = []; MS = S.focus === t.L ? 1.45 : 1.15; MA = [x, y, z];
+    PO = []; MS = S.focus === t.L ? 1.2 : 1.05; MA = [x, y, z];
     modelOf(t)(x, z, y, a, rn, t.name.toLowerCase());
     PO.sort((p, q) => p[0] - q[0]).forEach(p => p[1]());
     PO = [];
   }
+  let MARKS = [], LABELS = [];
   function prism(t, dim, now, fs) {
     const ex = explored(t), o = t.owner !== null ? CLANS[t.owner] : null;
     const bt = ex && t.bot !== null ? BOTS[t.bot] : null;
@@ -1065,9 +1066,11 @@
     if (f !== undefined) { ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, 1 - (now - f) / 1400)})`; path(T3); ctx.stroke(); }
     if (ex) model(t, y, !!(o || bt || t.crate));
 
+    // znaczniki i podpisy rysujemy po wszystkich kaflach poziomu, żeby modele sąsiadów ich nie zasłaniały
+    const det = S.focus === t.L && P.sc > 40;
+    MARKS.push(() => {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const ore = t.ore !== null && ex;
-    const det = S.focus === t.L && P.sc > 40;
     const u = det ? Math.max(fs * 1.9, Math.min(P.sc * 0.56, 42)) : Math.max(fs * 1.9, Math.min(P.sc * 0.78, 58)); // w przybliżeniu mniejsze godła, żeby było widać modele
     let chipAt = null;
     const mk = det && ex ? my - u * .1 : my;
@@ -1125,16 +1128,19 @@
       ctx.lineWidth = 1.5; ctx.strokeStyle = '#0b0b0d'; ctx.stroke();
       ctx.fillStyle = '#000'; ctx.font = `${Math.round(r * 1.25)}px system-ui`; ctx.fillText('⚔', bx, by + 0.5);
     }
-    if (det && ex) { // przybliżenie: nazwa i punkty jak na mapie 2D
-      const nm = t.name.length > 12 ? t.name.slice(0, 11) + '…' : t.name;
-      ctx.lineJoin = 'round';
-      ctx.font = `600 ${Math.round(Math.min(15, P.sc * .2))}px "Barlow Condensed"`;
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText(nm.toUpperCase(), mx, my + P.sc * .2);
-      ctx.fillStyle = '#fff'; ctx.fillText(nm.toUpperCase(), mx, my + P.sc * .2);
-      ctx.font = `500 ${Math.round(Math.min(12, P.sc * .15))}px "IBM Plex Mono"`;
-      const pt = `${code(t)} · ${t.pts} pkt`;
-      ctx.strokeText(pt, mx, my + P.sc * .36); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(pt, mx, my + P.sc * .36);
-    }
+    });
+    if (det && ex) LABELS.push(() => { // przybliżenie: nazwa i punkty na ciemnej tabliczce, jak na mapie 2D
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const nm = (t.name.length > 13 ? t.name.slice(0, 12) + '…' : t.name).toUpperCase(), pt = `${t.pts} pkt`;
+      const f1 = Math.round(Math.max(11, Math.min(15, P.sc * .2))), f2 = Math.round(Math.max(9, Math.min(11, P.sc * .14)));
+      ctx.font = `700 ${f1}px "Barlow Condensed"`; const w1 = ctx.measureText(nm).width;
+      ctx.font = `500 ${f2}px "IBM Plex Mono"`; const w2 = ctx.measureText(pt).width;
+      const w = Math.max(w1, w2) + 10, h = f1 + f2 + 7, ly = my + P.sc * .2, y0 = ly - f1 / 2 - 3;
+      ctx.fillStyle = 'rgba(10,10,12,.78)'; ctx.fillRect(mx - w / 2, y0, w, h);
+      ctx.fillStyle = o ? o.color : bt ? bt.color : 'rgba(255,255,255,.25)'; ctx.fillRect(mx - w / 2, y0, 2.5, h);
+      ctx.fillStyle = '#fff'; ctx.font = `700 ${f1}px "Barlow Condensed"`; ctx.fillText(nm, mx + 1, ly);
+      ctx.fillStyle = '#d6cfc5'; ctx.font = `500 ${f2}px "IBM Plex Mono"`; ctx.fillText(pt, mx + 1, ly + f1 / 2 + f2 / 2 + 2);
+    });
   }
 
   // ---------- przeszkody w 3D: te same co na mapie 2D, jako bryły ----------
@@ -1457,6 +1463,7 @@
           const u = up(it.t); // szyb z tej komnaty w górę
           if (u) column(u, it.t, now, S.focus === null ? ctx.globalAlpha : S.focus === L ? 1 : S.focus === L - 1 ? .7 : .14, S.focus === L);
         });
+      MARKS.forEach(f => f()); LABELS.forEach(f => f()); MARKS = []; LABELS = [];
       if (!dim && S.focus === L) obLabels(L);
 
       // linia przekroju
@@ -2085,6 +2092,107 @@
     [CLANS.reduce((s, c) => s + c.members, 0), 'graczy'], [all.filter(t => t.bot !== null).length, 'terenów z botami'],
     [all.filter(t => t.ore !== null).length, 'złóż'],
   ].map(([n, l]) => `<div><dt>${n}</dt><dd>${l}</dd></div>`).join('');
+
+  // ---------- ekran „nowy tryb odblokowany”: powitanie i mapa poziomów jak tablica aren ----------
+  {
+    const ul = $('#unlock'), map = $('#ulMap'), cap = $('#ulCap'), slides = [...ul.querySelectorAll('.ul-slide')], dots = [...ul.querySelectorAll('#ulDots button')];
+    const pk = ICON['war-pick'] || '', ink = 'fill="#d8d0c4" stroke="#0b0b0d" stroke-width="22" paint-order="stroke"';
+    $('#ulPicks').innerHTML = `<g transform="translate(100 82) translate(-88 -88) scale(.344)"><path d="${pk}" ${ink}/></g><g transform="translate(100 82) scale(-1 1) translate(-88 -88) scale(.344)"><path d="${pk}" ${ink}/></g>`;
+    $('#ulHexIn').innerHTML = `<g transform="translate(68 52) scale(.125)"><path d="${ICON['mining-helmet'] || ''}" fill="#ff9a3c" stroke="#0b0b0d" stroke-width="14" paint-order="stroke"/></g>`;
+    // pasy poziomów z poszarpanymi granicami
+    const W = 300, H = 500, top0 = 100, bh = (H - top0) / (NL - 1), rr = rng(4242 + MAPID);
+    const edge = y => Array.from({ length: 11 }, (_, i) => [i * 30, i === 0 || i === 10 ? y + (rr() - .5) * 6 : y + (rr() - .5) * 16]);
+    const B = [[[0, -2], [W, -2]]]; for (let L = 1; L < NL; L++) B.push(edge(top0 + (L - 1) * bh)); B.push([[0, H + 2], [W, H + 2]]);
+    const pd = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+    const TINT = { water: '#2e7280', crystal: '#8a74e8', glow: null, forest: '#3f6a2c', concrete: '#8a8780', pit: '#0a0807', rubble: '#9a8a74', rock: '#6a6058', mines: '#6b6040', door: '#b08d2a' };
+    let g = `<defs>`, body = '';
+    for (let L = 0; L < NL; L++) {
+      const d = pd(B[L]) + pd([...B[L + 1]].reverse()).replace('M', 'L') + 'Z';
+      const sp = Object.entries(SPECIAL[L] || {}).filter(([ty]) => ty !== M.base[L ? 1 : 0]).sort((a, b) => b[1].length - a[1].length)[0];
+      const O = sp ? OBST[sp[0]] : null, tint = O ? (O.kind === 'glow' ? O.glow : TINT[O.kind]) : null, side = L % 2;
+      g += `<clipPath id="ulC${L}"><path d="${d}"/></clipPath>`;
+      if (tint) g += `<linearGradient id="ulT${L}" x1="${side}" y1="0" x2="${1 - side}" y2=".4"><stop offset="0" stop-color="${tint}" stop-opacity=".75"/><stop offset=".65" stop-color="${tint}" stop-opacity="0"/></linearGradient>`;
+      const y0 = L ? top0 + (L - 1) * bh : 0, h = L ? bh : top0, cy = y0 + h * .56;
+      let b = `<g class="ul-band" data-l="${L}"><path d="${d}" fill="${L ? EARTH[L] : M.neutral[0]}"/>`;
+      b += `<g clip-path="url(#ulC${L})"><image href="media/ziemia.jpg" x="${-L * 37 % 120}" y="${y0 - 30}" width="420" height="${h + 60}" preserveAspectRatio="xMidYMid slice" opacity=".5" style="mix-blend-mode:overlay"/>`;
+      if (tint) b += `<rect x="0" y="${y0 - 10}" width="${W}" height="${h + 20}" fill="url(#ulT${L})"/>`;
+      // ślady terenu z mapy: woda, kryształy, magma, las, kamienie
+      const k = O ? O.kind : 'rock', rx = () => side ? 20 + rr() * 110 : 170 + rr() * 110, ry = () => y0 + 14 + rr() * (h - 28);
+      for (let i = 0; i < 4; i++) {
+        const x = rx(), y = ry();
+        if (k === 'water') b += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${14 + rr() * 16}" ry="${5 + rr() * 4}" fill="rgba(18,59,68,.55)" stroke="rgba(150,220,235,.25)"/>`;
+        else if (k === 'crystal') b += `<polygon points="${x},${y - 11} ${x + 5},${y} ${x},${y + 4} ${x - 5},${y}" fill="url(#crystG)" stroke="#0b0b0d" stroke-width=".8"/>`;
+        else if (k === 'glow') b += `<path d="M${x - 16} ${y}l8 -5l7 6l9 -4l8 5" fill="none" stroke="${O.glow}" stroke-width="2.2" filter="url(#glowF)"/>`;
+        else if (k === 'forest') b += `<circle cx="${x}" cy="${y}" r="${6 + rr() * 4}" fill="url(#treeG)" stroke="#0b0b0d" stroke-width=".6"/>`;
+        else b += `<polygon points="${x - 5},${y + 3} ${x - 2},${y - 3} ${x + 5},${y - 2} ${x + 6},${y + 3}" fill="rgba(200,185,165,.35)"/>`;
+      }
+      b += `</g>`;
+      // podpis poziomu
+      const lab = `${lvName(L)} · ${LEVELS[L].name.toUpperCase()}`, lw = lab.length * 5.6 + 22;
+      b += `<g class="ul-lab" transform="translate(10 ${(y0 + (L ? 12 : 10)).toFixed(1)})"><rect x="6" y="0" width="${lw.toFixed(0)}" height="16" rx="8" fill="rgba(10,10,12,.72)"/><circle cx="8" cy="8" r="8.5" fill="#e2a13a" stroke="#0b0b0d"/><path d="M4.5 4.5l3.5 3.5-3.5 3.5M8.5 4.5l3.5 3.5-3.5 3.5" fill="none" stroke="#111" stroke-width="1.6"/><text x="21" y="11.5">${lab}</text></g>`;
+      // trzy najlepsze klany albo kłódka
+      const topc = podiumOf(L);
+      if (topc.length) topc.forEach((r, i) => {
+        const x = (side ? 70 : 100) + i * 72, ey = y0 + h * .5 + (L ? 0 : 4);
+        b += `<g class="ul-club">${embNest(r.c, x - 12, ey - 13, 24)}<circle cx="${x + 10}" cy="${ey + 10}" r="5.5" fill="${RANKC[i]}" stroke="#0b0b0d"/><text class="ul-rk" x="${x + 10}" y="${ey + 12.6}">${i + 1}</text><text class="ul-tag" x="${x}" y="${ey + 23}">${CLANS[r.c].tag} <tspan class="ul-pt">${r.pts} PKT</tspan></text></g>`;
+      });
+      else b += `<g class="ul-lock" transform="translate(${side ? 70 : 96} ${(cy - 6).toFixed(1)})"><rect width="150" height="28" rx="14" fill="rgba(10,10,12,.75)" stroke="rgba(255,255,255,.18)"/><circle cx="14" cy="14" r="10" fill="#2a2a2e" stroke="#9aa0a8"/><path d="M10.5 13v-2.2a3.5 3.5 0 0 1 7 0V13" fill="none" stroke="#e9e4dc" stroke-width="1.6"/><rect x="9" y="13" width="10" height="7" fill="#e9e4dc"/><text class="ul-lk1" x="30" y="12">Teren niczyj</text><text class="ul-lk2" x="30" y="22">nikt tu jeszcze nie dotarł</text></g>`;
+      b += `<path class="ul-dim" d="${d}" fill="#050506"/></g>`;
+      body += b;
+    }
+    // granice jak na mapie aren: jasne linie między pasami
+    for (let L = 1; L < NL; L++) body += `<path class="ul-edge" data-e="${L}" d="${pd(B[L])}" fill="none" stroke="#f4efe6" stroke-width="2.2" stroke-linejoin="round"/>`;
+    body += `<path class="ul-hi" id="ulHi" d="" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" filter="url(#glowF)"/>`;
+    map.innerHTML = g + '</defs>' + body;
+    const bands = [...map.querySelectorAll('.ul-band')];
+    function spot(L) {
+      bands.forEach(b => b.classList.toggle('off', L >= 0 && +b.dataset.l !== L));
+      const hi = $('#ulHi');
+      if (L < 0) { hi.setAttribute('d', ''); cap.classList.remove('on'); return; }
+      hi.setAttribute('d', map.querySelector(`#ulC${L} path`).getAttribute('d'));
+      const mid = L ? top0 + (L - .5) * bh : top0 / 2;
+      cap.style.top = mid < H * .55 ? '74%' : '9%';
+      cap.classList.add('on');
+    }
+    let slide = 0, step = -1, timer = 0, paused = false, lastFocus = null;
+    const RMU = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function show(i) { slide = i; slides.forEach((el, j) => el.classList.toggle('on', j === i)); dots.forEach((el, j) => el.classList.toggle('on', j === i)); if (i === 0) { step = -1; spot(-1); } }
+    function tick() {
+      clearTimeout(timer); if (ul.hidden || paused || RMU) return;
+      if (slide === 0) { show(1); step = -1; spot(-1); timer = setTimeout(tick, 2000); return; }
+      step++;
+      if (step >= NL) { show(0); timer = setTimeout(tick, 2800); return; }
+      spot(step); timer = setTimeout(tick, 1700);
+    }
+    function open() {
+      lastFocus = document.activeElement; ul.hidden = false; document.documentElement.classList.add('ul-open');
+      ul.classList.remove('in'); void ul.offsetWidth; ul.classList.add('in');
+      show(0); paused = false; clearTimeout(timer); timer = setTimeout(tick, 2800);
+      $('#ulX').focus();
+    }
+    function close() {
+      ul.hidden = true; clearTimeout(timer); document.documentElement.classList.remove('ul-open');
+      try { localStorage.setItem('dl-unlock-v4', '1'); } catch (e) {}
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    $('#ulX').addEventListener('click', close);
+    ul.querySelector('.ul-bg').addEventListener('click', close);
+    document.addEventListener('keydown', e => { if (!ul.hidden && e.key === 'Escape') close(); });
+    dots.forEach(d => d.addEventListener('click', () => { show(+d.dataset.s); clearTimeout(timer); if (!RMU) timer = setTimeout(tick, 4000); }));
+    $('#ulCard').addEventListener('click', e => {
+      const b = e.target.closest('.ul-band');
+      if (!b) { if (slide === 0) { show(1); clearTimeout(timer); if (!RMU) timer = setTimeout(tick, 2000); } return; }
+      // klik w pas: zamknij i pokaż ten poziom na mapie
+      const L = +b.dataset.l; close();
+      if (S.focus !== L) $(`#levels li[data-l="${L}"]`).click();
+      $('.war').scrollIntoView({ behavior: RMU ? 'auto' : 'smooth' });
+    });
+    map.addEventListener('pointerover', e => { const b = e.target.closest('.ul-band'); if (b && slide === 1) { paused = true; clearTimeout(timer); spot(+b.dataset.l); } });
+    map.addEventListener('pointerleave', () => { if (paused) { paused = false; spot(-1); if (!RMU) timer = setTimeout(tick, 1200); } });
+    $('#newMode').addEventListener('click', open);
+    let seen = false; try { seen = !!localStorage.getItem('dl-unlock-v4'); } catch (e) {}
+    if (!seen || /[?&]intro\b/.test(location.search)) open();
+  }
   S.sel = S.battles[0] ? S.battles[0].t : all[0];
   S.row = S.sel.r;
   V.g = gapTargets();
