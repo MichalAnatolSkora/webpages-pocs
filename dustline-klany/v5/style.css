@@ -792,3 +792,19 @@ tr.me td { background: rgba(255,122,26,.1); }
 .battle-box h4 { justify-content: flex-start; align-items: center; }
 .battle-box h4 span { margin-left: auto; }
 .hero-clans b.rk { display: grid; padding: 0; overflow: visible; font: 700 13px/1 var(--cond); letter-spacing: 0; text-transform: none; }
+
+/* pomoc: zasady w oknie zamiast sekcji na dole strony */
+.help-btn { display: inline-flex; align-items: center; gap: 7px; padding: 2px 14px 2px 2px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(8,8,9,.7); color: #e6ddd0; font: 700 14px var(--cond); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.help-btn b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #3e4045; border: 2px solid #8b8e93; color: #fff; font: 700 14px/1 var(--cond); }
+.help-btn:hover { color: #fff; border-color: var(--gold); }
+.as + .help-btn { margin-left: 0; }
+.help { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; overflow: auto; }
+.help[hidden] { display: none !important; }
+.help-bg { position: fixed; inset: 0; background: rgba(6,6,7,.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.help-in { position: relative; width: min(1180px, 100%); padding: 16px 16px 18px; background: rgba(13,12,11,.96); }
+.help-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.help-x { margin-left: auto; width: 40px; height: 40px; font-size: 16px; flex: none; position: relative; z-index: 1; }
+.help .rule-grid { gap: 12px; }
+@media (max-width: 1180px) { .help .rule-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 820px) { .help .rule-grid { grid-template-columns: 1fr 1fr; } .help { place-items: start center; } }
+@media (max-width: 520px) { .help .rule-grid { grid-template-columns: 1fr; } .help-head .cap { display: none; } }

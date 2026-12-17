@@ -383,7 +383,6 @@
     }
   });
   all.forEach(t => { t.pts = LEVELS[t.L].tok + (t.ore !== null ? ORES[t.ore].pts : 0); });
-  const FEEDS = ['k2', 'k5', 'k7', 'k3', 'k1'];
 
   const explored = t => t.L <= 2 || t.owner !== null || links(t).some(n => n.owner !== null);
   // zrzuty: skrzynie zaopatrzenia na kilku wolnych terenach
@@ -542,12 +541,7 @@
     const o = t.owner !== null ? CLANS[t.owner] : null;
     S.path = null;
     const bt = t.bot !== null ? BOTS[t.bot] : null;
-    const feed = !ex ? `<div class="feed fog"><div class="nosig">BRAK SYGNAŁU</div>`
-      : bt ? `<div class="feed botf" style="--img:url(media/k6.jpg);--bc:${bt.color}">${icoSVG(bt.icon, 'feed-bot')}`
-      : `<div class="feed" style="--img:url(media/${FEEDS[(t.i + t.L * 2) % FEEDS.length]}.jpg)">`;
-    let h = feed + `<div class="feed-hud"><span><i class="dot"></i>REC</span><span>KOMNATA ${code(t)}</span><span>${!ex ? '--:--:--' : '21:4' + (t.i % 10) + ':' + String(10 + t.i * 7 % 50)}</span></div>
-      <div class="feed-foot"><span>${bt && ex ? 'KONTAKT: ' + bt.name.toUpperCase() : t.owner !== null ? 'KAMERA STAŁA · ' + CLANS[t.owner].tag : ex ? 'KAMERA STAŁA · PUSTO' : 'POZA ZASIĘGIEM'}</span><span>${lv.depth} M</span></div></div>
-      <div class="c-code">${code(t)} · ${t.L === 0 ? 'powierzchnia' : 'poziom −' + t.L} · ${lv.name.toLowerCase()}</div>
+    let h = `<div class="c-code">${code(t)} · ${t.L === 0 ? 'powierzchnia' : 'poziom −' + t.L} · ${lv.name.toLowerCase()}</div>
       <div class="c-name">${ex ? t.name : 'Nieodkryty'}</div>
       <div class="c-meta">${t.L === 0 ? 'Na powierzchni' : `<b>${lv.depth} m</b> pod ziemią`} · teren daje <b>${ex ? t.pts : '?'} pkt</b> dziennie</div>
       <div class="val">${ex ? `<span class="v-lv">poziom +${lv.tok}</span>${t.ore !== null ? `<span class="v-plus">+</span>${chip(t.ore, 'big')}<span class="v-ore"><b>${ORES[t.ore].name}</b> +${ORES[t.ore].pts}</span>` : '<span class="v-none">bez złoża</span>'}` : '<span class="v-none">złoże nieznane, trzeba zejść i sprawdzić</span>'}</div>`;
@@ -2316,6 +2310,16 @@
     $('#newMode').addEventListener('click', open);
     let seen = false; try { seen = !!localStorage.getItem('dl-unlock-v5'); } catch (e) {}
     if (!seen || /[?&]intro\b/.test(location.search)) open();
+  }
+  // ---------- pomoc: zasady zdobywania terenu w osobnym oknie ----------
+  {
+    const hp = $('#help'); let back = null;
+    const open = () => { back = document.activeElement; hp.hidden = false; document.documentElement.classList.add('ul-open'); $('#helpX').focus(); };
+    const close = () => { hp.hidden = true; document.documentElement.classList.remove('ul-open'); if (back && back.focus) back.focus(); };
+    $('#helpBtn').addEventListener('click', open);
+    $('#helpX').addEventListener('click', close);
+    hp.querySelector('.help-bg').addEventListener('click', close);
+    document.addEventListener('keydown', e => { if (!hp.hidden && e.key === 'Escape') close(); });
   }
   S.sel = S.battles[0] ? S.battles[0].t : all[0];
   S.row = S.sel.r;

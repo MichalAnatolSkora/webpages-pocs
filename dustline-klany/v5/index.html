@@ -39,6 +39,7 @@
     <span id="asEmb"></span>
     <select id="asClan"></select>
   </label>
+  <button class="help-btn" id="helpBtn" type="button" aria-haspopup="dialog"><b>?</b>Pomoc</button>
   <button class="new-mode" id="newMode" type="button">Nowy tryb</button>
 </header>
 
@@ -124,9 +125,14 @@
   </div>
 </section>
 
-<section class="rules">
-  <div class="sec-head"><h3>Jak się zdobywa teren</h3><p class="cap">Propozycja zasad.</p></div>
-  <div class="rule-grid">
+
+<footer class="foot">POC sposobu pokazania mapy. Klany, nazwy, złoża i wyniki są przykładowe. Przyciski „symuluj” zamiast prawdziwych meczów. Kadry z filmu promocyjnego Dustline. Ikony klanów i botów: <a href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite i inni), licencja <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</footer>
+
+<div class="help" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <div class="help-bg"></div>
+  <div class="help-in frame">
+    <div class="help-head"><h3 id="helpT">Jak się zdobywa teren</h3><span class="cap">Propozycja zasad.</span><button class="ul-x help-x" id="helpX" aria-label="Zamknij">✕</button></div>
+    <div class="rule-grid">
     <article class="frame">
       <svg viewBox="0 0 120 70" class="rd"><rect x="6" y="22" width="44" height="28"/><rect x="70" y="22" width="44" height="28" class="t"/><path d="M50 36h16" class="ar"/><path d="M62 31l5 5-5 5" class="ar"/></svg>
       <h4>W bok</h4>
@@ -153,9 +159,8 @@
       <p>Wyzwanie na termin z okna walk. Obrońcy potwierdzają albo raz proponują inny. Brak odpowiedzi w 24 h oznacza walkower. Wolny teren bierze pierwsza drużyna, która dokopie się do komnaty.</p>
     </article>
   </div>
-</section>
-
-<footer class="foot">POC sposobu pokazania mapy. Klany, nazwy, złoża i wyniki są przykładowe. Przyciski „symuluj” zamiast prawdziwych meczów. Kadry z filmu promocyjnego Dustline. Ikony klanów i botów: <a href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite i inni), licencja <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</footer>
+  </div>
+</div>
 
 <div class="unlock" id="unlock" hidden role="dialog" aria-modal="true" aria-labelledby="ulTitle">
   <div class="ul-bg"></div>
