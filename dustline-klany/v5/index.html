@@ -48,7 +48,6 @@
   <h1 class="title"><span>Wojna</span> <em>klanów</em></h1>
   <div class="hero-map"><b class="chev"></b><span id="heroRec">MAPA 1</span><strong id="heroTitle">Wojna klanów pod ziemią</strong></div>
   <p class="lead" id="heroLead">Klany po 10–20 graczy trzymają komnaty na powierzchni i na pięciu poziomach w głąb.</p>
-  <dl class="hero-stats" id="heroStats"></dl>
   <div class="hero-rank frame">
     <h2 class="pill">Ranking sezonu <small>punkty z terenów na dzień</small></h2>
     <ol class="hero-clans" id="heroClans"></ol>
@@ -67,14 +66,13 @@
     <div class="stage-head">
       <div>
         <div class="views" id="views"><button data-view="3d" class="on">Stos 3D</button><button data-view="2d">Mapa 2D</button></div>
-        <p class="cap" id="viewCap">Cała mapa: powierzchnia na górze, pod nią poziomy w głąb. Trzy stałe widoki: skos, z boku i z góry. Kliknij teren.</p>
       </div>
       <div class="tools" id="tools2d" hidden></div>
       <div class="tools" id="tools3d">
         <button data-vi="0" class="on" title="Widok 1">Skos</button>
         <button data-vi="1" title="Widok 2">Z boku</button>
         <button data-vi="2" title="Widok 3">Z góry</button>
-        <button data-v="fold" id="foldBtn">Złóż</button>
+        <button data-v="fold" id="foldBtn" hidden>Wszystkie poziomy</button>
       </div>
     </div>
     <div class="canvas-wrap" id="wrap">
@@ -84,33 +82,12 @@
       <div class="podium" id="podium" hidden></div>
       <div class="tip" id="tip" hidden></div>
       <div class="legend legend2d" id="legend2d" hidden></div>
-      <div class="legend" id="legend3d">
-        <span><i class="lg-target"></i>możecie zaatakować</span>
-        <span><i class="lg-battle">⚔</i>walka umówiona</span>
-        <span><i class="lg-fort"><svg viewBox="0 0 16 16"><path d="M7.2 2h1.6v13H7.2z" fill="#d8d0c4"/><path d="M8.8 2h6l-2 2.5 2 2.5h-6z" fill="#ff7a1a" stroke="#0b0b0d"/></svg></i>twierdza klanu</span>
-        <span><i class="lg-botp"></i>boty</span>
-        <span><i class="lg-ore">Fe</i>złoże</span>
-        <span><i class="lg-free"></i>wolny teren</span>
-        <span><i class="lg-crate"></i>zrzut</span>
-        <span><i class="lg-pin">?</i>nieodkryty</span>
-      </div>
     </div>
   </section>
 
   <!-- prawa: karta terenu -->
   <aside class="card frame" id="card" aria-live="polite"></aside>
 </main>
-
-<section class="xsec frame">
-  <div class="sec-head">
-    <div>
-      <h3>Przekrój <span id="xsName" class="mono">C–C</span></h3>
-      <p class="cap">Jeden rząd terenów od powierzchni w dół, jak bok akwarium z mrówkami. Każda komórka to komnata, w której odbywa się walka. Strzałki: dokąd Twój klan może teraz uderzyć.</p>
-    </div>
-    <div class="tools" id="rows"></div>
-  </div>
-  <svg id="xs" role="img" aria-label="Przekrój mapy"></svg>
-</section>
 
 <section class="lower">
   <div class="battles frame">
@@ -159,6 +136,17 @@
       <p>Wyzwanie na termin z okna walk. Obrońcy potwierdzają albo raz proponują inny. Brak odpowiedzi w 24 h oznacza walkower. Wolny teren bierze pierwsza drużyna, która dokopie się do komnaty.</p>
     </article>
   </div>
+    <h4 class="help-sub">Znaczki na mapie 3D i 2D</h4>
+    <div class="legend help-legend" id="legend3d">
+        <span><i class="lg-target"></i>możecie zaatakować</span>
+        <span><i class="lg-battle">⚔</i>walka umówiona</span>
+        <span><i class="lg-fort"><svg viewBox="0 0 16 16"><path d="M7.2 2h1.6v13H7.2z" fill="#d8d0c4"/><path d="M8.8 2h6l-2 2.5 2 2.5h-6z" fill="#ff7a1a" stroke="#0b0b0d"/></svg></i>twierdza klanu</span>
+        <span><i class="lg-botp"></i>boty</span>
+        <span><i class="lg-ore">Fe</i>złoże</span>
+        <span><i class="lg-free"></i>wolny teren</span>
+        <span><i class="lg-crate"></i>zrzut</span>
+        <span><i class="lg-pin">?</i>nieodkryty</span>
+      </div>
   </div>
 </div>
 

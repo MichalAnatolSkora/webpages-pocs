@@ -276,7 +276,6 @@
   const BOTGAME = 'mecz z botami w ich komnacie: wygrywacie, gdy wyczyścicie ją do ostatniego.';
   const SLOTS = ['Dziś 21:00', 'Jutro 20:00', 'Pt 19:30', 'Sob 18:00'];
   const FMTS = ['5 na 5', '10 na 10'];
-  const ROWS = ['A', 'B', 'C', 'D', 'E', 'F', 'G']; // rząd r = -3..3
 
   const MASKS = M.masks;
 
@@ -412,7 +411,7 @@
   }
 
   // ---------- stan ----------
-  const S = { view: '3d', me: 0, sel: null, focus: null, row: 0, form: { src: 0, slot: 0, fmt: 0 }, battles: [], log: [], flash: new Map(), path: null };
+  const S = { view: '3d', me: 0, sel: null, focus: null, form: { src: 0, slot: 0, fmt: 0 }, battles: [], log: [], flash: new Map(), path: null };
   const battleOn = t => S.battles.find(b => b.t === t);
 
   function findAttack(att, def, dirs, list = all) {
@@ -460,7 +459,7 @@
 
   // ---------- akcje ----------
   function select(t) {
-    S.sel = t; S.row = t.r; S.form = { src: 0, slot: 0, fmt: 0 };
+    S.sel = t; S.form = { src: 0, slot: 0, fmt: 0 };
     if (S.focus !== null) S.focus = t.L;
     renderAll();
   }
@@ -697,7 +696,7 @@
     S.focus = keep ? L : S.focus === L ? null : L;
     if (S.focus !== null && S.sel.L !== L) {
       S.sel = all.find(t => t.L === L && t.owner === S.me) || all.find(t => t.L === L && explored(t)) || levelTiles(L)[0];
-      S.row = S.sel.r; S.form = { src: 0, slot: 0, fmt: 0 };
+      S.form = { src: 0, slot: 0, fmt: 0 };
     }
     renderAll();
   }
@@ -1652,23 +1651,6 @@
         });
       MARKS.forEach(f => f()); LABELS.forEach(f => f()); MARKS = []; LABELS = [];
       if (!dim && S.focus === L) obLabels(L);
-
-      // linia przekroju
-      if (!dim) {
-        const row = all.filter(t => t.L === L && t.r === S.row).sort((a, b) => a.q - b.q);
-        if (row.length) {
-        const y = levelY(L) + 0.005;
-        const a = ctr(row[0]), b = ctr(row[row.length - 1]);
-        const p1 = pr(a[0] - 0.95, y, a[1]), p2 = pr(b[0] + 0.95, y, b[1]);
-        ctx.save(); ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(255,255,255,.38)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke(); ctx.restore();
-        if (L === (S.focus ?? 0)) {
-          ctx.font = '500 11px "IBM Plex Mono"'; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.textAlign = 'center';
-          ctx.fillText(ROWS[S.row + R], p1[0] + (p1[0] - p2[0]) * 0.06, p1[1] + (p1[1] - p2[1]) * 0.06);
-          ctx.fillText(ROWS[S.row + R], p2[0] + (p2[0] - p1[0]) * 0.06, p2[1] + (p2[1] - p1[1]) * 0.06);
-        }
-        }
-      }
     }
     ctx.globalAlpha = 1;
 
@@ -2050,119 +2032,19 @@
     const b = e.target.closest('button'); if (!b) return;
     const L = +b.dataset.l;
     S.focus = L;
-    if (S.sel.L !== L) { S.sel = all.find(t => t.L === L && t.owner === S.me) || all.find(t => t.L === L && explored(t)) || levelTiles(L)[0]; S.row = S.sel.r; S.form = { src: 0, slot: 0, fmt: 0 }; }
+    if (S.sel.L !== L) { S.sel = all.find(t => t.L === L && t.owner === S.me) || all.find(t => t.L === L && explored(t)) || levelTiles(L)[0]; S.form = { src: 0, slot: 0, fmt: 0 }; }
     renderAll();
   });
-  const CAPS = {
-    '3d': 'Cała mapa: powierzchnia na górze, pod nią poziomy w głąb. Trzy stałe widoki: skos, z boku i z góry. Kliknij teren.',
-    '2d': 'Jeden poziom z góry. Tam, gdzie nie ma terenu, jest przeszkoda: skała, woda, zapadlisko, kryształy albo magma. ▼ i ▲ pokazują, gdzie da się zejść niżej albo wyjść wyżej.',
-  };
   function setView(v) {
     S.view = v;
     $('#views').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
     cv.hidden = fcv.hidden = v !== '3d'; map2d.toggleAttribute('hidden', v !== '2d'); // SVG nie ma właściwości hidden
     $('#tools3d').hidden = v !== '3d'; $('#tools2d').hidden = v !== '2d';
-    $('#legend3d').hidden = v !== '3d'; $('#legend2d').hidden = v !== '2d';
-    $('#viewCap').textContent = CAPS[v];
+    $('#legend2d').hidden = v !== '2d';
     tip.hidden = true;
     renderAll();
   }
   $('#views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); });
-
-  // ---------- przekrój ----------
-  function renderXS() {
-    const W = 1000, LW = 96, sky = 30, rh = 84, colW = 128, cw = 114, ch = 46;
-    const H = sky + NL * rh + 6;
-    const mid = LW + (W - LW) / 2;
-    const me = S.me;
-    let g = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>`;
-    g += `<text x="${LW}" y="18" fill="#7b8089" font-size="11">powierzchnia · przekrój ${ROWS[S.row + R]}–${ROWS[S.row + R]}</text>`;
-    for (let L = 0; L < NL; L++) {
-      const y0 = sky + L * rh;
-      const foc = S.focus === L;
-      g += `<rect x="${LW - 8}" y="${y0}" width="${W - LW + 8}" height="${rh}" fill="${STRATA[L]}"/>`;
-      g += `<image href="media/ziemia.jpg" x="${LW - 8}" y="${y0}" width="${W - LW + 8}" height="${rh}" preserveAspectRatio="xMidYMid slice" opacity="${0.34 - L * 0.04}" style="mix-blend-mode:luminosity"/>`;
-      if (foc) g += `<rect x="${LW - 8}" y="${y0}" width="${W - LW + 8}" height="${rh}" fill="none" stroke="#55585f"/>`;
-      g += `<text x="${LW - 20}" y="${y0 + rh / 2 + 2}" text-anchor="end" fill="${foc ? '#fff' : '#c9c4bd'}" font-family="Barlow Condensed" font-weight="700" font-size="26">${lvName(L)}</text>`;
-      g += `<text x="${LW - 20}" y="${y0 + rh / 2 + 18}" text-anchor="end" fill="#7b8089" font-size="10">${LEVELS[L].depth} m</text>`;
-    }
-    g += `<path d="M${LW - 8} ${sky}H${W}" stroke="#8d8579" stroke-width="2"/>`;
-    const row = r => all.filter(t => t.r === S.row && t.L === r).sort((a, b) => a.q - b.q);
-    const cx = t => mid + (t.q + t.r / 2) * colW;
-    const cyTop = t => sky + t.L * rh + (rh - ch) / 2;
-    // przejścia między poziomami: szyb z drabiną od komnaty do komnaty
-    for (let L = 0; L < NL - 1; L++) row(L).forEach(t => {
-      const d = down(t); if (!d) return;
-      const P0 = passOf(t), x = cx(t) - 46, y1 = cyTop(t) + ch, y2 = cyTop(d);
-      g += `<rect x="${x - 7}" y="${y1}" width="14" height="${y2 - y1}" fill="${shade(P0.col, .55)}" stroke="#0b0b0d"/>`;
-      if (P0.key !== 'nora' && P0.key !== 'studnia') for (let yy = y1 + 6; yy < y2 - 2; yy += 7) g += `<path d="M${x - 6} ${yy}h12" stroke="rgba(255,240,220,.55)" stroke-width="1.2"/>`;
-      g += `<svg x="${x + 10}" y="${(y1 + y2) / 2 - 9}" width="18" height="18" viewBox="0 0 512 512"><path fill="${P0.col}" d="${ICON[P0.icon] || ''}"/></svg>`;
-    });
-    // przeszkody tam, gdzie w rzędzie nie ma terenu
-    for (let L = 0; L < NL; L++) {
-      const r = S.row;
-      for (let q = Math.max(-R, -r - R); q <= Math.min(R, -r + R); q++) {
-        const ob = obstAt(L, q, r); if (!ob) continue;
-        const x = mid + (q + r / 2) * colW - colW / 2 + 2, y = sky + L * rh + 8, w = colW - 4, hh = rh - 16, O = OBST[ob];
-        const k = O.kind;
-        if (SOLID.includes(k)) g += `<g filter="url(#rockF)"><rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${O.base}"/></g>`;
-        else if (k === 'pit') g += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#050404"/><path d="M${x + 10} ${y + hh - 6}l12 -8 10 6 14 -10 12 7 16 -6 14 9 20 -7" fill="none" stroke="#5b5148" stroke-width="3"/>`;
-        else g += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${O.c2}"/><path d="M${x + 12} ${y + 22}h${w - 24}M${x + 24} ${y + 34}h${w - 48}" stroke="rgba(175,230,240,.22)"/>`;
-        if (k === 'crystal') g += `<g${O.grad ? '' : ' filter="url(#glowF)"'}><polygon points="${x + w * .3},${y + hh - 8} ${x + w * .36},${y + 12} ${x + w * .42},${y + hh - 8}" fill="url(#${O.grad || 'crystG'})"/><polygon points="${x + w * .5},${y + hh - 8} ${x + w * .6},${y + 18} ${x + w * .64},${y + hh - 8}" fill="url(#${O.grad || 'crystG'})"/></g>`;
-        if (k === 'glow') g += `<path d="M${x + 6} ${y + hh * .6}l18 -8 14 10 22 -12 16 9 24 -6 20 8" fill="none" stroke="${O.glow}" stroke-width="3" filter="url(#glowF)" opacity="${O.faint ? .6 : 1}"/>`;
-        if (k === 'forest') g += [0.2, 0.45, 0.72].map((f, i) => `<circle cx="${x + w * f}" cy="${y + hh * (i % 2 ? .4 : .6)}" r="${hh * .28}" fill="url(#treeG)"/>`).join('');
-        if (k === 'door') g += `<rect x="${x + 8}" y="${y + 8}" width="${w - 16}" height="${hh - 16}" fill="url(#hazard)" stroke="#111"/>`;
-        if (k === 'mines') g += `<circle cx="${x + w * .25}" cy="${y + hh * .7}" r="4" fill="#2a2a24" stroke="#8b8a7c"/><circle cx="${x + w * .75}" cy="${y + hh * .3}" r="4" fill="#2a2a24" stroke="#8b8a7c"/>`;
-        g += `<text x="${x + w / 2}" y="${y + hh / 2 + 4}" text-anchor="middle" fill="rgba(240,232,220,.7)" font-size="10.5" font-family="Barlow Condensed" font-weight="600" letter-spacing="1.5" style="paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px">${O.name.toUpperCase()}</text>`;
-      }
-    }
-    // komnaty
-    for (let L = 0; L < NL; L++) row(L).forEach(t => {
-      const x = cx(t) - cw / 2, y = cyTop(t), ex = explored(t), o = t.owner !== null ? CLANS[t.owner] : null;
-      const sel = t === S.sel;
-      const bt = ex && t.bot !== null;
-      const fill = fill2d(t);
-      const ink = !ex ? '#6a625a' : o || bt ? '#111' : '#e6dfd6';
-      g += `<g class="cell" data-k="${t.key}">`;
-      g += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${fill}"${!ex ? ' stroke="#2b2826" stroke-dasharray="3 3"' : ''}/>`;
-      if (bt) g += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="url(#hatch)"/><rect x="${x + 4}" y="${y + 24}" width="${cw - 8}" height="18" fill="${fill}"/>`;
-      if (sel) g += `<rect x="${x - 3}" y="${y - 3}" width="${cw + 6}" height="${ch + 6}" fill="none" stroke="#fff" stroke-width="2.5"/>`;
-      g += `<text x="${x + 8}" y="${y + 17}" fill="${ink}" font-size="11">${code(t)}</text>`;
-      if (bt) g += `<svg x="${x + cw - 30}" y="${y + 3}" width="26" height="26" viewBox="0 0 512 512"><path fill="#111" d="${ICON[BOTS[t.bot].icon] || ''}"/></svg>`;
-      else if (o) g += embNest(t.owner, x + cw - 27, y + 3, 23);
-      else if (ex && t.crate) g += `<svg x="${x + cw - 28}" y="${y + 4}" width="22" height="22" viewBox="0 0 512 512"><path fill="#e0a43a" stroke="#111" stroke-width="30" paint-order="stroke" d="${ICON['wooden-crate']}"/></svg>`;
-      else g += `<text x="${x + cw - 8}" y="${y + 17}" text-anchor="end" fill="${ink}" font-family="Barlow Condensed" font-weight="700" font-size="15">${!ex ? '?' : ''}</text>`;
-      if (ex && t.ore !== null) g += `<rect x="${x + cw - 26}" y="${y + ch - 19}" width="22" height="15" fill="${ORES[t.ore].color}" stroke="rgba(0,0,0,.6)"/><text x="${x + cw - 15}" y="${y + ch - 8}" text-anchor="middle" fill="${ORES[t.ore].ink}" font-size="10" font-weight="600">${ORES[t.ore].sym}</text>`;
-      g += `<text x="${x + 8}" y="${y + 37}" fill="${ink}" font-family="Barlow" font-size="12.5" opacity=".85">${ex ? t.name : 'nieodkryty'}</text>`;
-      if (battleOn(t)) g += `<circle cx="${x + cw}" cy="${y}" r="9" fill="#fff" stroke="#0b0b0d" stroke-width="1.5"/><text x="${x + cw}" y="${y + 4}" text-anchor="middle" font-size="11" font-family="system-ui">⚔</text>`;
-      g += `</g>`;
-    });
-    // strzałki: dokąd mój klan może uderzyć
-    for (let L = 0; L < NL; L++) {
-      const rw = row(L);
-      rw.forEach((t, i) => {
-        const n = rw[i + 1];
-        if (n && n.q === t.q + 1) {
-          const yA = cyTop(t) + ch / 2;
-          if (t.owner === me && n.owner !== me) g += `<path d="M${cx(t) + cw / 2 + 4} ${yA}H${cx(n) - cw / 2 - 6}" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>`;
-          if (n.owner === me && t.owner !== me) g += `<path d="M${cx(n) - cw / 2 - 4} ${yA}H${cx(t) + cw / 2 + 6}" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>`;
-        }
-        const d = down(t);
-        if (d) {
-          const y1 = cyTop(t) + ch + 3, y2 = cyTop(d) - 5;
-          if (t.owner === me && d.owner !== me) g += `<path d="M${cx(t) + 26} ${y1}V${y2}" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>`;
-          if (d.owner === me && t.owner !== me) g += `<path d="M${cx(t) - 26} ${y2 + 2}V${y1 + 2}" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>`;
-        }
-      });
-    }
-    const svg = $('#xs');
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.innerHTML = g;
-    $('#xsName').textContent = `${ROWS[S.row + R]}–${ROWS[S.row + R]}`;
-    $('#rows').innerHTML = ROWS.map((n, i) => `<button class="${i - R === S.row ? 'on' : ''}" data-r="${i - R}" title="Rząd ${n}">${n}</button>`).join('');
-  }
-  $('#xs').addEventListener('click', e => { const c = e.target.closest('.cell'); if (c) select(tiles.get(c.dataset.k)); });
-  $('#rows').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.row = +b.dataset.r; renderXS(); draw(); });
 
   // ---------- walki, klany, kronika ----------
   function renderBattles() {
@@ -2211,7 +2093,7 @@
   asSel.addEventListener('change', () => { S.me = +asSel.value; S.form = { src: 0, slot: 0, fmt: 0 }; renderAll(); });
 
   function syncTools() {
-    $('#foldBtn').textContent = S.focus !== null ? 'Wszystkie' : V.folded ? 'Rozsuń' : 'Złóż';
+    $('#foldBtn').hidden = S.focus === null;
   }
   function renderHeroClans() {
     const el = $('#heroClans'); if (!el) return;
@@ -2225,7 +2107,6 @@
     syncTools();
     if (S.view === '2d') render2D(); else kick();
     renderRail();
-    renderXS();
     renderBattles();
     renderClans();
     renderLog();
@@ -2247,13 +2128,6 @@
     $('#legend2d').innerHTML = [...used].map(ty => { const O = OBST[ty]; return `<span><i class="lg2" style="${(SW[O.kind] || '').replace('GLOW', O.glow || '#ff5a1f')}"></i>${O.name.toLowerCase()}</span>`; }).join('')
       + `<span><i class="lg2 shaft">▼</i>przejście w dół</span><span><i class="lg2 shaft">▲</i>przejście w górę</span>`;
   }
-  const hs = document.getElementById('heroStats');
-  if (hs) hs.innerHTML = [
-    [LEVELS.length, 'poziomów'], [all.length, 'terenów'], [CLANS.length, 'klanów'],
-    [CLANS.reduce((s, c) => s + c.members, 0), 'graczy'], [all.filter(t => t.bot !== null).length, 'terenów z botami'],
-    [all.filter(t => t.ore !== null).length, 'złóż'],
-  ].map(([n, l]) => `<div><dt>${n}</dt><dd>${l}</dd></div>`).join('');
-
   // ---------- ekran „nowy tryb odblokowany”: powitanie i mapa poziomów jak tablica aren ----------
   {
     const ul = $('#unlock'), map = $('#ulMap'), cap = $('#ulCap'), slides = [...ul.querySelectorAll('.ul-slide')], dots = [...ul.querySelectorAll('#ulDots button')];
@@ -2322,7 +2196,6 @@
     document.addEventListener('keydown', e => { if (!hp.hidden && e.key === 'Escape') close(); });
   }
   S.sel = S.battles[0] ? S.battles[0].t : all[0];
-  S.row = S.sel.r;
   V.g = gapTargets();
   if (window.innerWidth < 820) setView('2d'); else renderAll();
   if (document.fonts) document.fonts.ready.then(draw);
