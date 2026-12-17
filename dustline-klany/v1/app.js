@@ -1,0 +1,873 @@
+'use strict';
+(() => {
+  const $ = s => document.querySelector(s);
+  const SQ3 = Math.sqrt(3);
+  const R = 3; // siatka heksów o promieniu 3; każdy poziom wycina z niej własny kształt
+  const DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+
+  const LEVELS = [
+    { depth: 0, tok: 2, name: 'Hałda', shape: 'powierzchnia: hałda i zabudowania kopalni' },
+    { depth: 50, tok: 4, name: 'Pierścień', shape: 'chodniki wokół zapadliska; środek się zawalił' },
+    { depth: 100, tok: 6, name: 'Bliźniacze krypty', shape: 'dwie krypty połączone jednym przejściem' },
+    { depth: 150, tok: 9, name: 'Żyła', shape: 'kręta żyła wygryziona przez glisty' },
+    { depth: 200, tok: 13, name: 'Gwiazda', shape: 'sześć chodników z jednego rdzenia' },
+    { depth: 250, tok: 18, name: 'Gniazdo', shape: 'jama na samym dnie, gniazdo glist' },
+  ];
+  const CLANS = [
+    { tag: 'KRT', name: 'Krety', color: '#ff7a1a', members: 14, icon: 'mole' },
+    { tag: 'SZY', name: 'Szychta', color: '#4f8cff', members: 18, icon: 'mining-helmet' },
+    { tag: 'RDZ', name: 'Rdza', color: '#f0445a', members: 12, icon: 'gears' },
+    { tag: 'GLB', name: 'Głębinowcy', color: '#2dd4bf', members: 16, icon: 'drill' },
+    { tag: 'KIL', name: 'Bractwo Kilofa', color: '#a3e635', members: 20, icon: 'war-pick' },
+    { tag: 'CHD', name: 'Czarny Chodnik', color: '#c084fc', members: 11, icon: 'mine-wagon' },
+  ];
+  // boty (PvE): przygaszone, kreskowane, żeby nie myliły się z klanami
+  const BOTS = [
+    { tag: 'ROB', name: 'Roboty', what: 'stare roboty górnicze', color: '#8a939d', power: 1, icon: 'robot-golem' },
+    { tag: 'JAS', name: 'Jaskiniowcy', what: 'ludzie jaskiniowi z karabinami', color: '#b38d58', power: 2, icon: 'caveman' },
+    { tag: 'JSZ', name: 'Jaszczury', what: 'jaszczury z głębi', color: '#7c8a4b', power: 2, icon: 'lizardman' },
+    { tag: 'GLI', name: 'Glisty', what: 'wielkie glisty, ryją przez ziemię', color: '#b4767c', power: 3, icon: 'worm-mouth' },
+  ];
+  // złoża: jak kafelki z tablicy pierwiastków; głębiej rzadsze i cenniejsze
+  const ORES = [
+    { sym: 'C', name: 'Węgiel', color: '#34312e', ink: '#e8e2da', pts: 2, levels: [0, 1] },
+    { sym: 'Fe', name: 'Żelazo', color: '#a85b35', ink: '#fff', pts: 3, levels: [0, 1, 2] },
+    { sym: 'Al', name: 'Aluminium', color: '#c5ced8', ink: '#111', pts: 4, levels: [1, 2, 3] },
+    { sym: 'Cu', name: 'Miedź', color: '#d2844c', ink: '#111', pts: 5, levels: [2, 3, 4] },
+    { sym: 'Ti', name: 'Tytan', color: '#7e8ba3', ink: '#fff', pts: 7, levels: [3, 4, 5] },
+    { sym: 'Au', name: 'Złoto', color: '#e5bb44', ink: '#111', pts: 10, levels: [4, 5] },
+  ];
+  const ICON = window.ICONS || {};
+  const P2D = {};
+  const icoPath = n => P2D[n] || (P2D[n] = new Path2D(ICON[n] || ''));
+  const icoSVG = (n, cls = '', fill = 'currentColor') => `<svg class="ico ${cls}" viewBox="0 0 512 512" aria-hidden="true"><path fill="${fill}" d="${ICON[n] || ''}"/></svg>`;
+  const chip = (o, cls = '') => `<span class="ore ${cls}" style="background:${ORES[o].color};color:${ORES[o].ink}" title="${ORES[o].name}">${ORES[o].sym}</span>`;
+  // ziemia: im głębiej, tym ciemniej
+  const NEUTRAL = ['#6f665b', '#5f564c', '#51483f', '#453c34', '#3a322b', '#302923'];
+  const STRATA = ['#2a2723', '#24201c', '#1f1b18', '#1b1714', '#171311', '#130f0d'];
+  const FOG = '#1f1c1a';
+  const SURF = ['Hałda', 'Wieża ciśnień', 'Rampa', 'Sortownia', 'Plac wagowy', 'Torowisko', 'Komin', 'Nastawnia', 'Skład drewna', 'Brama północna', 'Osadnik', 'Hangar', 'Warsztat', 'Bocznica', 'Łaźnia', 'Lampiarnia', 'Cechownia', 'Zwał', 'Kotłownia', 'Wagonownia', 'Szyb Anna', 'Magazyn', 'Rozdzielnia', 'Kantyna', 'Estakada', 'Silos', 'Dźwig', 'Parking'];
+  const UNDER = ['Komora', 'Chodnik', 'Przekop', 'Upadowa', 'Pochylnia', 'Ślepy szyb', 'Wyrobisko', 'Krypta', 'Przecinka', 'Podszybie', 'Rząpie', 'Dowierzchnia', 'Ocios', 'Filar', 'Zawał', 'Wnęka', 'Kaplica', 'Strzałowa', 'Sztolnia'];
+  const DIRL = { bok: 'z boku', gora: 'z góry', dol: 'z dołu' };
+  const GAME = {
+    bok: 'obrońcy startują w komnacie, atakujący wkopują się przez ścianę.',
+    gora: 'atakujący przebijają strop komnaty i spadają na obrońców.',
+    dol: 'atakujący podkopują się od spodu i wychodzą z podłogi.',
+  };
+  const BOTGAME = 'mecz z botami w ich komnacie: wygrywacie, gdy wyczyścicie ją do ostatniego.';
+  const SLOTS = ['Dziś 21:00', 'Jutro 20:00', 'Pt 19:30', 'Sob 18:00'];
+  const FMTS = ['5 na 5', '10 na 10'];
+  const ROWS = ['A', 'B', 'C', 'D', 'E', 'F', 'G']; // rząd r = -3..3
+
+  // ---------- kształty poziomów ----------
+  const hd = (q, r, cq = 0, cr = 0) => (Math.abs(q - cq) + Math.abs(r - cr) + Math.abs(q - cq + r - cr)) / 2;
+  const HALDA = ['.##.', '####.', '######', '######.', '.#####', '###..', '##..'];
+  const VEIN = new Set(['-3,3', '-3,2', '-2,2', '-2,1', '-1,1', '-1,0', '0,0', '0,-1', '1,-1', '1,-2', '2,-2', '2,-1', '3,-3']);
+  const MASKS = [
+    (q, r) => HALDA[r + R][q - Math.max(-R, -r - R)] === '#',
+    (q, r) => hd(q, r) === 2 || (q === 0 && Math.abs(r) === 3),
+    (q, r) => hd(q, r, -2, 1) <= 1 || hd(q, r, 2, -1) <= 1 || (q === 0 && r === 0),
+    (q, r) => VEIN.has(q + ',' + r),
+    (q, r) => (q === 0 && r === 0) || DIRS.some(([a, b]) => (q === a && r === b) || (q === 2 * a && r === 2 * b)),
+    (q, r) => hd(q, r, 0, 1) <= 1 || (q === -1 && r === 3) || (q === 1 && r === 2),
+  ];
+
+  // ---------- siatka i tereny ----------
+  const HEXES = [];
+  for (let r = -R; r <= R; r++)
+    for (let q = Math.max(-R, -r - R); q <= Math.min(R, -r + R); q++) HEXES.push([q, r]);
+
+  const tiles = new Map();
+  const all = [];
+  const K = (L, q, r) => L + '|' + q + '|' + r;
+  const T = (L, q, r) => tiles.get(K(L, q, r));
+  LEVELS.forEach((lv, L) => HEXES.filter(([q, r]) => MASKS[L](q, r)).forEach(([q, r], i) => {
+    const t = { L, q, r, i: i + 1, key: K(L, q, r), owner: null, bot: null, ore: null, pts: 0, held: 0, def: 0,
+      name: L === 0 ? SURF[i % SURF.length] : UNDER[(i * 3 + L * 5) % 19] };
+    tiles.set(t.key, t);
+    all.push(t);
+  }));
+  const levelTiles = L => all.filter(t => t.L === L);
+  const code = t => (t.L === 0 ? 'P' : '−' + t.L) + '·' + String(t.i).padStart(2, '0');
+  const lvName = L => L === 0 ? 'P' : '−' + L;
+  const hN = t => DIRS.map(([dq, dr]) => T(t.L, t.q + dq, t.r + dr)).filter(Boolean);
+  const up = t => T(t.L - 1, t.q, t.r);
+  const down = t => T(t.L + 1, t.q, t.r);
+  const links = t => [...hN(t), up(t), down(t)].filter(Boolean);
+
+  function rng(seed) {
+    return () => {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let x = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
+      return ((x ^ x >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const rand = rng(11);
+
+  const isFree = t => t.owner === null && t.bot === null;
+  function grow(fronts, take, reseed) {
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const f of fronts) {
+        if (f.cells.length >= f.n) continue;
+        const cand = [];
+        f.cells.forEach(t => hN(t).forEach(n => { if (isFree(n)) cand.push(n); }));
+        if (!cand.length && reseed) { const r = reseed(); if (r) cand.push(r); } // boty mogą mieć kilka gniazd
+        if (!cand.length) continue;
+        const t = cand[Math.floor(rand() * cand.length)];
+        take(t, f.id); f.cells.push(t); grew = true;
+      }
+    }
+  }
+  // klany: [klan, q, r, ile terenów]
+  const SEEDS = [
+    [[0, -3, 2, 4], [1, 2, -2, 4], [2, 0, 1, 3], [3, 3, -1, 3], [4, 0, -2, 4], [5, -3, 0, 2]],
+    [[0, -2, 2, 3], [1, 1, -2, 2], [3, 2, 0, 2], [4, 0, 3, 1]],
+    [[0, -2, 2, 2], [3, 3, -1, 2], [1, 2, -2, 1]],
+    [[3, 2, -2, 2], [0, -2, 2, 1]],
+    [[3, 2, -2, 1]],
+    [],
+  ];
+  // boty: [bot, ile terenów]; zaczynają w losowym wolnym miejscu
+  const BOT_FILL = [[[0, 4]], [[0, 2], [1, 3]], [[1, 3], [2, 3]], [[2, 3], [3, 2]], [[3, 4]], [[3, 5]]];
+  SEEDS.forEach((specs, L) => {
+    const fronts = specs.map(([c, q, r, n]) => {
+      const t = T(L, q, r);
+      if (!t) { console.warn('seed poza kształtem', L, q, r); return { id: c, n: 0, cells: [] }; }
+      t.owner = c; return { id: c, n, cells: [t] };
+    });
+    grow(fronts, (t, c) => { t.owner = c; });
+    const pick = () => { const free = levelTiles(L).filter(isFree); return free.length ? free[Math.floor(rand() * free.length)] : null; };
+    const bf = BOT_FILL[L].map(([b, n]) => { const t = pick(); if (t) t.bot = b; return { id: b, n, cells: t ? [t] : [] }; });
+    grow(bf, (t, b) => { t.bot = b; }, pick);
+  });
+  all.forEach(t => { if (t.owner !== null) { t.held = 1 + Math.floor(rand() * 14); t.def = Math.floor(rand() * 4); } });
+
+  // złoża: ok. 30% terenów, nigdy dwa obok siebie, to samo złoże nie leży piętro nad drugim
+  const orand = rng(29);
+  LEVELS.forEach((lv, L) => {
+    const ts = levelTiles(L).map(t => ({ t, k: orand() })).sort((a, b) => a.k - b.k).map(x => x.t);
+    const want = Math.round(ts.length * 0.3);
+    const elig = ORES.map((_, i) => i).filter(i => ORES[i].levels.includes(L));
+    const used = {}; let n = 0;
+    for (const t of ts) {
+      if (n >= want) break;
+      if (hN(t).some(x => x.ore !== null)) continue;
+      const ok = elig.filter(i => !(up(t) && up(t).ore === i) && !(down(t) && down(t).ore === i));
+      if (!ok.length) continue;
+      ok.sort((a, b) => (used[a] || 0) - (used[b] || 0) || ORES[b].pts - ORES[a].pts);
+      t.ore = ok[0]; used[ok[0]] = (used[ok[0]] || 0) + 1; n++;
+    }
+  });
+  all.forEach(t => { t.pts = LEVELS[t.L].tok + (t.ore !== null ? ORES[t.ore].pts : 0); });
+  const FEEDS = ['k2', 'k5', 'k7', 'k3', 'k1'];
+
+  const explored = t => t.L <= 2 || t.owner !== null || links(t).some(n => n.owner !== null);
+
+  function sources(t, c) {
+    if (t.owner === c) return [];
+    const out = [];
+    hN(t).forEach(n => { if (n.owner === c) out.push({ from: n, dir: 'bok' }); });
+    const u = up(t); if (u && u.owner === c) out.push({ from: u, dir: 'gora' });
+    const d = down(t); if (d && d.owner === c) out.push({ from: d, dir: 'dol' });
+    return out;
+  }
+  function pathTo(t, c) {
+    const prev = new Map(); const q = [];
+    all.forEach(x => { if (x.owner === c) { prev.set(x.key, null); q.push(x); } });
+    for (let h = 0; h < q.length; h++) {
+      const x = q[h];
+      if (x === t) break;
+      for (const n of links(x)) { if (!prev.has(n.key)) { prev.set(n.key, x); q.push(n); } }
+    }
+    if (!prev.has(t.key)) return null;
+    const p = []; let x = t;
+    while (x) { p.unshift(x); x = prev.get(x.key); }
+    return p;
+  }
+
+  // ---------- stan ----------
+  const S = { me: 0, sel: null, focus: null, row: 0, form: { src: 0, slot: 0, fmt: 0 }, battles: [], log: [], flash: new Map(), path: null };
+  const battleOn = t => S.battles.find(b => b.t === t);
+
+  function findAttack(att, def, dirs, list = all) {
+    for (const dir of dirs) for (const t of list) {
+      if ((def === 'any' ? (t.owner === null || t.owner === att) : t.owner !== def) || battleOn(t)) continue;
+      const s = sources(t, att).find(s => s.dir === dir);
+      if (s) return { t, s };
+    }
+    return null;
+  }
+  function addBattle(att, f, slot, fmt, st) {
+    if (!f) return;
+    att = f.s.from.owner;
+    S.battles.push({ att, def: f.t.owner, bot: f.t.bot, t: f.t, from: f.s.from, dir: f.s.dir, slot, fmt, st });
+  }
+  const anyDir = ['gora', 'dol', 'bok'];
+  addBattle(0, findAttack(0, 1, anyDir) || findAttack(0, 'any', anyDir), 0, 0, 'ok');
+  addBattle(3, findAttack(3, 0, ['dol', 'bok', 'gora']) || [1, 2, 4, 5].map(c => findAttack(c, 0, anyDir)).find(Boolean), 1, 1, 'ok');
+  addBattle(4, findAttack(4, 2, anyDir) || findAttack(4, 'any', anyDir), 2, 0, 'wait');
+  addBattle(0, findAttack(0, null, ['gora', 'bok'], [...all].filter(t => t.bot !== null).sort((a, b) => b.L - a.L)), 3, 0, 'exp');
+
+  (() => {
+    const g4 = all.find(t => t.L === 4 && t.owner === 3);
+    const k0 = all.find(t => t.L === 0 && t.owner === 0);
+    const s1 = all.find(t => t.L === 1 && t.owner === 1);
+    const k2 = all.find(t => t.L === 2 && t.owner === 0);
+    if (g4) S.log.push({ when: 'wczoraj 22:14', html: `<b>GLB</b> wybili glisty na ${code(g4)} ${g4.name}. Pierwsi na poziomie −4.` });
+    if (k0) S.log.push({ when: 'wczoraj 20:40', html: `<b>KRT</b> obronili ${code(k0)} ${k0.name} przed RDZ, 5 na 5.` });
+    if (s1) S.log.push({ when: 'pon 21:05', html: `<b>SZY</b> przejęli ${code(s1)} ${s1.name} od CHD, atak z boku.` });
+    if (k2) S.log.push({ when: 'nd 19:30', html: `<b>KRT</b> zeszli na −2: ${code(k2)} ${k2.name}, atak z góry.` });
+  })();
+
+  const plural = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? few : many;
+  const fill2d = t => !explored(t) ? FOG : t.owner !== null ? CLANS[t.owner].color : t.bot !== null ? BOTS[t.bot].color : NEUTRAL[t.L];
+  const tagOf = t => !explored(t) ? '?' : t.owner !== null ? CLANS[t.owner].tag : t.bot !== null ? BOTS[t.bot].tag : String(t.i).padStart(2, '0');
+  const swBot = b => `<span class="sw bot" style="background-color:${BOTS[b].color}">${BOTS[b].tag}</span>`;
+  const swDef = (def, bot) => def !== null ? sw(def) : bot !== null && bot !== undefined ? swBot(bot) : sw(null);
+  const hatch = '<polygon class="h" points="PTS" fill="url(#hatch)"/>';
+  const sw = (c, extra = '') => c === null
+    ? `<span class="sw" style="background:#5d554b;color:#e6dfd6${extra}">—</span>`
+    : `<span class="sw" style="background:${CLANS[c].color}${extra}">${CLANS[c].tag}</span>`;
+  const hexPts = (x, y, s) => { let p = ''; for (let i = 0; i < 6; i++) { const a = (60 * i - 30) * Math.PI / 180; p += (x + s * Math.cos(a)).toFixed(1) + ',' + (y + s * Math.sin(a)).toFixed(1) + ' '; } return p; };
+
+  // ---------- akcje ----------
+  function select(t) {
+    S.sel = t; S.row = t.r; S.form = { src: 0, slot: 0, fmt: 0 };
+    if (S.focus !== null) S.focus = t.L;
+    renderAll();
+  }
+  function resolve(b, win) {
+    const a = CLANS[b.att], d = b.def !== null ? CLANS[b.def] : null, t = b.t;
+    if (win) {
+      t.owner = b.att; t.bot = null; t.held = 0; t.def = 0;
+      S.log.unshift({ when: 'teraz', isNew: true, html: d
+        ? `<b>${a.tag}</b> przejęli ${code(t)} ${t.name} od ${d.tag}, atak ${DIRL[b.dir]}.`
+        : b.bot !== null ? `<b>${a.tag}</b> wybili ${BOTS[b.bot].name.toLowerCase()} i zajęli ${code(t)} ${t.name}.`
+        : `<b>${a.tag}</b> dokopali się pierwsi i zajęli ${code(t)} ${t.name}.` });
+    } else {
+      if (d) t.def++;
+      S.log.unshift({ when: 'teraz', isNew: true, html: d
+        ? `<b>${d.tag}</b> obronili ${code(t)} ${t.name} przed ${a.tag}.`
+        : b.bot !== null ? `${BOTS[b.bot].name} odparli wyprawę <b>${a.tag}</b> na ${code(t)}.`
+        : `Wyprawa <b>${a.tag}</b> na ${code(t)} nie dotarła do komnaty.` });
+    }
+    S.battles = S.battles.filter(x => x !== b);
+    S.flash.set(t.key, performance.now());
+    kick();
+    renderAll();
+  }
+  function sendChallenge() {
+    const t = S.sel, src = sources(t, S.me)[S.form.src];
+    if (!src) return;
+    const st = t.owner === null ? 'exp' : 'wait';
+    S.battles.push({ att: S.me, def: t.owner, bot: t.bot, t, from: src.from, dir: src.dir, slot: S.form.slot, fmt: S.form.fmt, st });
+    const a = CLANS[S.me];
+    S.log.unshift({ when: 'teraz', isNew: true, html: t.owner === null
+      ? `<b>${a.tag}</b> ruszają na ${t.bot !== null ? BOTS[t.bot].name.toLowerCase() : 'wyprawę'} na ${code(t)} ${t.name} (${SLOTS[S.form.slot]}).`
+      : `<b>${a.tag}</b> wyzwali ${CLANS[t.owner].tag} o ${code(t)} ${t.name} na ${SLOTS[S.form.slot]}.` });
+    renderAll();
+  }
+
+  // ---------- karta terenu ----------
+  function nbSVG(t) {
+    const s = 19, cx = 160, cy = 104;
+    let g = '';
+    const u = up(t), d = down(t);
+    const box = (x, y, n) => {
+      if (!n) return `<rect x="${x}" y="${y}" width="76" height="24" fill="none" stroke="#2c2e35" stroke-dasharray="3 3"/><text x="${x + 38}" y="${y + 16}" text-anchor="middle" fill="#555a63">${y < 50 ? (t.L === 0 ? 'niebo' : 'lita skała') : t.L === 5 ? 'dno mapy' : 'lita skała'}</text>`;
+      const ink = explored(n) && (n.owner !== null || n.bot !== null) ? '#111' : '#e0d8ce';
+      const tg = explored(n) && (n.owner !== null || n.bot !== null) ? ' ' + tagOf(n) : '';
+      return `<g class="nbk" data-k="${n.key}" style="cursor:pointer"><rect x="${x}" y="${y}" width="76" height="24" fill="${fill2d(n)}"/>${n.bot !== null && explored(n) ? `<rect x="${x}" y="${y}" width="76" height="24" fill="url(#hatch)"/>` : ''}<text x="${x + 38}" y="${y + 16}" text-anchor="middle" fill="${ink}">${code(n)}${tg}</text></g>`;
+    };
+    g += `<path d="M${cx} ${cy - s - 2}V34M${cx} ${cy + s + 2}V172" stroke="#8a8f99" stroke-dasharray="2 3"/>`;
+    g += box(cx - 38, 8, u) + box(cx - 38, 172, d);
+    DIRS.forEach(([dq, dr]) => {
+      const n = T(t.L, t.q + dq, t.r + dr);
+      const x = cx + SQ3 * s * (dq + dr / 2), y = cy + 1.5 * s * dr;
+      if (!n) { g += `<polygon points="${hexPts(x, y, s - 1.5)}" fill="none" stroke="#2c2e35" stroke-dasharray="2 2"/>`; return; }
+      const ink = explored(n) && (n.owner !== null || n.bot !== null) ? '#111' : '#d8d0c6';
+      const pts = hexPts(x, y, s - 1.5);
+      g += `<g class="nbk" data-k="${n.key}" style="cursor:pointer"><polygon points="${pts}" fill="${fill2d(n)}"/>${n.bot !== null && explored(n) ? hatch.replace('PTS', pts) : ''}<text x="${x}" y="${y + 3.5}" text-anchor="middle" fill="${ink}" font-size="9">${tagOf(n)}</text></g>`;
+    });
+    g += `<polygon points="${hexPts(cx, cy, s - 1.5)}" fill="${fill2d(t)}" stroke="#fff" stroke-width="2.5"/>`;
+    if (t.bot !== null && explored(t)) g += hatch.replace('PTS', hexPts(cx, cy, s - 1.5));
+    g += `<text x="${cx}" y="${cy + 3.5}" text-anchor="middle" fill="${explored(t) && (t.owner !== null || t.bot !== null) ? '#111' : '#eee'}" font-size="9" font-weight="600">${code(t)}</text>`;
+    g += `<text class="lab" x="0" y="25">w górę</text><text class="lab" x="0" y="${cy + 4}">w bok</text><text class="lab" x="0" y="189">w dół</text>`;
+    return `<svg class="nb" viewBox="0 0 250 204">${g}</svg>`;
+  }
+
+  function renderCard() {
+    const t = S.sel, lv = LEVELS[t.L], ex = explored(t), me = S.me, mc = CLANS[me];
+    const o = t.owner !== null ? CLANS[t.owner] : null;
+    S.path = null;
+    const bt = t.bot !== null ? BOTS[t.bot] : null;
+    const feed = !ex ? `<div class="feed fog"><div class="nosig">BRAK SYGNAŁU</div>`
+      : bt ? `<div class="feed botf" style="--img:url(media/k6.jpg);--bc:${bt.color}">${icoSVG(bt.icon, 'feed-bot')}`
+      : `<div class="feed" style="--img:url(media/${FEEDS[(t.i + t.L * 2) % FEEDS.length]}.jpg)">`;
+    let h = feed + `<div class="feed-hud"><span><i class="dot"></i>REC</span><span>KOMNATA ${code(t)}</span><span>${!ex ? '--:--:--' : '21:4' + (t.i % 10) + ':' + String(10 + t.i * 7 % 50)}</span></div>
+      <div class="feed-foot"><span>${bt && ex ? 'KONTAKT: ' + bt.name.toUpperCase() : t.owner !== null ? 'KAMERA STAŁA · ' + CLANS[t.owner].tag : ex ? 'KAMERA STAŁA · PUSTO' : 'POZA ZASIĘGIEM'}</span><span>${lv.depth} M</span></div></div>
+      <div class="c-code">${code(t)} · ${t.L === 0 ? 'powierzchnia' : 'poziom −' + t.L} · ${lv.name.toLowerCase()}</div>
+      <div class="c-name">${ex ? t.name : 'Nieodkryty'}</div>
+      <div class="c-meta">${t.L === 0 ? 'Na powierzchni' : `<b>${lv.depth} m</b> pod ziemią`} · teren daje <b>${ex ? t.pts : '?'} pkt</b> dziennie</div>
+      <div class="val">${ex ? `<span class="v-lv">poziom +${lv.tok}</span>${t.ore !== null ? `<span class="v-plus">+</span>${chip(t.ore, 'big')}<span class="v-ore"><b>${ORES[t.ore].name}</b> +${ORES[t.ore].pts}</span>` : '<span class="v-none">bez złoża</span>'}` : '<span class="v-none">złoże nieznane, trzeba zejść i sprawdzić</span>'}</div>`;
+    if (o) h += `<div class="own"><span class="emb" style="background:${o.color}">${icoSVG(o.icon)}</span><div><div class="who">${o.name}</div><div class="sub">trzymają od ${t.held} ${plural(t.held, 'dnia', 'dni', 'dni')} · ${t.def} ${plural(t.def, 'obrona', 'obrony', 'obron')} · ${o.members} graczy</div></div></div>`;
+    else if (bt && ex) h += `<div class="own"><span class="emb bot" style="background-color:${bt.color}">${icoSVG(bt.icon)}</span><div><div class="who">${bt.name} <span class="bot-l">bot</span></div><div class="sub">${bt.what} · siła ${'●'.repeat(bt.power)}${'○'.repeat(3 - bt.power)} · same nie atakują</div></div></div>`;
+    else if (ex) h += `<div class="own">${sw(null)}<div><div class="who">Wolny teren</div><div class="sub">nikt jeszcze nie dokopał się do komnaty</div></div></div>`;
+    else h += `<div class="own"><span class="sw" style="background:${FOG};color:#6a625a">?</span><div><div class="who">Nieodkryty</div><div class="sub">żaden klan nie stoi obok, nad ani pod nim</div></div></div>`;
+    h += nbSVG(t);
+
+    const b = battleOn(t);
+    if (b) {
+      const a = CLANS[b.att], d = b.def !== null ? CLANS[b.def] : null, bb = b.bot !== null ? BOTS[b.bot] : null;
+      h += `<div class="battle-box"><h4>${d ? 'Walka umówiona' : bb ? 'Wyprawa na boty' : 'Wyprawa'} <span>${SLOTS[b.slot]}</span></h4>
+        <p><b>${a.tag}</b> ${d ? 'atakuje' : bb ? 'idzie na ' + bb.name.toLowerCase() : 'idzie'} ${DIRL[b.dir]} (z ${code(b.from)} ${b.from.name}) · ${FMTS[b.fmt]}${b.st === 'wait' ? ' · czeka na potwierdzenie ' + d.tag : ''}</p>
+        <p class="note">W grze: ${d ? GAME[b.dir] : bb ? BOTGAME : 'kto pierwszy dokopie się do pustej komnaty i utrzyma ją 2 minuty.'}</p>
+        <div class="row2"><button class="go" data-act="win">Symuluj: wygrywa ${a.tag}</button><button class="go ghost" data-act="hold">${d ? 'Symuluj: obrona ' + d.tag : bb ? 'Symuluj: ' + bb.name.toLowerCase() + ' wygrywają' : 'Symuluj: nie dotarli'}</button></div></div>`;
+    }
+
+    if (t.owner === me) {
+      const thr = [];
+      CLANS.forEach((c, i) => {
+        if (i === me) return;
+        const dirs = [...new Set(sources(t, i).map(s => DIRL[s.dir]))];
+        if (dirs.length) thr.push(`<li>${sw(i)} ${c.name}: ${dirs.join(', ')}</li>`);
+      });
+      h += `<div class="blk"><h4>Wasz teren</h4>${thr.length
+        ? `<p class="note">Kto może Was tu zaatakować:</p><ul class="threats">${thr.join('')}</ul>`
+        : '<p class="note">Nikt nie ma tu dojścia. Teren jest bezpieczny, dopóki trzymacie sąsiadów.</p>'}</div>`;
+    } else {
+      const src = sources(t, me);
+      if (src.length && !b) {
+        const f = S.form; const s = src[Math.min(f.src, src.length - 1)];
+        h += `<div class="blk"><h4>${t.owner !== null ? 'Wyzwanie' : bt ? 'Wyprawa na boty' : 'Wyprawa'} · ${mc.tag}</h4>
+          <p class="note">Skąd uderzacie</p>
+          <div class="opts">${src.map((x, i) => `<button class="opt ${x === s ? 'on' : ''}" data-act="src" data-i="${i}">${DIRL[x.dir]}<small>z ${code(x.from)} ${x.from.name}</small></button>`).join('')}</div>
+          <p class="note" style="margin-top:-4px">W grze: ${bt ? BOTGAME : GAME[s.dir]}</p>
+          <p class="note">Termin</p>
+          <div class="opts">${SLOTS.map((x, i) => `<button class="opt ${i === f.slot ? 'on' : ''}" data-act="slot" data-i="${i}">${x}</button>`).join('')}</div>
+          <p class="note">Skład</p>
+          <div class="opts">${FMTS.map((x, i) => `<button class="opt ${i === f.fmt ? 'on' : ''}" data-act="fmt" data-i="${i}">${x}</button>`).join('')}</div>
+          <button class="go" data-act="send">${t.owner !== null ? 'Wyślij wyzwanie do ' + o.tag : bt ? 'Ruszamy na ' + bt.name.toLowerCase() : 'Ruszamy na wyprawę'}</button></div>`;
+      } else if (!src.length) {
+        const p = pathTo(t, me);
+        S.path = p;
+        if (p) {
+          const n = p.length - 1;
+          const arrow = (a, z) => z.L > a.L ? '↓' : z.L < a.L ? '↑' : '→';
+          h += `<div class="blk"><h4>Droga ${mc.tag}</h4>
+            <p>Nie macie tu dojścia. Najbliżej: <b>${n} ${plural(n, 'walka', 'walki', 'walk')}</b>.</p>
+            <div class="path">${p.map((x, i) => (i ? `<em>${arrow(p[i - 1], x)}</em>` : '') + `<span style="border-color:${fill2d(x)}">${code(x)}</span>`).join('')}</div>
+            <p class="note">Droga jest zaznaczona na stosie. ↓ zejście niżej, ↑ wyjście wyżej, → w bok.</p>
+            <button class="go ghost" data-act="goto" data-k="${p[1].key}">Pokaż pierwszy krok</button></div>`;
+        } else {
+          h += `<div class="blk"><h4>Droga ${mc.tag}</h4><p class="note">Twój klan nie trzyma żadnego terenu na tej mapie.</p></div>`;
+        }
+      }
+    }
+    $('#card').innerHTML = h;
+  }
+
+  $('#card').addEventListener('click', e => {
+    const el = e.target.closest('[data-act],[data-k]');
+    if (!el) return;
+    const act = el.dataset.act, i = +el.dataset.i;
+    if (!act && el.dataset.k) return select(tiles.get(el.dataset.k));
+    if (act === 'src') S.form.src = i;
+    else if (act === 'slot') S.form.slot = i;
+    else if (act === 'fmt') S.form.fmt = i;
+    else if (act === 'send') return sendChallenge();
+    else if (act === 'win' || act === 'hold') return resolve(battleOn(S.sel), act === 'win');
+    else if (act === 'goto') return select(tiles.get(el.dataset.k));
+    renderCard();
+  });
+
+  // ---------- lewa szyna ----------
+  function miniSVG(L) {
+    const s = 6; let g = '';
+    all.filter(t => t.L === L).forEach(t => {
+      const x = SQ3 * s * (t.q + t.r / 2), y = 1.5 * s * t.r, pts = hexPts(x, y, s - 0.5);
+      g += `<polygon points="${pts}" fill="${fill2d(t)}"${t === S.sel ? ' stroke="#fff" stroke-width="1.4"' : ''}/>`;
+      if (t.bot !== null && explored(t)) g += hatch.replace('PTS', pts);
+      if (t.ore !== null && explored(t)) g += `<circle cx="${x}" cy="${y}" r="2.1" fill="${ORES[t.ore].color}" stroke="#0b0b0d" stroke-width=".8"/>`;
+      if (battleOn(t)) g += `<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`;
+    });
+    return `<svg class="lv-map" width="78" height="72" viewBox="-39 -36 78 72">${g}</svg>`;
+  }
+  function renderRail() {
+    $('#levels').innerHTML = LEVELS.map((lv, L) => {
+      const ts = all.filter(t => t.L === L);
+      const cnt = CLANS.map((c, i) => ({ i, n: ts.filter(t => t.owner === i).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
+      const free = ts.filter(t => isFree(t) && explored(t)).length;
+      const bots = BOTS.map((b, i) => ({ i, n: ts.filter(t => t.bot === i && explored(t)).length })).filter(x => x.n);
+      const fog = ts.filter(t => !explored(t)).length;
+      const nCl = cnt.reduce((x, y) => x + y.n, 0), nBot = bots.reduce((x, y) => x + y.n, 0);
+      const lines = (nCl ? `<div><i style="background:linear-gradient(90deg,${cnt.slice(0, 4).map(x => CLANS[x.i].color).join(',')})"></i>klany ${nCl}</div>` : '')
+        + (nBot ? `<div><i class="bot" style="background-color:${BOTS[bots[0].i].color}"></i>boty ${nBot}</div>` : '')
+        + (free ? `<div><i style="background:${NEUTRAL[L]}"></i>wolne ${free}</div>` : '')
+        + (fog ? `<div><i style="background:${FOG};outline:1px solid #2b2826"></i>? ${fog}</div>` : '')
+        + `<div class="lv-ores">${[...new Set(ts.filter(t => t.ore !== null && explored(t)).map(t => t.ore))].sort((a, b) => a - b).map(o => chip(o)).join('')}</div>`;
+      const bar = cnt.map(x => `<i style="width:${x.n / ts.length * 100}%;background:${CLANS[x.i].color}"></i>`).join('')
+        + bots.map(x => `<i class="bot" style="width:${x.n / ts.length * 100}%;background-color:${BOTS[x.i].color}"></i>`).join('')
+        + (free ? `<i style="width:${free / ts.length * 100}%;background:${NEUTRAL[L]}"></i>` : '');
+      return `<li class="${S.focus === L ? 'on' : ''}" data-l="${L}" style="--strat:${NEUTRAL[L]}">
+        <div><div class="lv-n">${lvName(L)}</div><div class="lv-m">${lv.depth} m</div></div>
+        <div class="lv-body"><div class="lv-title"><b>${lv.name}</b><span>${Math.min(...ts.map(t => t.pts))}–${Math.max(...ts.map(t => t.pts))} pkt</span></div><div class="lv-shape">${lv.shape}</div>
+        <div class="lv-row">${miniSVG(L)}<div class="lv-own">${lines}</div></div>
+        <div class="lv-bar">${bar}</div></div></li>`;
+    }).join('');
+  }
+  $('#levels').addEventListener('click', e => {
+    const li = e.target.closest('li'); if (!li) return;
+    const L = +li.dataset.l;
+    S.focus = S.focus === L ? null : L;
+    if (S.focus !== null && S.sel.L !== L) {
+      S.sel = all.find(t => t.L === L && t.owner === S.me) || all.find(t => t.L === L && explored(t)) || levelTiles(L)[0];
+      S.row = S.sel.r; S.form = { src: 0, slot: 0, fmt: 0 };
+    }
+    renderAll();
+  });
+  $('#allLevels').addEventListener('click', () => { S.focus = null; renderAll(); });
+
+  // ---------- stos 3D (canvas, rzut równoległy) ----------
+  const cv = $('#stack'), ctx = cv.getContext('2d'), wrap = $('#wrap'), tip = $('#tip');
+  const V = { yaw: 0.5, pitch: 0.55, yawT: 0.5, pitchT: 0.55, g: [4, 4, 4, 4, 4], folded: false, W: 0, H: 0, dpr: 1 };
+  const TH = 0.42, HS = 0.93, RR = 3 * SQ3 + 1;
+  const P = { sc: 1, ox: 0, oy: 0, lw: 80 };
+  // odstępy między poziomami: rozsunięte, złożone w kupkę albo kupka zdjęta nad wybranym poziomem
+  function gapTargets() {
+    const sp = Math.sin(V.pitch), cp = Math.max(0.2, Math.cos(V.pitch));
+    const foot = 2 * RR * sp / cp;
+    const small = TH + 0.26;
+    const spread = Math.min(9, 0.72 * foot + TH);
+    const lift = Math.min(12, foot + TH + 0.5);
+    return [0, 1, 2, 3, 4].map(i => S.focus === null
+      ? (V.folded ? small : spread)
+      : i === S.focus - 1 ? lift : small);
+  }
+  const levelY = L => { let y = 0; for (let i = 0; i < L; i++) y -= V.g[i]; return y; };
+  let hits = [];
+
+  function shade(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    const f = v => Math.max(0, Math.min(255, Math.round(v * k)));
+    return `rgb(${f(n >> 16 & 255)},${f(n >> 8 & 255)},${f(n & 255)})`;
+  }
+  function fit() {
+    const sp = Math.sin(V.pitch), cp = Math.cos(V.pitch);
+    P.lw = V.W < 600 ? 50 : 84;
+    const top = 16, bottom = V.W < 820 ? 70 : 42;
+    const aw = V.W - P.lw - 14, ah = V.H - top - bottom;
+    const D = -levelY(5) + TH;
+    const need = 2 * RR * sp + D * cp;
+    // im głębiej, tym bardziej w prawo (schody w dół), żeby stos wypełnił szerokość
+    P.k = Math.max(0, Math.min(0.9, (aw / ah * need - 2 * RR) / Math.max(D, 0.01)));
+    const wide = 2 * RR + D * P.k;
+    P.sc = Math.min(aw / wide, ah / need);
+    P.ox = P.lw + (aw - wide * P.sc) / 2 + RR * P.sc;
+    P.oy = top + (ah - need * P.sc) / 2 + RR * sp * P.sc;
+  }
+  function pr(x, y, z) {
+    const c = Math.cos(V.yaw), s = Math.sin(V.yaw);
+    const xr = x * c - z * s, zr = x * s + z * c;
+    return [P.ox + (xr - y * P.k) * P.sc, P.oy + (-y * Math.cos(V.pitch) + zr * Math.sin(V.pitch)) * P.sc, zr];
+  }
+  const ctr = t => [SQ3 * (t.q + t.r / 2), 1.5 * t.r];
+  function tileY(t, now) {
+    let y = levelY(t.L);
+    if (t === S.sel) y += 0.22;
+    const f = S.flash.get(t.key);
+    if (f !== undefined) {
+      const a = (now - f) / 1400;
+      if (a < 1) y += 0.7 * Math.sin(a * Math.PI); else S.flash.delete(t.key);
+    }
+    return y;
+  }
+  function path(pts) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
+
+  function prism(t, dim, now, fs) {
+    const ex = explored(t), o = t.owner !== null ? CLANS[t.owner] : null;
+    const bt = ex && t.bot !== null ? BOTS[t.bot] : null;
+    const top = !ex ? FOG : o ? o.color : bt ? bt.color : NEUTRAL[t.L];
+    const [cx, cz] = ctr(t), y = tileY(t, now);
+    const T3 = [], B3 = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (60 * i - 30) * Math.PI / 180;
+      const x = cx + HS * Math.cos(a), z = cz + HS * Math.sin(a);
+      T3.push(pr(x, y, z)); B3.push(pr(x, y - TH, z));
+    }
+    const polys = [T3];
+    const sy = Math.sin(V.yaw), cy = Math.cos(V.yaw);
+    ctx.lineWidth = 1; ctx.strokeStyle = '#0b0b0d';
+    for (let i = 0; i < 6; i++) {
+      const na = 60 * i * Math.PI / 180;
+      const nz = Math.cos(na) * sy + Math.sin(na) * cy;
+      if (nz <= 0) continue;
+      const nx = Math.cos(na) * cy - Math.sin(na) * sy;
+      const face = [T3[i], T3[(i + 1) % 6], B3[(i + 1) % 6], B3[i]];
+      ctx.fillStyle = shade(top, 0.36 + 0.24 * (1 - nx) / 2);
+      path(face); ctx.fill(); ctx.stroke();
+      polys.push(face);
+    }
+    ctx.fillStyle = top; path(T3); ctx.fill(); ctx.stroke();
+    if (bt) { // kreski = boty
+      ctx.save(); path(T3); ctx.clip();
+      const xs = T3.map(p => p[0]), ys = T3.map(p => p[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = x0 - (y1 - y0); x < x1; x += 6) { ctx.moveTo(x, y1); ctx.lineTo(x + (y1 - y0), y0); }
+      ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = '#0b0b0d'; ctx.lineWidth = 1; path(T3); ctx.stroke();
+    }
+    hits.push({ t, polys });
+    if (dim) return;
+
+    const mx = T3.reduce((s, p) => s + p[0], 0) / 6, my = T3.reduce((s, p) => s + p[1], 0) / 6;
+    if (t !== S.sel && t.owner !== S.me && sources(t, S.me).length) {
+      ctx.save(); path(T3); ctx.clip();
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.stroke();
+      ctx.setLineDash([5, 4]); ctx.lineWidth = 2.2; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.restore();
+    }
+    if (t === S.sel) { ctx.lineWidth = 2.6; ctx.strokeStyle = '#fff'; path(T3); ctx.stroke(); }
+    const f = S.flash.get(t.key);
+    if (f !== undefined) { ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, 1 - (now - f) / 1400)})`; path(T3); ctx.stroke(); }
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `600 ${fs}px "Barlow Condensed"`;
+    ctx.fillStyle = !ex ? '#5f5850' : o ? 'rgba(17,17,17,.9)' : bt ? '#111' : 'rgba(230,222,210,.75)';
+    const label = tagOf(t);
+    const oy = t.ore !== null && ex ? -fs * 0.45 : 0;
+    if (bt) { // sylwetka bota zamiast napisu
+      const z = fs * 1.75;
+      ctx.save(); ctx.translate(mx - z / 2, my + oy - z / 2); ctx.scale(z / 512, z / 512);
+      ctx.fillStyle = 'rgba(12,12,12,.88)'; ctx.fill(icoPath(bt.icon)); ctx.restore();
+    } else ctx.fillText(label, mx, my + oy);
+    if (t.ore !== null && ex) { // kafelek pierwiastka
+      const O = ORES[t.ore], w = fs * 1.35, hh = fs * 1.05, x0 = mx - w / 2, y0 = my + fs * 0.55 - hh / 2 + (bt ? fs * 0.2 : 0);
+      ctx.fillStyle = O.color; ctx.fillRect(x0, y0, w, hh);
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, hh - 1);
+      ctx.fillStyle = O.ink; ctx.font = `600 ${Math.round(fs * 0.78)}px "IBM Plex Mono"`;
+      ctx.fillText(O.sym, mx, y0 + hh / 2 + 0.5);
+    }
+    if (battleOn(t)) {
+      const bx = mx + fs * 1.45, r = fs * 0.62;
+      ctx.beginPath(); ctx.arc(bx, my, r, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#0b0b0d'; ctx.stroke();
+      ctx.fillStyle = '#000'; ctx.font = `${Math.round(fs * 0.78)}px system-ui`; ctx.fillText('⚔', bx, my + 0.5);
+    }
+  }
+
+  function draw() {
+    if (!V.W) return;
+    fit();
+    const now = performance.now();
+    ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+    ctx.clearRect(0, 0, V.W, V.H);
+    hits = [];
+    const fs = Math.max(10, Math.min(16, P.sc * 0.34));
+    const sy = Math.sin(V.yaw), cy = Math.cos(V.yaw);
+    for (let L = 5; L >= 0; L--) {
+      const dim = S.focus !== null && S.focus !== L;
+      ctx.globalAlpha = dim ? 0.14 : 1;
+      // etykieta poziomu (w trybie jednego poziomu tylko jego)
+      if (!dim) {
+      const ly = pr(0, levelY(L) - TH / 2, 0)[1];
+      const lx = Math.max(P.lw - 14, P.ox + (-RR - levelY(L) * P.k) * P.sc - 6);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = S.focus === L ? '#fff' : '#c9c4bd';
+      ctx.font = `700 ${V.W < 600 ? 20 : 26}px "Barlow Condensed"`;
+      ctx.fillText(lvName(L), lx, ly + 2);
+      ctx.font = `500 ${V.W < 600 ? 9 : 11}px "IBM Plex Mono"`; ctx.fillStyle = '#7b8089';
+      ctx.fillText(LEVELS[L].depth + ' m', lx, ly + 16);
+      }
+
+      all.filter(t => t.L === L)
+        .map(t => { const [x, z] = ctr(t); return { t, zr: x * sy + z * cy }; })
+        .sort((a, b) => a.zr - b.zr)
+        .forEach(({ t }) => prism(t, dim, now, fs));
+
+      // linia przekroju
+      if (!dim) {
+        const row = all.filter(t => t.L === L && t.r === S.row).sort((a, b) => a.q - b.q);
+        if (row.length) {
+        const y = levelY(L) + 0.005;
+        const a = ctr(row[0]), b = ctr(row[row.length - 1]);
+        const p1 = pr(a[0] - 0.95, y, a[1]), p2 = pr(b[0] + 0.95, y, b[1]);
+        ctx.save(); ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(255,255,255,.38)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke(); ctx.restore();
+        if (L === (S.focus ?? 0)) {
+          ctx.font = '500 11px "IBM Plex Mono"'; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.textAlign = 'center';
+          ctx.fillText(ROWS[S.row + R], p1[0] + (p1[0] - p2[0]) * 0.06, p1[1] + (p1[1] - p2[1]) * 0.06);
+          ctx.fillText(ROWS[S.row + R], p2[0] + (p2[0] - p1[0]) * 0.06, p2[1] + (p2[1] - p1[1]) * 0.06);
+        }
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // pion zaznaczonego: co nad nim, co pod nim
+    const t = S.sel;
+    if (t) {
+      const [x, z] = ctr(t), y = tileY(t, now);
+      ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.2;
+      const u = up(t), d = down(t);
+      if (u) { const a = pr(x, y, z), b = pr(x, tileY(u, now) - TH, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      if (d) { const a = pr(x, y - TH, z), b = pr(x, tileY(d, now), z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      ctx.restore();
+    }
+    // droga do terenu
+    if (S.path && S.path.length > 1) {
+      const pts = S.path.map(p => { const [x, z] = ctr(p); return pr(x, tileY(p, now) + 0.02, z); });
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.6)';
+      ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = CLANS[S.me].color; ctx.stroke();
+      pts.forEach((p, i) => {
+        ctx.beginPath(); ctx.arc(p[0], p[1], i === 0 ? 4 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = i === 0 ? CLANS[S.me].color : '#0e0f12'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = CLANS[S.me].color; ctx.stroke();
+      });
+      ctx.restore();
+    }
+  }
+
+  function inPoly(x, y, pts) {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  function hit(x, y) {
+    for (let i = hits.length - 1; i >= 0; i--) if (hits[i].polys.some(p => inPoly(x, y, p))) return hits[i];
+    return null;
+  }
+
+  let animOn = false;
+  function anim() {
+    let moving = false;
+    for (const k of ['yaw', 'pitch']) {
+      const d = V[k + 'T'] - V[k];
+      if (Math.abs(d) > 0.002) { V[k] += d * 0.2; moving = true; } else V[k] = V[k + 'T'];
+    }
+    gapTargets().forEach((gt, i) => {
+      const d = gt - V.g[i];
+      if (Math.abs(d) > 0.004) { V.g[i] += d * 0.2; moving = true; } else V.g[i] = gt;
+    });
+    draw();
+    if (moving || S.flash.size) requestAnimationFrame(anim); else animOn = false;
+  }
+  function kick() { if (!animOn) { animOn = true; requestAnimationFrame(anim); } }
+
+  let drag = null;
+  cv.addEventListener('pointerdown', e => {
+    drag = { x: e.clientX, y: e.clientY, yaw: V.yaw, pitch: V.pitch, moved: false };
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (drag) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) > 4) { drag.moved = true; cv.classList.add('drag'); tip.hidden = true; }
+      if (drag.moved) {
+        V.yaw = V.yawT = drag.yaw + dx * 0.008;
+        V.pitch = V.pitchT = Math.max(0.3, Math.min(1.3, drag.pitch - dy * 0.005));
+        $('#lowBtn').classList.toggle('on', V.pitch > 0.9);
+        V.g = gapTargets();
+        draw();
+      }
+      return;
+    }
+    const h = hit(mx, my);
+    cv.classList.toggle('hand', !!h);
+    if (h) {
+      const t = h.t, ex = explored(t);
+      tip.innerHTML = `<span class="mono">${code(t)}</span>${ex ? t.name : 'nieodkryty'} · ${!ex ? '?' : t.owner !== null ? CLANS[t.owner].name : t.bot !== null ? BOTS[t.bot].name + ' (boty)' : 'wolny'}${ex ? ` · <b>${t.pts} pkt</b>${t.ore !== null ? ' · ' + ORES[t.ore].name.toLowerCase() : ''}` : ''}`;
+      tip.style.left = mx + 'px'; tip.style.top = my + 'px'; tip.hidden = false;
+    } else tip.hidden = true;
+  });
+  cv.addEventListener('pointerup', e => {
+    if (drag && !drag.moved) {
+      const r = cv.getBoundingClientRect();
+      const h = hit(e.clientX - r.left, e.clientY - r.top);
+      if (h) select(h.t);
+    }
+    drag = null; cv.classList.remove('drag');
+  });
+  cv.addEventListener('pointerleave', () => { tip.hidden = true; });
+
+  document.querySelector('.stage .tools').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = b.dataset.v;
+    if (v === 'left') V.yawT -= Math.PI / 4;
+    if (v === 'right') V.yawT += Math.PI / 4;
+    if (v === 'fold') {
+      if (S.focus !== null) { S.focus = null; V.folded = false; renderAll(); }
+      else V.folded = !V.folded;
+      syncTools();
+    }
+    if (v === 'low') { const top = V.pitchT > 0.9; V.pitchT = top ? 0.55 : 1.12; b.classList.toggle('on', !top); }
+    kick();
+  });
+
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    V.W = r.width; V.H = r.height; V.dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(V.W * V.dpr); cv.height = Math.round(V.H * V.dpr);
+    draw();
+  }
+  new ResizeObserver(resize).observe(wrap);
+
+  // ---------- przekrój ----------
+  function renderXS() {
+    const W = 1000, LW = 96, sky = 30, rh = 84, colW = 128, cw = 114, ch = 46;
+    const H = sky + 6 * rh + 6;
+    const mid = LW + (W - LW) / 2;
+    const me = S.me;
+    let g = `<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>`;
+    g += `<text x="${LW}" y="18" fill="#7b8089" font-size="11">powierzchnia · przekrój ${ROWS[S.row + R]}–${ROWS[S.row + R]}</text>`;
+    for (let L = 0; L < 6; L++) {
+      const y0 = sky + L * rh;
+      const foc = S.focus === L;
+      g += `<rect x="${LW - 8}" y="${y0}" width="${W - LW + 8}" height="${rh}" fill="${STRATA[L]}"/>`;
+      g += `<image href="media/ziemia.jpg" x="${LW - 8}" y="${y0}" width="${W - LW + 8}" height="${rh}" preserveAspectRatio="xMidYMid slice" opacity="${0.34 - L * 0.04}" style="mix-blend-mode:luminosity"/>`;
+      if (foc) g += `<rect x="${LW - 8}" y="${y0}" width="${W - LW + 8}" height="${rh}" fill="none" stroke="#55585f"/>`;
+      g += `<text x="${LW - 20}" y="${y0 + rh / 2 + 2}" text-anchor="end" fill="${foc ? '#fff' : '#c9c4bd'}" font-family="Barlow Condensed" font-weight="700" font-size="26">${lvName(L)}</text>`;
+      g += `<text x="${LW - 20}" y="${y0 + rh / 2 + 18}" text-anchor="end" fill="#7b8089" font-size="10">${LEVELS[L].depth} m</text>`;
+    }
+    g += `<path d="M${LW - 8} ${sky}H${W}" stroke="#8d8579" stroke-width="2"/>`;
+    const row = r => all.filter(t => t.r === S.row && t.L === r).sort((a, b) => a.q - b.q);
+    const cx = t => mid + (t.q + t.r / 2) * colW;
+    const cyTop = t => sky + t.L * rh + (rh - ch) / 2;
+    // szyby: ten sam klan nad sobą
+    for (let L = 0; L < 5; L++) row(L).forEach(t => {
+      const d = down(t);
+      if (d && t.owner !== null && t.owner === d.owner) {
+        g += `<rect x="${cx(t) - 5}" y="${cyTop(t) + ch}" width="10" height="${rh - ch}" fill="${shade(CLANS[t.owner].color, 0.75)}"/>`;
+      }
+    });
+    // komnaty
+    for (let L = 0; L < 6; L++) row(L).forEach(t => {
+      const x = cx(t) - cw / 2, y = cyTop(t), ex = explored(t), o = t.owner !== null ? CLANS[t.owner] : null;
+      const sel = t === S.sel;
+      const bt = ex && t.bot !== null;
+      const fill = fill2d(t);
+      const ink = !ex ? '#6a625a' : o || bt ? '#111' : '#e6dfd6';
+      g += `<g class="cell" data-k="${t.key}">`;
+      g += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${fill}"${!ex ? ' stroke="#2b2826" stroke-dasharray="3 3"' : ''}/>`;
+      if (bt) g += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="url(#hatch)"/><rect x="${x + 4}" y="${y + 24}" width="${cw - 8}" height="18" fill="${fill}"/>`;
+      if (sel) g += `<rect x="${x - 3}" y="${y - 3}" width="${cw + 6}" height="${ch + 6}" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+      g += `<text x="${x + 8}" y="${y + 17}" fill="${ink}" font-size="11">${code(t)}</text>`;
+      if (bt) g += `<svg x="${x + cw - 30}" y="${y + 3}" width="26" height="26" viewBox="0 0 512 512"><path fill="#111" d="${ICON[BOTS[t.bot].icon] || ''}"/></svg>`;
+      else g += `<text x="${x + cw - 8}" y="${y + 17}" text-anchor="end" fill="${ink}" font-family="Barlow Condensed" font-weight="700" font-size="15">${!ex ? '?' : o ? tagOf(t) : ''}</text>`;
+      if (ex && t.ore !== null) g += `<rect x="${x + cw - 26}" y="${y + ch - 19}" width="22" height="15" fill="${ORES[t.ore].color}" stroke="rgba(0,0,0,.6)"/><text x="${x + cw - 15}" y="${y + ch - 8}" text-anchor="middle" fill="${ORES[t.ore].ink}" font-size="10" font-weight="600">${ORES[t.ore].sym}</text>`;
+      g += `<text x="${x + 8}" y="${y + 37}" fill="${ink}" font-family="Barlow" font-size="12.5" opacity=".85">${ex ? t.name : 'nieodkryty'}</text>`;
+      if (battleOn(t)) g += `<circle cx="${x + cw}" cy="${y}" r="9" fill="#fff" stroke="#0b0b0d" stroke-width="1.5"/><text x="${x + cw}" y="${y + 4}" text-anchor="middle" font-size="11" font-family="system-ui">⚔</text>`;
+      g += `</g>`;
+    });
+    // strzałki: dokąd mój klan może uderzyć
+    for (let L = 0; L < 6; L++) {
+      const rw = row(L);
+      rw.forEach((t, i) => {
+        const n = rw[i + 1];
+        if (n && n.q === t.q + 1) {
+          const yA = cyTop(t) + ch / 2;
+          if (t.owner === me && n.owner !== me) g += `<path d="M${cx(t) + cw / 2 + 4} ${yA}H${cx(n) - cw / 2 - 6}" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>`;
+          if (n.owner === me && t.owner !== me) g += `<path d="M${cx(n) - cw / 2 - 4} ${yA}H${cx(t) + cw / 2 + 6}" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>`;
+        }
+        const d = down(t);
+        if (d) {
+          const y1 = cyTop(t) + ch + 3, y2 = cyTop(d) - 5;
+          if (t.owner === me && d.owner !== me) g += `<path d="M${cx(t) + 26} ${y1}V${y2}" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>`;
+          if (d.owner === me && t.owner !== me) g += `<path d="M${cx(t) - 26} ${y2 + 2}V${y1 + 2}" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>`;
+        }
+      });
+    }
+    const svg = $('#xs');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = g;
+    $('#xsName').textContent = `${ROWS[S.row + R]}–${ROWS[S.row + R]}`;
+    $('#rows').innerHTML = ROWS.map((n, i) => `<button class="${i - R === S.row ? 'on' : ''}" data-r="${i - R}" title="Rząd ${n}">${n}</button>`).join('');
+  }
+  $('#xs').addEventListener('click', e => { const c = e.target.closest('.cell'); if (c) select(tiles.get(c.dataset.k)); });
+  $('#rows').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.row = +b.dataset.r; renderXS(); draw(); });
+
+  // ---------- walki, klany, kronika ----------
+  function renderBattles() {
+    const rows = [...S.battles].sort((a, b) => a.slot - b.slot).map(b => {
+      const st = b.st === 'ok' ? ['ok', 'potwierdzona'] : b.st === 'exp' ? ['exp', b.bot !== null ? 'na boty' : 'wyprawa'] : ['wait', 'czeka na ' + CLANS[b.def].tag];
+      const mine = b.att === S.me || b.def === S.me;
+      return `<tr class="click${b.t === S.sel ? ' sel' : ''}${mine ? ' me' : ''}" data-k="${b.t.key}">
+        <td class="mono">${SLOTS[b.slot]}</td>
+        <td><span class="mono">${code(b.t)}</span> ${b.t.name}</td>
+        <td><div class="vs">${sw(b.att)}<em>vs</em>${swDef(b.def, b.bot)}</div></td>
+        <td>${DIRL[b.dir]}<br><span class="mono" style="color:var(--muted);font-size:12px">${FMTS[b.fmt]}</span></td>
+        <td><span class="st ${st[0]}">${st[1]}</span></td></tr>`;
+    }).join('');
+    $('#battles').innerHTML = `<thead><tr><th>Termin</th><th>Teren</th><th>Kto</th><th>Jak</th><th>Status</th></tr></thead><tbody>${rows || '<tr><td colspan="5" style="color:var(--muted)">Brak umówionych walk.</td></tr>'}</tbody>`;
+  }
+  $('#battles').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (tr) select(tiles.get(tr.dataset.k)); });
+
+  function renderClans() {
+    const rows = CLANS.map((c, i) => {
+      const per = LEVELS.map((_, L) => all.filter(t => t.L === L && t.owner === i).length);
+      const mine = all.filter(t => t.owner === i);
+      const tok = mine.reduce((s, t) => s + t.pts, 0);
+      const ores = ORES.map((_, o) => mine.filter(t => t.ore === o).length);
+      return { c, i, per, tok, ores };
+    }).sort((a, b) => b.tok - a.tok);
+    $('#clans').innerHTML = `<thead><tr><th>Klan</th><th>Gracze</th>${LEVELS.map((_, L) => `<th class="lvc">${lvName(L)}</th>`).join('')}<th>Złoża</th><th class="tok">Pkt/dzień</th></tr></thead><tbody>` +
+      rows.map(({ c, i, per, tok, ores }) => `<tr class="${i === S.me ? 'me' : ''}">
+        <td><div class="vs"><span class="emb sm" style="background:${c.color}">${icoSVG(c.icon)}</span>${sw(i)} ${c.name}</div></td>
+        <td><div class="members" title="${c.members} graczy">${'<i></i>'.repeat(c.members)}</div></td>
+        ${per.map(n => `<td class="lvc${n ? '' : ' z'}">${n || '·'}</td>`).join('')}
+        <td class="ores">${ores.map((n, o) => n ? chip(o) + (n > 1 ? `<small>×${n}</small>` : '') : '').join('')}</td>
+        <td class="tok">${tok}</td></tr>`).join('') + '</tbody>'
+      + `<tbody class="bots"><tr><th colspan="${LEVELS.length + 4}">Boty (PvE)</th></tr>` + BOTS.map((b, i) => `<tr>
+        <td><div class="vs"><span class="emb sm bot" style="background-color:${b.color}">${icoSVG(b.icon)}</span>${swBot(i)} ${b.name}</div></td>
+        <td class="bw">${b.what}</td>
+        ${LEVELS.map((_, L) => { const n = all.filter(t => t.L === L && t.bot === i).length; return `<td class="lvc${n ? '' : ' z'}">${n || '·'}</td>`; }).join('')}
+        <td></td><td class="tok">${'●'.repeat(b.power)}${'○'.repeat(3 - b.power)}</td></tr>`).join('') + '</tbody>';
+  }
+  function renderLog() {
+    $('#log').innerHTML = S.log.slice(0, 8).map(l => `<li class="${l.isNew ? 'new' : ''}"><span class="mono">${l.when}</span>${l.html}</li>`).join('');
+  }
+
+  // ---------- grasz jako ----------
+  const asSel = $('#asClan');
+  asSel.innerHTML = CLANS.map((c, i) => `<option value="${i}">${c.tag} · ${c.name}</option>`).join('');
+  asSel.addEventListener('change', () => { S.me = +asSel.value; S.form = { src: 0, slot: 0, fmt: 0 }; renderAll(); });
+
+  function syncTools() {
+    $('#foldBtn').textContent = S.focus !== null ? 'Wszystkie' : V.folded ? 'Rozsuń' : 'Złóż';
+  }
+  function renderAll() {
+    renderCard();
+    syncTools();
+    draw();
+    kick();
+    renderRail();
+    renderXS();
+    renderBattles();
+    renderClans();
+    renderLog();
+  }
+
+  const hs = document.getElementById('heroStats');
+  if (hs) hs.innerHTML = [
+    [LEVELS.length, 'poziomów'], [all.length, 'terenów'], [CLANS.length, 'klanów'],
+    [CLANS.reduce((s, c) => s + c.members, 0), 'graczy'], [all.filter(t => t.bot !== null).length, 'terenów z botami'],
+    [all.filter(t => t.ore !== null).length, 'złóż'],
+  ].map(([n, l]) => `<div><dt>${n}</dt><dd>${l}</dd></div>`).join('');
+  S.sel = S.battles[0] ? S.battles[0].t : all[0];
+  S.row = S.sel.r;
+  V.g = gapTargets();
+  renderAll();
+  if (document.fonts) document.fonts.ready.then(draw);
+})();
