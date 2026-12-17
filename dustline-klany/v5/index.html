@@ -66,14 +66,14 @@
     <div class="stage-head">
       <div>
         <div class="views" id="views"><button data-view="3d" class="on">Stos 3D</button><button data-view="2d">Mapa 2D</button></div>
-        <p class="cap" id="viewCap">Cała mapa: powierzchnia na górze, pod nią poziomy w głąb. Przeciągnij, żeby obrócić. Kliknij teren.</p>
+        <p class="cap" id="viewCap">Cała mapa: powierzchnia na górze, pod nią poziomy w głąb. Trzy stałe widoki: skos, z boku i z góry. Kliknij teren.</p>
       </div>
       <div class="tools" id="tools2d" hidden></div>
       <div class="tools" id="tools3d">
-        <button data-v="left" title="Obróć w lewo">⟲</button>
-        <button data-v="right" title="Obróć w prawo">⟳</button>
+        <button data-vi="0" class="on" title="Widok 1">Skos</button>
+        <button data-vi="1" title="Widok 2">Z boku</button>
+        <button data-vi="2" title="Widok 3">Z góry</button>
         <button data-v="fold" id="foldBtn">Złóż</button>
-        <button data-v="low" id="lowBtn">Z góry</button>
       </div>
     </div>
     <div class="canvas-wrap" id="wrap">

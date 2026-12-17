@@ -717,7 +717,9 @@
   // dwie warstwy: scena (rysowana tylko po zmianie) i animacje walk nad nią (co klatkę)
   const bctx = cv.getContext('2d'), fcv = $('#fx3d'), fctx = fcv.getContext('2d');
   let ctx = bctx;
-  const V = { yaw: 0.5, pitch: 0.55, yawT: 0.5, pitchT: 0.55, g: Array(NL - 1).fill(4), folded: false, W: 0, H: 0, dpr: 1 };
+  // trzy stałe widoki zamiast swobodnego obracania (obracanie lagowało na słabszych sprzętach)
+  const VIEWS3 = [{ yaw: 0.5, pitch: 0.55 }, { yaw: -0.62, pitch: 0.5 }, { yaw: 0.5, pitch: 1.12 }];
+  const V = { yaw: 0.5, pitch: 0.55, yawT: 0.5, pitchT: 0.55, vi: 0, g: Array(NL - 1).fill(4), folded: false, W: 0, H: 0, dpr: 1 };
   const TH = 0.42, HS = 0.93, RR = 3 * SQ3 + 1;
   const P = { sc: 1, ox: 0, oy: 0, lw: 80 };
   // ziarno skały: kropki, plamy i rysy; ten sam wzór dla koloru klanu i dla ziemi pod nim
@@ -786,6 +788,7 @@
     const sp = Math.sin(V.pitch), cp = Math.cos(V.pitch);
     const lw = V.W < 600 ? 50 : 84, top = 16, bottom = V.W < 820 ? 70 : 42;
     if (S.focus !== null) { // jeden poziom na całą scenę, jak mapa 2D
+      const top = 70; // nad poziomem: tabliczka z nazwą i pas wyżej
       const aw = V.W - 28, ah = V.H - top - bottom - 10;
       const need = 2 * RR * sp + (TH + 1.1) * cp;
       const sc = Math.min(aw / (2 * RR), ah / need);
@@ -803,11 +806,7 @@
   function fit() {
     const t = camTarget(); P.lw = t.lw;
     let moving = false;
-    if (!CAM.sc) Object.assign(CAM, t);
-    else for (const k of ['sc', 'ox', 'oy', 'k']) {
-      const d = t[k] - CAM[k];
-      if (Math.abs(d) > (k === 'k' ? 0.002 : 0.4)) { CAM[k] += d * 0.2; moving = true; } else CAM[k] = t[k];
-    }
+    Object.assign(CAM, t); // bez najazdu kamery: jedna klatka na zmianę
     P.sc = CAM.sc; P.ox = CAM.ox; P.oy = CAM.oy; P.k = CAM.k;
     return moving;
   }
@@ -820,11 +819,6 @@
   function tileY(t, now) {
     let y = levelY(t.L);
     if (t === S.sel) y += 0.22;
-    const f = S.flash.get(t.key);
-    if (f !== undefined) {
-      const a = (now - f) / 1400;
-      if (a < 1) y += 0.7 * Math.sin(a * Math.PI); else S.flash.delete(t.key);
-    }
     return y;
   }
   function path(pts) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); }
@@ -1100,9 +1094,7 @@
       ctx.setLineDash([5, 4]); ctx.lineWidth = 2.2; ctx.strokeStyle = '#fff'; ctx.stroke();
       ctx.restore();
     }
-    if (t === S.sel) { ctx.lineWidth = 2.6; ctx.strokeStyle = '#fff'; path(T3); ctx.stroke(); }
-    const f = S.flash.get(t.key);
-    if (f !== undefined) { ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, 1 - (now - f) / 1400)})`; path(T3); ctx.stroke(); }
+    if (t === S.sel) { ctx.save(); if (!V.fast) { ctx.shadowColor = '#fff'; ctx.shadowBlur = 12; } ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; path(T3); ctx.stroke(); ctx.restore(); }
     if (ex) model(t, y, !!(o || bt || t.crate));
 
     // znaczniki i podpisy rysujemy po wszystkich kaflach poziomu, żeby modele sąsiadów ich nie zasłaniały
@@ -1449,7 +1441,18 @@
   function drawFx() {
     if (!V.W) return;
     ctx = fctx; ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); ctx.clearRect(0, 0, V.W, V.H);
-    if (S.view === '3d') battles3d(performance.now());
+    if (S.view === '3d') {
+      const now = performance.now();
+      battles3d(now);
+      // błysk terenu po walce: na warstwie animacji, bez przerysowania sceny
+      S.flash.forEach((f, k) => {
+        const a = (now - f) / 1400, h = hits.find(x => x.t.key === k);
+        if (a >= 1) { S.flash.delete(k); return; }
+        if (!h) return;
+        ctx.save(); ctx.lineJoin = 'round'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 16 * (1 - a);
+        ctx.lineWidth = 4; ctx.strokeStyle = `rgba(255,255,255,${(1 - a).toFixed(2)})`; path(h.polys[0]); ctx.stroke(); ctx.restore();
+      });
+    }
     ctx = bctx;
   }
   // podpis jak tabliczka z tablicy aren: ciemna pigułka i złote kółko z »
@@ -1466,6 +1469,140 @@
     ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, x0 + h + 3, y + r + 1);
     ctx.restore();
   }
+  // ---------- tło stosu: pasy ziemi jak na tablicy aren (ekran odblokowania) ----------
+  const SOIL = new Image(); let SOILP = null;
+  SOIL.onload = () => { SOILP = bctx.createPattern(SOIL, 'repeat'); setTimeout(() => { if (S.view !== '2d') kick(); }, 0); };
+  SOIL.src = 'media/ziemia.jpg';
+  const levelTint = L => {
+    const sp = Object.entries(SPECIAL[L] || {}).filter(([ty]) => ty !== M.base[L ? 1 : 0]).sort((a, b) => b[1].length - a[1].length)[0];
+    const O = sp ? OBST[sp[0]] : null;
+    return O ? (O.kind === 'glow' ? O.glow : BTINT[O.kind]) : null;
+  };
+  let TINTS = null;
+  const JAG = Array.from({ length: NL + 1 }, (_, L) => { const r = rng(9100 + L * 7 + MAPID * 31); return Array.from({ length: 13 }, (_, i) => i === 0 || i === 12 ? (r() - .5) * .4 : r() - .5); });
+  let BOX = []; // obrys każdego poziomu na ekranie (do szukania wolnego miejsca na podpis)
+  function levelBoxes() {
+    BOX = LEVELS.map((_, L) => {
+      const y = levelY(L), b = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+      const add = (x, z) => { const p = pr(x, y, z), q = pr(x, y - TH, z); b.x0 = Math.min(b.x0, p[0]); b.x1 = Math.max(b.x1, p[0]); b.y0 = Math.min(b.y0, p[1]); b.y1 = Math.max(b.y1, q[1]); };
+      all.forEach(t => { if (t.L === L) { const [x, z] = ctr(t); add(x, z); } });
+      OBS[L].forEach(c => add(SQ3 * (c.q + c.r / 2), 1.5 * c.r));
+      const m = HS * P.sc; b.x0 -= m; b.x1 += m; b.y0 -= m * Math.sin(V.pitch); b.y1 += m * Math.sin(V.pitch);
+      return b;
+    });
+  }
+  let EDGES = [];
+  // tło zmienia się tylko przy zmianie układu poziomów, więc trzymamy je w osobnym płótnie
+  const BG = document.createElement('canvas'), bgx = BG.getContext('2d');
+  let bgKey = '';
+  function backdrop() {
+    const cy = LEVELS.map((_, L) => Math.round(pr(0, levelY(L) - TH / 2, 0)[1]));
+    const key = [V.W, V.H, V.dpr, S.focus, !!SOILP, cy.join(',')].join('|');
+    if (key !== bgKey) {
+      bgKey = key; BG.width = Math.round(V.W * V.dpr); BG.height = Math.round(V.H * V.dpr);
+      const keep = ctx; ctx = bgx; ctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+      paintBackdrop(cy);
+      ctx = keep;
+    } else if (S.focus === null) { // granice pasów potrzebne do podpisów
+      EDGES = cy.slice(1).map((y, i) => (cy[i] + y) / 2);
+    }
+    ctx.drawImage(BG, 0, 0, V.W, V.H);
+  }
+  function paintBackdrop(cy) {
+    const W = V.W, H = V.H, amp = Math.min(9, H * .012 + 3);
+    let bands;
+    let FE = [];
+    if (S.focus !== null) { // przybliżony poziom: jego pas na środku, sąsiednie przyciemnione na brzegach
+      const L = S.focus, e1 = L ? 78 : null, e2 = L < NL - 1 ? H - (V.W < 820 ? 92 : 66) : null;
+      bands = [{ L, a: e1, b: e2 }];
+      if (L) bands.unshift({ L: L - 1, a: null, b: e1, off: true });
+      if (L < NL - 1) bands.push({ L: L + 1, a: e2, b: null, off: true });
+      EDGES = []; FE = [[e1, L], [e2, L + 1]].filter(e => e[0] !== null);
+    }
+    else {
+      EDGES = cy.slice(1).map((y, i) => (cy[i] + y) / 2);
+      bands = LEVELS.map((_, L) => ({ L, a: L ? EDGES[L - 1] : null, b: L < NL - 1 ? EDGES[L] : null }));
+    }
+    const jag = (y, k) => JAG[k].map((v, i) => [i * W / 12, y + v * amp * 2]);
+    bands.forEach(({ L, a, b, off }) => {
+      const top = a === null ? [[0, -4], [W, -4]] : jag(a, L), bot = b === null ? [[W, H + 4], [0, H + 4]] : jag(b, L + 1).reverse();
+      const pts = [...top, ...bot];
+      const y0 = a === null ? 0 : a - amp, y1 = b === null ? H : b + amp;
+      ctx.save(); path(pts); ctx.clip();
+      ctx.fillStyle = L ? EARTH[L] : M.neutral[0]; ctx.fillRect(0, y0 - 2, W, y1 - y0 + 4);
+      if (SOILP) { ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .55; SOILP.setTransform(new DOMMatrix([1, 0, 0, 1, (L * 137) % 410, 0])); ctx.fillStyle = SOILP; ctx.fillRect(0, y0 - 2, W, y1 - y0 + 4); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+      const tint = (TINTS = TINTS || LEVELS.map((_, k) => levelTint(k)))[L];
+      if (tint) {
+        const side = L % 2, g = ctx.createLinearGradient(side ? W : 0, y0, side ? W * .2 : W * .8, y1);
+        g.addColorStop(0, tint + 'bf'); g.addColorStop(.7, tint + '00');
+        ctx.fillStyle = g; ctx.fillRect(0, y0 - 2, W, y1 - y0 + 4);
+      }
+      // przyciemnienie, żeby kafle i godła były czytelne na ziemi
+      const v = ctx.createRadialGradient(W / 2, (y0 + y1) / 2, 0, W / 2, (y0 + y1) / 2, Math.max(W, y1 - y0) * .75);
+      const fo = S.focus !== null && !off;
+      v.addColorStop(0, fo ? 'rgba(8,7,6,.05)' : 'rgba(8,7,6,.18)'); v.addColorStop(1, fo ? 'rgba(8,7,6,.38)' : 'rgba(8,7,6,.5)');
+      ctx.fillStyle = v; ctx.fillRect(0, y0 - 2, W, y1 - y0 + 4);
+      if (off) { ctx.fillStyle = 'rgba(5,5,6,.62)'; ctx.fillRect(0, y0 - 2, W, y1 - y0 + 4); }
+      ctx.restore();
+    });
+    // jasne, poszarpane granice między pasami
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(244,239,230,.85)';
+    ctx.shadowColor = 'rgba(255,255,255,.35)'; ctx.shadowBlur = 6;
+    EDGES.forEach((y, i) => { const p = jag(y, i + 1); ctx.beginPath(); p.forEach(([x, yy], j) => j ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy)); ctx.stroke(); });
+    if (FE.length) { ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.shadowColor = 'rgba(255,255,255,.8)'; ctx.shadowBlur = 10; }
+    FE.forEach(([y, k]) => { const p = jag(y, k); ctx.beginPath(); p.forEach(([x, yy], j) => j ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy)); ctx.stroke(); });
+    ctx.restore();
+  }
+  // podpis poziomu jak na tablicy aren: tabliczka z nazwą, trzy godła z miejscami albo kłódka
+  function arenaPlace(L) {
+    if (S.focus !== null || V.W < 600 || V.H < 420) return null;
+    const top = L ? EDGES[L - 1] : 0, bot = L < NL - 1 ? EDGES[L] : V.H;
+    const n = podiumOf(L).length, w = Math.max(n ? n * 62 : 160, 150) + 8, h = 78;
+    if (bot - top < h + 6) return null;
+    // najpierw u góry pasa, potem u dołu; tam, gdzie obok stosu jest więcej miejsca
+    for (const y0 of [top + 10, bot - h - 4]) {
+      const y1 = y0 + h;
+      let lf = V.W, rf = 0;
+      BOX.forEach(b => { if (b.y1 > y0 && b.y0 < y1) { lf = Math.min(lf, b.x0); rf = Math.max(rf, b.x1); } });
+      const left = lf - 14, right = V.W - rf - 14;
+      if (Math.max(left, right) >= w) return left >= right ? { x: 12, y: y0, w } : { x: V.W - 12 - w, y: y0, w };
+    }
+    return null;
+  }
+  function arenaLabel(L, pl) {
+    const { x, y } = pl;
+    pillC(x, y, `${lvName(L)} · ${LEVELS[L].name.toUpperCase()}`, 14, 'left');
+    ctx.save();
+    ctx.textBaseline = 'alphabetic';
+    const tw = (ctx.font = '700 14px "Barlow Condensed"', ctx.measureText(`${lvName(L)} · ${LEVELS[L].name.toUpperCase()}`).width);
+    ctx.font = '600 10px "IBM Plex Mono"'; ctx.fillStyle = 'rgba(241,236,227,.8)'; ctx.textAlign = 'left';
+    ctx.fillText(`${LEVELS[L].depth} m`, x + tw + 42, y + 14);
+    const top = podiumOf(L), cy = y + 42;
+    if (top.length) top.forEach((r, i) => {
+      const cx = x + 31 + i * 62, e = 28, im = EMBIMG[r.c];
+      if (im.complete && im.naturalWidth) ctx.drawImage(im, cx - e / 2, cy - e / 2 - 2, e, e * 122 / 112);
+      ctx.beginPath(); ctx.arc(cx + 11, cy + 11, 7, 0, 7); ctx.fillStyle = RANKC[i]; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#0b0b0d'; ctx.stroke();
+      ctx.fillStyle = '#111'; ctx.font = '700 11px "Barlow Condensed"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(i + 1, cx + 11, cy + 11.5);
+      ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+      const tag = CLANS[r.c].tag, pts = ` ${r.pts} PKT`;
+      ctx.font = '700 12px "Barlow Condensed"'; const a = ctx.measureText(tag).width;
+      ctx.font = '600 9px "IBM Plex Mono"'; const b = ctx.measureText(pts).width;
+      const sx = cx - (a + b) / 2;
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.textAlign = 'left';
+      ctx.font = '700 12px "Barlow Condensed"'; ctx.strokeText(tag, sx, cy + 29); ctx.fillStyle = '#fff'; ctx.fillText(tag, sx, cy + 29);
+      ctx.font = '600 9px "IBM Plex Mono"'; ctx.strokeText(pts, sx + a, cy + 29); ctx.fillStyle = '#e6c07a'; ctx.fillText(pts, sx + a, cy + 29);
+    });
+    else {
+      const lx = x + 2, ly = cy - 14;
+      ctx.beginPath(); ctx.roundRect(lx, ly, 158, 30, 15); ctx.fillStyle = 'rgba(10,10,12,.8)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(lx + 15, ly + 15, 10.5, 0, 7); ctx.fillStyle = '#2a2a2e'; ctx.fill(); ctx.strokeStyle = '#9aa0a8'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(lx + 15, ly + 12.5, 3.4, Math.PI, 0); ctx.strokeStyle = '#e9e4dc'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = '#e9e4dc'; ctx.fillRect(lx + 10, ly + 13, 10, 7);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '700 12px "Barlow Condensed"'; ctx.fillText('TEREN NICZYJ', lx + 32, ly + 13);
+      ctx.fillStyle = '#b9b3aa'; ctx.font = '500 8.5px "IBM Plex Mono"'; ctx.fillText('nikt tu jeszcze nie dotarł', lx + 32, ly + 24);
+    }
+    ctx.restore();
+  }
   function drawStatic() {
     if (!V.W) return false;
     obsReady();
@@ -1475,6 +1612,9 @@
     ctx.clearRect(0, 0, V.W, V.H);
     hits = [];
     fortresses();
+    levelBoxes();
+    backdrop();
+    const ARENA = [];
     const fs = Math.max(10, Math.min(16, P.sc * 0.34));
     const sy = Math.sin(V.yaw), cy = Math.cos(V.yaw);
     for (let L = NL - 1; L >= 0; L--) {
@@ -1485,16 +1625,18 @@
         pillC(14, 14, `${lvName(L)} · ${LEVELS[L].name.toUpperCase()}`, V.W < 600 ? 17 : 20, 'left');
         ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
         ctx.font = `500 11px "IBM Plex Mono"`; ctx.fillStyle = '#c9c1b4'; ctx.fillText(`${LEVELS[L].depth} m · ${LEVELS[L].shape}`, 18, 60);
+      } else if (!dim && (() => { const pl = arenaPlace(L); if (pl) ARENA.push([L, pl]); return pl; })()) {
+        // podpis jak na tablicy aren rysujemy na końcu, nad całym stosem
       } else if (!dim) {
       const ly = pr(0, levelY(L) - TH / 2, 0)[1];
       const lx = Math.max(P.lw - 14, P.ox + (-RR - levelY(L) * P.k) * P.sc - 6);
       pillC(lx, ly - (V.W < 600 ? 17 : 21), lvName(L), V.W < 600 ? 14 : 18, 'right');
       ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-      ctx.font = `500 ${V.W < 600 ? 9 : 11}px "IBM Plex Mono"`; ctx.fillStyle = '#b9b0a2';
-      ctx.fillText(LEVELS[L].depth + ' m', lx, ly + 16);
+      ctx.font = `600 ${V.W < 600 ? 9 : 11}px "IBM Plex Mono"`; ctx.fillStyle = '#efe9df'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)';
+      ctx.strokeText(LEVELS[L].depth + ' m', lx, ly + 16); ctx.fillText(LEVELS[L].depth + ' m', lx, ly + 16);
       const top = podiumOf(L), e = V.W < 600 ? 14 : 19;
       if (V.H > 420) {
-        if (!top.length) { ctx.font = `600 ${V.W < 600 ? 8 : 10}px "IBM Plex Mono"`; ctx.fillStyle = '#7b8089'; ctx.fillText('NICZYJ', lx, ly + 31); }
+        if (!top.length) { ctx.font = `700 ${V.W < 600 ? 10 : 12}px "Barlow Condensed"`; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText('NICZYJ', lx, ly + 31); ctx.fillStyle = '#e9e4dc'; ctx.fillText('NICZYJ', lx, ly + 31); }
         top.forEach((r, i) => {
           const x = lx - (top.length - i) * (e + 3) + 3, y = ly + 22, im = EMBIMG[r.c];
           if (im.complete && im.naturalWidth) ctx.drawImage(im, x, y, e, e * 122 / 112);
@@ -1561,6 +1703,7 @@
       });
       ctx.restore();
     }
+    ARENA.forEach(([L, pl]) => arenaLabel(L, pl));
     return camMoving;
   }
 
@@ -1581,15 +1724,8 @@
   function anim() {
     let moving = false;
     const tnow = performance.now();
-    for (const k of ['yaw', 'pitch']) {
-      const d = V[k + 'T'] - V[k];
-      if (Math.abs(d) > 0.002) { V[k] += d * 0.2; moving = true; } else V[k] = V[k + 'T'];
-    }
-    gapTargets().forEach((gt, i) => {
-      const d = gt - V.g[i];
-      if (Math.abs(d) > 0.004) { V.g[i] += d * 0.2; moving = true; } else V.g[i] = gt;
-    });
-    if (moving || camWas || S.flash.size || dirty || V.fast) {
+    V.yaw = V.yawT; V.pitch = V.pitchT; V.g = gapTargets();
+    if (moving || camWas || dirty || V.fast) {
       // w ruchu bez tekstur, rozmyć i cieni; gdy wszystko stanie, jedna klatka w pełnej jakości
       V.fast = moving || camWas;
       camWas = drawStatic();
@@ -1606,26 +1742,14 @@
   const loopBattles = () => !RM && S.view === '3d' && stackVisible && !document.hidden && S.battles.length > 0;
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !animOn) { animOn = true; requestAnimationFrame(anim); } });
 
-  let drag = null;
-  cv.addEventListener('pointerdown', e => {
-    drag = { x: e.clientX, y: e.clientY, yaw: V.yaw, pitch: V.pitch, moved: false };
-    cv.setPointerCapture(e.pointerId);
+  // bez przeciągania: klik wybiera teren, najechanie pokazuje podpowiedź, palcem przewija się stronę
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), h = hit(e.clientX - r.left, e.clientY - r.top);
+    if (h) select(h.t);
   });
   cv.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
     const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-    if (drag) {
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.moved && Math.hypot(dx, dy) > 4) { drag.moved = true; cv.classList.add('drag'); tip.hidden = true; }
-      if (drag.moved) {
-        V.yaw = V.yawT = drag.yaw + dx * 0.008;
-        V.pitch = V.pitchT = Math.max(0.3, Math.min(1.3, drag.pitch - dy * 0.005));
-        $('#lowBtn').classList.toggle('on', V.pitch > 0.9);
-        V.g = gapTargets();
-        V.fast = true;
-        draw();
-      }
-      return;
-    }
     const h = hit(mx, my);
     cv.classList.toggle('hand', !!h);
     if (h) {
@@ -1634,28 +1758,19 @@
       tip.style.left = mx + 'px'; tip.style.top = my + 'px'; tip.hidden = false;
     } else tip.hidden = true;
   });
-  cv.addEventListener('pointerup', e => {
-    if (drag && !drag.moved) {
-      const r = cv.getBoundingClientRect();
-      const h = hit(e.clientX - r.left, e.clientY - r.top);
-      if (h) select(h.t);
-    }
-    drag = null; cv.classList.remove('drag');
-    if (V.fast) { V.fast = false; draw(); }
-  });
   cv.addEventListener('pointerleave', () => { tip.hidden = true; });
 
   $('#tools3d').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    const v = b.dataset.v;
-    if (v === 'left') V.yawT -= Math.PI / 4;
-    if (v === 'right') V.yawT += Math.PI / 4;
-    if (v === 'fold') {
+    if (b.dataset.vi !== undefined) {
+      V.vi = +b.dataset.vi; V.yawT = VIEWS3[V.vi].yaw; V.pitchT = VIEWS3[V.vi].pitch;
+      $('#tools3d').querySelectorAll('[data-vi]').forEach(x => x.classList.toggle('on', x === b));
+    }
+    if (b.dataset.v === 'fold') {
       if (S.focus !== null) { S.focus = null; V.folded = false; renderAll(); }
       else V.folded = !V.folded;
       syncTools();
     }
-    if (v === 'low') { const top = V.pitchT > 0.9; V.pitchT = top ? 0.55 : 1.12; b.classList.toggle('on', !top); }
     kick();
   });
 
@@ -1945,7 +2060,7 @@
     renderAll();
   });
   const CAPS = {
-    '3d': 'Cała mapa: powierzchnia na górze, pod nią poziomy w głąb. Przeciągnij, żeby obrócić. Kliknij teren.',
+    '3d': 'Cała mapa: powierzchnia na górze, pod nią poziomy w głąb. Trzy stałe widoki: skos, z boku i z góry. Kliknij teren.',
     '2d': 'Jeden poziom z góry. Tam, gdzie nie ma terenu, jest przeszkoda: skała, woda, zapadlisko, kryształy albo magma. ▼ i ▲ pokazują, gdzie da się zejść niżej albo wyjść wyżej.',
   };
   function setView(v) {
