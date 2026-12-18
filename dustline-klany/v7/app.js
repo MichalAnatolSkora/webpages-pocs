@@ -1372,7 +1372,6 @@
     });
     map.addEventListener('pointerover', e => { const b = e.target.closest('.ul-band'); if (b && slide === 1) { paused = true; clearTimeout(timer); spot(+b.dataset.l); } });
     map.addEventListener('pointerleave', () => { if (paused) { paused = false; spot(-1); if (!RMU) timer = setTimeout(tick, 1200); } });
-    $('#newMode').addEventListener('click', open);
     let seen = false; try { seen = !!localStorage.getItem('dl-unlock-v7'); } catch (e) {}
     if (!seen || /[?&]intro\b/.test(location.search)) open();
   }

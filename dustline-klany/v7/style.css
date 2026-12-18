@@ -314,7 +314,6 @@ main { padding: 4px var(--pad) 0; }
 .st.wait { color: #ffcc4d; border-color: #6b5a24; }
 .st.exp { color: var(--muted); }
 .st.live { background: #e5322d; color: #fff; border-color: #e5322d; animation: livep 1.2s ease-in-out infinite; }
-.lnk { background: none; border: 0; padding: 0; color: var(--gold); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
 /* ---------- WALKI ---------- */
 .bt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -378,7 +377,6 @@ tbody.bots th { padding-top: 16px; }
 
 .foot { max-width: 900px; margin: 0 auto; padding: 18px var(--pad) calc(30px + env(safe-area-inset-bottom)); text-align: center; color: var(--muted); font: 500 14px var(--cond); }
 .foot a { color: var(--muted); }
-.foot .lnk { display: block; margin: 8px auto 0; }
 
 /* ---------- pomoc ---------- */
 html.ul-open { overflow: hidden; }
