@@ -591,3 +591,61 @@ h4 { font-family: var(--mono); font-weight: 400; letter-spacing: .1em; color: #f
 .mapsel select, .as select { font-size: 12.5px; letter-spacing: .02em; }
 .hint { font: 12px var(--mono); letter-spacing: .06em; color: #a39d92; }
 .bd-war rect, .bd-dig rect { rx: 0; ry: 0; }
+
+/* ===== v9: czytelność =====
+   krój kamery (mono) tylko w napisach kamery, zakładkach i przyciskach; nazwy, liczby i podpisy na mapach w Barlow Condensed;
+   linie skanowania tylko na tle, nie na tekście; jaśniejsze szarości */
+:root { --muted: #c4bdb1; --dim: #948d82; }
+body::after { content: none; }
+.bgx::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: repeating-linear-gradient(rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+.cap, .lv-sub, .hint { color: #d6d0c6; }
+.hint { font: 600 14px var(--cond); letter-spacing: .04em; }
+.kick { font: 600 13px/1.3 var(--cond); letter-spacing: .08em; color: #ece8e0; }
+.hero-sub { font: 600 15px/1.3 var(--cond); letter-spacing: .06em; color: #ece8e0; }
+.mapsel select, .as select { font: 700 15px var(--cond); letter-spacing: .05em; }
+.lv-sub { font: 500 14px/1.3 "Barlow", sans-serif; }
+
+/* przekrój */
+.ul-band .ul-lab text { font: 700 11px var(--cond); letter-spacing: .07em; fill: #fff; }
+.ul-tag { font: 700 11px var(--cond); letter-spacing: .05em; fill: #fff; stroke: rgba(0,0,0,.85); stroke-width: 3px; }
+.ul-pt { font: 700 8.5px var(--cond); letter-spacing: .04em; fill: #ffcf66; paint-order: stroke; stroke: rgba(0,0,0,.85); stroke-width: 2.4px; }
+.ul-rk { font: 700 7.5px var(--cond); }
+.ul-lk1 { font: 700 11px var(--cond); letter-spacing: .07em; }
+.ul-lk2 { font: 600 7.5px var(--cond); fill: #c4bdb1; letter-spacing: .03em; }
+.bd-m, .bd-pt { font: 700 9px var(--cond); letter-spacing: .06em; fill: #fff; stroke: rgba(0,0,0,.85); stroke-width: 2.6px; }
+.bd-war text, .bd-dig text { font: 700 10px var(--cond); letter-spacing: .06em; }
+
+/* mapa poziomu */
+#map2d .ob-l { font: 700 13px var(--cond); letter-spacing: .2em; fill: #ece8e0; stroke: rgba(0,0,0,.85); stroke-width: 3.4px; }
+#map2d .t2-name { font: 700 12px var(--cond); letter-spacing: .02em; }
+#map2d .t2-code { font: 600 10px var(--cond); letter-spacing: .04em; opacity: .85; }
+#map2d .t2-pts { font: 600 10.5px var(--cond); }
+#map2d .t2.nt text { stroke: rgba(0,0,0,.9); stroke-width: 2.8px; }
+#map2d .dg-t { font: 700 11px var(--cond); letter-spacing: .08em; }
+#map2d .atk-l { font: 700 12px var(--cond); }
+.pd-p { font: 600 13px/1.15 var(--cond); color: #d6d0c6; }
+.go { font: 700 17px/1.15 var(--cond); letter-spacing: .08em; }
+.row2 .go { font-size: 15px; }
+.go { font-size: 16px; letter-spacing: .03em; padding-left: 8px; padding-right: 8px; }
+.pd-p { white-space: nowrap; }
+.row2 .go { font-size: 14px; letter-spacing: .02em; padding-left: 6px; padding-right: 6px; }
+
+/* ===== v9: niski nagłówek na telefonie =====
+   napisy kamery + logo w jednym wierszu, mapa / klan / pomoc w drugim, tytuł mniejszy bez podtytułu;
+   na ekranie poziomu tytuł znika całkiem (zostaje wysokość 0, żeby przewijanie do zakładek liczyło się dalej od .hero) */
+.osd-brand { display: none; }
+@media (max-width: 759px) {
+  .osd { padding-top: max(6px, env(safe-area-inset-top)); font-size: 12px; }
+  .osd-brand { display: inline; font-size: 13px; letter-spacing: .3em; color: #fff; }
+  .top { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto; gap: 6px; padding-top: 6px; padding-bottom: 0; }
+  .brand { display: none; }
+  .mapsel, .as, .help-btn { grid-area: auto; }
+  .help-btn b { width: 32px; height: 32px; }
+  .hero { padding: 8px var(--pad) 0; }
+  .kick { font-size: 12px; }
+  .title { font-size: 32px; line-height: 1.08; }
+  .hero-sub { display: none; }
+  .tabs { margin-top: 4px; padding-top: 6px; padding-bottom: 6px; }
+  .tabs button { padding: 7px 8px; }
+  body.in-level .hero { height: 0; padding: 0; overflow: hidden; }
+}

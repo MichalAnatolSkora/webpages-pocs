@@ -202,7 +202,7 @@ window.Paint = (() => {
     for (let i = 0; i < D.length; i += 4) {
       a = (a * 1664525 + 1013904223) >>> 0;
       const r = D[i], g = D[i + 1], b = D[i + 2], l = .3 * r + .59 * g + .11 * b, n = ((a >>> 24) - 128) * .12;
-      for (let j = 0; j < 3; j++) { const c = l + (D[i + j] - l) * .68; D[i + j] = (c - 128) * 1.12 + 124 + n; }
+      for (let j = 0; j < 3; j++) { const c = l + (D[i + j] - l) * .62; D[i + j] = c * .74 + 4 + n * .7; }
     }
     ctx.putImageData(id, 0, 0);
   }

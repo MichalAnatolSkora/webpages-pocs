@@ -674,7 +674,7 @@
       // cień przy granicach: pasy wyglądają jak osobne płyty terenu
       b += `<path d="${pd(top)}" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="14" transform="translate(0 5)"/><path d="${pd(top)}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="6" transform="translate(0 3)"/></g>`;
       // podpis poziomu
-      const ly = Math.max(L ? yAt(top, 60) + 9 : 8, 6), lab = `${lvName(L)} ${LEVELS[L].name.toUpperCase()}`, lw = lab.length * 6.05 + 22;
+      const ly = Math.max(L ? yAt(top, 60) + 9 : 8, 6), lab = `${lvName(L)} ${LEVELS[L].name.toUpperCase()}`, lw = lab.length * 5.5 + 22;
       b += `<g class="ul-lab" transform="translate(10 ${ly.toFixed(1)})"><rect x="0" y="0" width="${(lw - 4).toFixed(0)}" height="16" fill="rgba(10,10,10,.82)" stroke="#e8e4da" stroke-width=".8"/><rect x="5" y="5" width="6" height="6" fill="#f4f1ea"/><text x="16" y="11.5">${lab}</text></g>`;
       const ts = all.filter(t => t.L === L);
       let labR = 16 + lw;
@@ -805,7 +805,7 @@
     // bryły: skała, gruz, beton, kryształy, magma, las, miny (z reliefem)
     // malowany teren poziomu pod całą mapą; przeszkody to przyciemniona skała, tereny to płyty z tego samego terenu
     const bio = bioURL(L, Math.round(2 * xw), Math.round(2 * yh), 1.25, true), bioImg = `<image href="${bio}" x="${f1(-xw)}" y="${f1(-yh)}" width="${f1(2 * xw)}" height="${f1(2 * yh)}" preserveAspectRatio="none"/>`;
-    g += bioImg + `<rect x="${f1(-xw)}" y="${f1(-yh)}" width="${f1(2 * xw)}" height="${f1(2 * yh)}" fill="#050403" opacity=".42"/>`;
+    g += bioImg + `<rect x="${f1(-xw)}" y="${f1(-yh)}" width="${f1(2 * xw)}" height="${f1(2 * yh)}" fill="#050403" opacity=".55"/>`;
     g += `<g filter="url(#nvF)">` + cells.filter(c => c.ob && SOLID.includes(kindOf(c.ob)))
       .map(c => `<polygon data-ob="${c.ob}" points="${hp(c, 1.035)}" fill="#010402" fill-opacity=".3"/>`).join('');
     // pęknięcia, kamyki, płyty betonu, pasy na grodziach
@@ -906,13 +906,12 @@
     g += `<g fill="rgba(0,0,0,.5)">${tc.map(c => `<polygon points="${hexPts(c.x, c.y + 4, s * .96)}"/>`).join('')}</g><g clip-path="url(#tilesC)">${bioImg}</g>`;
     tc.forEach(c => {
       const t = c.t, ex = explored(t), o = t.owner !== null ? CLANS[t.owner] : null, bt = ex && t.bot !== null ? BOTS[t.bot] : null;
-      const ink = !ex ? '#6f6a62' : '#ffffff';
+      const ink = !ex ? '#8f897f' : o || bt ? '#111' : '#f4f1ea';
       const pts = hexPts(c.x, c.y, s * .92), sel = t === S.sel;
       const tcol = o ? o.color : bt ? bt.color : null;
-      let h = `<g class="t2 nt" data-k="${t.key}"><polygon points="${pts}" fill="${!ex ? FOG : tcol || '#121110'}" fill-opacity="${!ex ? .82 : tcol ? .3 : .45}"/>`;
-      if (tcol && ex) h += `<polygon points="${hexPts(c.x, c.y, s * .86)}" fill="none" stroke="${tcol}" stroke-width="2" stroke-opacity=".9"/>`;
+      let h = `<g class="t2${!o && !bt && ex ? ' nt' : ''}" data-k="${t.key}"><polygon points="${pts}" fill="${!ex ? FOG : tcol || '#14120f'}" fill-opacity="${!ex ? .9 : o ? .93 : bt ? .88 : .84}"/>`;
       if (bt) h += `<polygon points="${pts}" fill="url(#hatch)"/>`;
-      if (!o && !bt) h += `<polygon points="${hexPts(c.x, c.y, s * .84)}" fill="none" stroke="rgba(255,255,255,${ex ? .3 : .12})" stroke-dasharray="4 3"/>`;
+      if (!o) h += `<polygon points="${hexPts(c.x, c.y, s * .84)}" fill="none" stroke="rgba(${bt ? '0,0,0,.35' : '255,255,255,' + (ex ? .3 : .12)})"${bt ? '' : ' stroke-dasharray="4 3"'}/>`;
       if (!ex) h += `<text class="t2-q" x="${c.x}" y="${c.y + 9}">?</text><text class="t2-code" x="${c.x}" y="${f1(c.y - s * .5)}" fill="${ink}">${code(t)}</text>`;
       else {
         h += `<text class="t2-code" x="${c.x}" y="${f1(c.y - s * .5)}" fill="${ink}">${code(t)}</text>`;
