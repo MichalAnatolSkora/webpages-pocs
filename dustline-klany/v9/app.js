@@ -1287,6 +1287,40 @@
   const mapSel = $('#mapSel');
   mapSel.value = String(MAPID);
   mapSel.addEventListener('change', () => { location.href = '?mapa=' + mapSel.value; });
+  // własna lista zamiast systemowej (iOS rysuje systemową jasną): przycisk + lista opcji; <select> zostaje jako stan i źródło opcji
+  function ddMake(sel, render) {
+    const box = sel.closest('.dd'), btn = document.createElement('button'), list = document.createElement('ul');
+    btn.type = 'button'; btn.className = 'dd-btn'; btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', box.querySelector('.dd-l').textContent);
+    list.className = 'dd-list'; list.setAttribute('role', 'listbox'); list.hidden = true;
+    sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    box.append(btn, list);
+    const sync = () => { const o = sel.options[sel.selectedIndex]; btn.innerHTML = `<span class="dd-v">${o ? o.text : ''}</span>`; };
+    const close = focus => { if (list.hidden) return; list.hidden = true; btn.setAttribute('aria-expanded', 'false'); box.classList.remove('open'); if (focus) btn.focus(); };
+    const open = () => {
+      list.innerHTML = [...sel.options].map(o => `<li role="option" tabindex="-1" data-v="${o.value}" aria-selected="${o.selected}">${render(o)}</li>`).join('');
+      list.hidden = false; btn.setAttribute('aria-expanded', 'true'); box.classList.add('open');
+      (list.querySelector('[aria-selected="true"]') || list.firstElementChild).focus({ preventScroll: true });
+    };
+    const pick = v => { const ch = sel.value !== v; sel.value = v; sync(); close(true); if (ch) sel.dispatchEvent(new Event('change')); };
+    btn.addEventListener('click', () => list.hidden ? open() : close());
+    btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
+    list.addEventListener('click', e => { const li = e.target.closest('li'); if (li) pick(li.dataset.v); });
+    list.addEventListener('keydown', e => {
+      const items = [...list.children], i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); items[e.key === 'Home' ? 0 : items.length - 1].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) pick(items[i].dataset.v); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (e.key === 'Tab') close();
+    });
+    document.addEventListener('pointerdown', e => { if (!box.contains(e.target)) close(); });
+    sync(); return sync;
+  }
+  const MAPD = { 1: 'szyby i chodniki pod hałdą', 2: 'wojna na tarasach', 3: 'wojna w betonie' };
+  ddMake(mapSel, o => `<span class="dd-n">Mapa ${o.text}</span><small>${MAPD[o.value] || ''}</small>`);
+  const asSync = ddMake(asSel, o => `${embSVG(+o.value, 'dd')}<span class="dd-n">${CLANS[o.value].tag}<small>${CLANS[o.value].name}</small></span>`);
+  asSel.addEventListener('change', asSync);
 
   function renderHeroClans() {
     const rows = CLANS.map((c, i) => { const m = all.filter(t => t.owner === i); return { c, i, n: m.length, pts: m.reduce((a, t) => a + t.pts, 0), deep: Math.max(...m.map(t => t.L), 0) }; }).sort((a, b) => b.pts - a.pts);

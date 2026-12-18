@@ -649,3 +649,69 @@ body::after { content: none; }
   .tabs button { padding: 7px 8px; }
   body.in-level .hero { height: 0; padding: 0; overflow: hidden; }
 }
+
+/* ===== v9: listy wyboru (mapa, klan) =====
+   jedno pole jak w menu kamery: mały podpis nad wartością, strzałka zawsze przy prawej krawędzi;
+   cały prostokąt to <select>, więc dotknięcie gdziekolwiek otwiera listę; ciemna systemowa lista (color-scheme) */
+.dd { position: relative; display: block; height: 44px; min-width: 0; padding: 0; gap: 0; border: 1px solid rgba(255,255,255,.4); border-radius: 2px; background: rgba(10,10,10,.85); }
+.dd:hover, .dd:focus-within { border-color: #fff; }
+.dd .dd-l { position: absolute; left: 10px; top: 6px; font: 400 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #a39d92; pointer-events: none; white-space: nowrap; }
+.mapsel select, .as select, .dd select {
+  position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; margin: 0; padding: 16px 30px 0 10px; border: 0; border-radius: 0;
+  -webkit-appearance: none; appearance: none; color-scheme: dark; cursor: pointer; outline: none;
+  font: 700 16px/1 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") right 11px center / 11px no-repeat; }
+.dd select option { background: #161616; color: #fff; text-transform: none; }
+.as select { text-transform: none; }
+.as .dd-l { left: 46px; }
+.as select { padding-left: 46px; }
+#asEmb { display: block; position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 28px; height: 31px; pointer-events: none; z-index: 1; }
+#asEmb .emb2.as, #asEmb svg { display: block; width: 28px; height: 31px; }
+.help-btn { height: 44px; padding: 0 6px; border-color: rgba(255,255,255,.4); }
+.help-btn b { width: 30px; height: 30px; border-width: 1px; }
+.as-l { display: none !important; }
+@media (max-width: 759px) {
+  .top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .help-btn { width: 44px; justify-content: center; }
+  .help-btn b { border: 0; background: none; font-size: 20px; }
+}
+@media (max-width: 379px) {
+  .dd select { font-size: 14.5px; letter-spacing: .02em; padding-right: 24px; background-position: right 8px center; }
+  .as select { padding-left: 42px; }
+  .as .dd-l { left: 42px; }
+  #asEmb { left: 6px; }
+}
+@media (min-width: 760px) {
+  .mapsel { width: 280px; }
+  .as { width: 280px; margin-left: auto; }
+  .help-btn { padding: 0 14px 0 7px; }
+}
+:root { color-scheme: dark; }
+
+/* własna rozwijana lista (zastępuje systemową) */
+.dd select { visibility: hidden; pointer-events: none; }
+.dd-btn { position: absolute; inset: 0; width: 100%; margin: 0; padding: 16px 30px 0 10px; border: 0; border-radius: 0; text-align: left; cursor: pointer;
+  font: 700 16px/1.2 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: #fff;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") right 11px center / 11px no-repeat; }
+.dd.open .dd-btn { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 5l4-4 4 4' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E"); }
+.dd-btn:focus-visible { outline: 2px solid #ffb000; outline-offset: 2px; }
+.dd-v { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.as .dd-btn { padding-left: 46px; text-transform: none; }
+.dd.open { border-color: #fff; }
+.dd-list { position: absolute; z-index: 60; left: -1px; top: calc(100% + 4px); min-width: calc(100% + 2px); width: max-content; max-width: min(340px, calc(100vw - 24px)); max-height: min(70vh, 420px); overflow: auto;
+  margin: 0; padding: 4px; list-style: none; background: #0e0e0e; border: 1px solid rgba(255,255,255,.55); box-shadow: 0 14px 34px rgba(0,0,0,.75); }
+.as .dd-list { left: auto; right: -1px; }
+.dd-list li { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 12px; cursor: pointer; outline: none; color: #ece8e0; }
+.dd-list li + li { border-top: 1px solid rgba(255,255,255,.08); }
+.dd-list li:hover, .dd-list li:focus { background: rgba(255,255,255,.1); }
+.dd-list li[aria-selected="true"] { background: #f4f1ea; color: #111; }
+.dd-list li[aria-selected="true"] small { color: #4a463f; }
+.dd-n { font: 700 17px/1.1 var(--cond); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.dd-list small { font: 500 13px/1.2 "Barlow", sans-serif; letter-spacing: 0; text-transform: none; color: #a39d92; }
+.mapsel .dd-list li { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; }
+.as .dd-list .dd-n small { margin-left: 8px; font-size: 15px; }
+.dd-list .emb2.dd { flex: none; width: 28px; height: 31px; }
+@media (max-width: 379px) {
+  .dd-btn { font-size: 14.5px; letter-spacing: .02em; padding-right: 24px; background-position: right 8px center; }
+  .as .dd-btn { padding-left: 42px; }
+}
