@@ -1127,3 +1127,10 @@ header.top .kick b + b { display: block; }
   .val .v-lv { font-size: 14px; }
   .battle-box h4 span { font-size: 14px; }
 }
+
+/* ===== v11: dopracowane poziomy ===== */
+/* dwie linijki nazwy: bez ikony, kolor płyty i tak mówi, czyja jest */
+#map2d .t2.two .t2-ico { display: none; }
+#map2d .t2-name tspan { text-anchor: middle; }
+/* podpis przeszkody z jednego heksu w dwóch linijkach, ciaśniej */
+#map2d .ob-l.ob-l2 { letter-spacing: .06em; }

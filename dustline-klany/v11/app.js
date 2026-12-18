@@ -860,23 +860,42 @@
     b.classList.toggle('more-t', on && w.scrollTop > 4);
     b.classList.toggle('more-b', on && w.scrollTop + w.clientHeight < w.scrollHeight - 4);
   }
-  // nazwa terenu mieści się w heksie: najpierw lekko zwężona, a gdy to za mało, skrócona z wielokropkiem
+  // nazwa terenu mieści się w heksie: najpierw trochę mniejsze pismo, a dwa słowa, które się nie mieszczą, idą w dwie linijki;
+  // wtedy heks nie ma ikony (kolor i tak mówi, czyj jest), żeby dwie linijki i punkty zmieściły się w heksie
+  // (v11: wcześniej nazwa szła od krawędzi do krawędzi heksu albo była ściskana)
   function fitNames() {
     if (!map2d.getBoundingClientRect().width) return;
-    const maxW = 46 * 1.62;
+    const s = 46, MAX = s * 1.4, NS = 'http://www.w3.org/2000/svg';
+    const squeeze = (el, lim) => { if (el.getComputedTextLength() > lim) { el.setAttribute('textLength', lim.toFixed(1)); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } };
     map2d.querySelectorAll('.t2-name').forEach(el => {
-      const full = el.dataset.full; el.textContent = full; el.removeAttribute('textLength'); el.removeAttribute('lengthAdjust'); el.style.fontSize = '';
+      const full = el.dataset.full, g = el.parentNode, x = el.getAttribute('x'), y0 = +el.dataset.y;
+      el.textContent = full; el.removeAttribute('textLength'); el.removeAttribute('lengthAdjust'); el.style.fontSize = ''; el.setAttribute('y', y0);
+      g.classList.remove('two');
       let w = el.getComputedTextLength();
-      if (w <= maxW) return;
-      // v11: najpierw mniejsze pismo (do 80%), a nie ściskanie liter, które trudno czytać
-      const fs = parseFloat(getComputedStyle(el).fontSize), k = Math.max(.8, maxW / w);
-      el.style.fontSize = (fs * k).toFixed(2) + 'px'; w = el.getComputedTextLength();
-      if (w <= maxW) return;
-      let n = full.length;
-      while (w * .84 > maxW && n > 4) { n--; el.textContent = full.slice(0, n).trimEnd() + '…'; w = el.getComputedTextLength(); }
-      if (w > maxW) { el.setAttribute('textLength', maxW.toFixed(1)); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+      if (w <= MAX) return;
+      const fs = parseFloat(getComputedStyle(el).fontSize), words = full.split(' ');
+      // dwie linijki tylko w heksie bez znaczników po bokach (pierwsza linijka wchodzi na ich wysokość)
+      if (words.length > 1 && w * .86 > MAX && g.dataset.sl === '0') {
+        let best = null;
+        for (let i = 1; i < words.length; i++) {
+          el.textContent = words.slice(0, i).join(' '); const a = el.getComputedTextLength();
+          el.textContent = words.slice(i).join(' '); const b = el.getComputedTextLength();
+          const k = Math.max(a, b) / MAX; if (!best || k < best.k) best = { i, k };
+        }
+        const f = fs * Math.max(.8, Math.min(.94, .94 / best.k));
+        el.style.fontSize = f.toFixed(2) + 'px'; el.textContent = ''; el.setAttribute('y', (y0 - s * .32).toFixed(1));
+        [words.slice(0, best.i).join(' '), words.slice(best.i).join(' ')].forEach((tx, j) => {
+          const sp = document.createElementNS(NS, 'tspan'); sp.setAttribute('x', x); if (j) sp.setAttribute('dy', (f * 1.04).toFixed(1));
+          sp.textContent = tx; el.appendChild(sp); squeeze(sp, MAX);
+        });
+        g.classList.add('two');
+        return;
+      }
+      el.style.fontSize = (fs * Math.max(.84, MAX / w)).toFixed(2) + 'px';
+      squeeze(el, MAX);
     });
   }
+  if (document.fonts) document.fonts.ready.then(fitNames);
   function render2D() {
     const L = level2d(), s = 46, lv = LEVELS[L], me = S.me;
     const rr = rng(100 + L * 17);
@@ -981,19 +1000,50 @@
     });
     g += `</g>`; // koniec warstwy noktowizora
     // podpisy przeszkód
+    // v11: podpis szuka miejsca, w którym nie wchodzi na tereny, pola do kopania ani inne podpisy
+    // (kandydaci: heksy przeszkody i ich sąsiedzi bez terenu, na środku, wyżej i niżej); bliżej środka przeszkody lepiej
     const labels = [];
     const baseTy = M.base[L === 0 ? 0 : 1];
+    const block = cells.filter(c => c.t || cand.includes(c) || digCells.includes(c)), taken = [];
+    // kadr mapy (jak niżej przy viewBox): podpis poza nim byłby ucięty albo niewidoczny
+    const bx0 = Math.min(...block.map(c => c.x)) - s * 1.1, bx1 = Math.max(...block.map(c => c.x)) + s * 1.1;
+    const by0 = Math.min(...block.map(c => c.y)) - s * 1.1, by1 = Math.max(...block.map(c => c.y)) + s * 1.1;
+    const hits = (x, y, txt, two) => {
+      const hw = (two ? Math.max(...txt.split(' ').map(w => w.length)) * 4.4 : txt.length * 5.6) + 6;
+      const x0 = x - hw, x1 = x + hw, y0 = y - (two ? 17 : 13), y1 = y + (two ? 21 : 5), rr2 = (s * .8) ** 2;
+      let n = 0;
+      block.forEach(c => { const dx = Math.max(x0 - c.x, 0, c.x - x1), dy = Math.max(y0 - c.y, 0, c.y - y1); if (dx * dx + dy * dy < rr2) n++; });
+      taken.forEach(r => { if (!(x1 < r[0] || x0 > r[1] || y1 < r[2] || y0 > r[3])) n += 2; });
+      if (x0 < bx0 || x1 > bx1 || y0 < by0 || y1 > by1) n += 3;
+      return { n, r: [x0, x1, y0, y1] };
+    };
+    const place = (pts, cx, cy, txt, one) => {
+      let best = null;
+      const tryAt = (x, y, two) => { const h = hits(x, y, txt, two), cost = h.n * 100 + Math.hypot(x - cx, y - cy) / s + (two ? .6 : 0); if (!best || cost < best.cost) best = { x, y, cost, r: h.r, two }; };
+      pts.forEach(([x, y]) => tryAt(x, y, false));
+      // nigdzie czysto w jednej linijce: dwa słowa w dwóch linijkach, ciaśniej (np. przeszkoda z jednego heksu otoczona terenami)
+      if (best.cost >= 100 && txt.includes(' ')) { if (one) tryAt(one[0], one[1] - 4, true); pts.forEach(([x, y]) => tryAt(x, y - 4, true)); }
+      taken.push(best.r);
+      if (best.two) { const [a, ...b] = txt.split(' '); labels.push([best.x, best.y, a, 1], [best.x, best.y + 16, b.join(' '), 1]); }
+      else labels.push([best.x, best.y, txt]);
+    };
     Object.entries(byType).forEach(([ty, list]) => {
       if (ty === baseTy) return;
-      const [x, y] = cen(list);
-      const near = list.reduce((b, c) => Math.hypot(c.x - x, c.y - y) < Math.hypot(b.x - x, b.y - y) ? c : b);
-      const flat = ['water', 'pit'].includes(kindOf(ty));
-      labels.push([flat ? x : near.x, (flat ? y : near.y) + (kindOf(ty) === 'crystal' ? s * .62 : kindOf(ty) === 'mines' ? s * .45 : 4), OBST[ty].name]);
+      const [x, y] = cen(list), k = kindOf(ty), flat = ['water', 'pit'].includes(k);
+      const dy0 = k === 'crystal' ? s * .62 : k === 'mines' ? s * .45 : 4;
+      const near = new Set(list);
+      for (let i = 0; i < 2; i++) [...near].forEach(c => DIRS.forEach(([dq, dr]) => { const n = at(c.q + dq, c.r + dr); if (n && !n.t && !block.includes(n)) near.add(n); }));
+      const pts = [];
+      if (flat) pts.push([x, y + 4]);
+      near.forEach(c => [dy0, -s * .5, s * .55].forEach(d => pts.push([c.x, c.y + d])));
+      place(pts, x, y + dy0, OBST[ty].name.toUpperCase(), list.length === 1 ? [list[0].x, list[0].y] : null);
     });
-    const rocky = cells.filter(c => c.ob === baseTy && hd(c.q, c.r) <= R && !cand.includes(c) && !digCells.includes(c))
-      .map(c => ({ c, n: DIRS.filter(([dq, dr]) => { const n = at(c.q + dq, c.r + dr); return n && n.ob === baseTy; }).length }))
-      .sort((a, b) => b.n - a.n);
-    if (rocky.length) labels.push([rocky[0].c.x, rocky[0].c.y + 4, OBST[baseTy].name]);
+    const rocky = cells.filter(c => c.ob === baseTy && hd(c.q, c.r) <= R && !cand.includes(c) && !digCells.includes(c));
+    if (rocky.length) {
+      const sc = c => DIRS.filter(([dq, dr]) => { const n = at(c.q + dq, c.r + dr); return n && n.ob === baseTy; }).length;
+      const top = Math.max(...rocky.map(sc)), best = rocky.filter(c => sc(c) >= top - 1);
+      place(best.map(c => [c.x, c.y + 4]), best[0].x, best[0].y, OBST[baseTy].name.toUpperCase());
+    }
 
     // tereny: płyty z cieniem
     const tc = cells.filter(c => c.t);
@@ -1004,24 +1054,34 @@
       const ink = !ex ? '#8f897f' : o || bt ? '#111' : '#f4f1ea';
       const pts = hexPts(c.x, c.y, s * .92), sel = t === S.sel;
       const tcol = o ? o.color : bt ? bt.color : null;
-      let h = `<g class="t2${!o && !bt && ex ? ' nt' : ''}" data-k="${t.key}"><polygon points="${pts}" fill="${!ex ? FOG : tcol || '#14120f'}" fill-opacity="${!ex ? .9 : o ? .93 : bt ? .88 : .84}"/>`;
+      // v11: znaczniki w dwóch gniazdach po bokach ikony (nie na kodzie terenu): z lewej przejście w dół, z prawej w górę,
+      // walka i budynek trafiają do wolnego gniazda
+      const slot = { l: passOf(t) ? 'dn' : null, r: up(t) ? 'up' : null }, SX = { l: c.x - s * .57, r: c.x + s * .57 }, SY = c.y - s * .26;
+      const take = k => { for (const p of ['r', 'l']) if (!slot[p]) { slot[p] = k; return p; } return null; };
+      // (bez ⚔ na celu walki: cel i tak ma pulsującą obwódkę i strzałkę ataku)
+      const bldS = t.build ? take('bld') : null;
+      const free = !slot.l ? 'l' : !slot.r ? 'r' : '';
+      let h = `<g class="t2${!o && !bt && ex ? ' nt' : ''}" data-k="${t.key}" data-x="${f1(c.x)}" data-y="${f1(c.y)}" data-free="${free}" data-sl="${(slot.l ? 1 : 0) + (slot.r ? 1 : 0)}"><polygon points="${pts}" fill="${!ex ? FOG : tcol || '#14120f'}" fill-opacity="${!ex ? .9 : o ? .93 : bt ? .88 : .84}"/>`;
       if (bt) h += `<polygon points="${pts}" fill="url(#hatch)"/>`;
       if (!o) h += `<polygon points="${hexPts(c.x, c.y, s * .84)}" fill="none" stroke="rgba(${bt ? '0,0,0,.35' : '255,255,255,' + (ex ? .3 : .12)})"${bt ? '' : ' stroke-dasharray="4 3"'}/>`;
       if (!ex) h += `<text class="t2-q" x="${c.x}" y="${c.y + 9}">?</text><text class="t2-code" x="${c.x}" y="${f1(c.y - s * .5)}" fill="${ink}">${code(t)}</text>`;
       else {
         h += `<text class="t2-code" x="${c.x}" y="${f1(c.y - s * .5)}" fill="${ink}">${code(t)}</text>`;
-        if (o) h += embNest(t.owner, c.x - 15, c.y - s * .46, 30);
+        h += '<g class="t2-ico">';
+        if (o) h += embNest(t.owner, c.x - 13, c.y - s * .48, 26);
         else if (bt) h += `<circle cx="${c.x}" cy="${f1(c.y - s * .13)}" r="12" fill="#eee8df" stroke="${bt.color}" stroke-width="2.5"/><svg x="${c.x - 9}" y="${f1(c.y - s * .13 - 9)}" width="18" height="18" viewBox="0 0 512 512"><path fill="#151515" d="${ICON[bt.icon] || ''}"/></svg>`;
         else if (t.crate) h += `<svg x="${c.x - 12}" y="${f1(c.y - s * .42)}" width="24" height="24" viewBox="0 0 512 512"><path fill="#e0a43a" stroke="#0b0b0d" stroke-width="36" paint-order="stroke" d="${ICON['wooden-crate']}"/></svg>`;
         else h += `<circle cx="${c.x}" cy="${f1(c.y - s * .12)}" r="4" fill="none" stroke="${ink}" stroke-opacity=".5"/>`;
-        h += `<text class="t2-name" x="${c.x}" y="${f1(c.y + s * .3)}" fill="${ink}" data-full="${t.name}">${t.name}</text>`;
+        h += '</g>';
+        h += `<text class="t2-name" x="${c.x}" y="${f1(c.y + s * .34)}" data-y="${f1(c.y + s * .34)}" fill="${ink}" data-full="${t.name}">${t.name}</text>`;
         const hasOre = t.ore !== null;
-        h += `<text class="t2-pts" x="${f1(c.x + (hasOre ? 1 : 0))}" y="${f1(c.y + s * .6)}" fill="${ink}"${hasOre ? ' style="text-anchor:end"' : ''}>${t.pts} pkt</text>`;
-        if (hasOre) { const O = ORES[t.ore]; h += `<rect x="${f1(c.x + 4)}" y="${f1(c.y + s * .6 - 10)}" width="20" height="13" fill="${O.color}" stroke="rgba(0,0,0,.6)"/><text class="t2-ore" x="${f1(c.x + 14)}" y="${f1(c.y + s * .6)}" fill="${O.ink}">${O.sym}</text>`; }
+        h += `<g class="t2-ft"><text class="t2-pts" x="${f1(c.x + (hasOre ? 1 : 0))}" y="${f1(c.y + s * .62)}" fill="${ink}"${hasOre ? ' style="text-anchor:end"' : ''}>${t.pts} pkt</text>`;
+        if (hasOre) { const O = ORES[t.ore]; h += `<g class="t2-oreb"><rect x="${f1(c.x + 4)}" y="${f1(c.y + s * .62 - 10)}" width="20" height="13" fill="${O.color}" stroke="rgba(0,0,0,.6)"/><text class="t2-ore" x="${f1(c.x + 14)}" y="${f1(c.y + s * .62)}" fill="${O.ink}">${O.sym}</text></g>`; }
+        h += '</g>';
       }
       // przejścia: ikona szybu / schodów / drabiny z kierunkiem
       // przejścia: otwór szybu z drabiną w górnym rogu płyty, strzałka mówi w którą stronę
-      const yb = c.y - s * .52;
+      const yb = SY;
       const badge = (P0, x, down) => {
         const w = 17, x0 = x - w / 2, y0 = yb - w / 2, round = P0.key === 'nora' || P0.key === 'studnia';
         let b = `<g class="sh2" data-pass="${P0.key}">`;
@@ -1039,26 +1099,30 @@
         for (let i = 0; i < 6; i++) { const [dq, dr] = EDGE_DIR[i], n = T(L, t.q + dq, t.r + dr); if (n && n.owner === t.owner) continue; const [x1, y1] = v(i), [x2, y2] = v((i + 1) % 6); d += `M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}`; }
         if (d) h += `<path d="${d}" stroke="rgba(0,0,0,.35)" stroke-width="5" stroke-linecap="round"/><path d="${d}" stroke="${shade(o.color, 1.5)}" stroke-width="2.4" stroke-linecap="round"/>`;
       }
-      if (t.build) h += bldBadge(t.build, c.x + s * .55, c.y - s * .2);
+      if (t.build) h += bldBadge(t.build, bldS ? SX[bldS] : c.x + s * .5, bldS ? SY : c.y + s * .14);
       if (sel) h += `<polygon points="${hexPts(c.x, c.y, s * .97)}" fill="none" stroke="#FFA51F" stroke-width="4"/>`;
-      if (passOf(t)) h += badge(passOf(t), c.x - s * .46, true);
-      if (up(t)) h += badge(passOf(up(t)), c.x + s * .46, false);
-      if (battleOn(t)) h += `<circle cx="${f1(c.x + s * .45)}" cy="${f1(c.y - s * .6)}" r="9" fill="#fff" stroke="#0b0b0d" stroke-width="1.5"/><text x="${f1(c.x + s * .45)}" y="${f1(c.y - s * .6 + 4)}" text-anchor="middle" font-size="11" font-family="system-ui">⚔</text>`;
+      if (passOf(t)) h += badge(passOf(t), SX.l, true);
+      if (up(t)) h += badge(passOf(up(t)), SX.r, false);
       g += h + '</g>';
     });
     g += digSVG(L, cells, cand, digsL, s);
-    g += labels.map(([x, y, t]) => `<text class="ob-l" x="${f1(x)}" y="${f1(y)}">${t.toUpperCase()}</text>`).join('');
+    g += labels.map(([x, y, t, two]) => `<text class="ob-l${two ? ' ob-l2' : ''}" x="${f1(x)}" y="${f1(y)}">${t}</text>`).join('');
     // walki: strzałka ataku, pulsujący cel, ostrzał w trwającej walce
     const P2 = t => [SQ3 * s * (t.q + t.r / 2), 1.5 * s * t.r];
     const STAR = 'M0 -7L1.6 -1.6L7 0L1.6 1.6L0 7L-1.6 1.6L-7 0L-1.6 -1.6Z';
     const bPath = b => {
       const [x1, y1] = P2(b.from), [x2, y2] = P2(b.t);
-      if (b.dir === 'bok') { const nx = -(y2 - y1) * .22, ny = (x2 - x1) * .22; return { d: `M${f1(x1)} ${f1(y1)}Q${f1((x1 + x2) / 2 + nx)} ${f1((y1 + y2) / 2 + ny)} ${f1(x2)} ${f1(y2)}` }; }
-      // w pionie: od ikony przejścia na celu do środka celu albo ze źródła do jego ikony
-      const yb = s * .52, onT = b.t.L === L;
-      if (onT) { const bx = x2 + (b.dir === 'gora' ? s * .46 : -s * .46); return { d: `M${f1(bx)} ${f1(y2 - yb - s * .6)}L${f1(bx)} ${f1(y2 - yb - 10)}L${f1(x2)} ${f1(y2)}`, lab: [bx, y2 - yb - s * .68, 'z ' + lvName(b.from.L)] }; }
-      const bx = x1 + (b.dir === 'gora' ? -s * .46 : s * .46);
-      return { d: `M${f1(x1)} ${f1(y1)}L${f1(bx)} ${f1(y1 - yb + 10)}L${f1(bx)} ${f1(y1 - yb - s * .6)}`, lab: [bx, y1 - yb - s * .68, 'na ' + lvName(b.t.L)] };
+      if (b.dir === 'bok') {
+        // v11: krótka łukowata strzałka przez wspólną krawędź, od brzegu źródła do brzegu celu; nie przekreśla nazw
+        const L0 = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L0, uy = (y2 - y1) / L0;
+        const ax = x1 + ux * s * .62, ay = y1 + uy * s * .62, zx = x2 - ux * s * .6, zy = y2 - uy * s * .6, k = (L0 - s * 1.22) * .3;
+        return { d: `M${f1(ax)} ${f1(ay)}Q${f1((ax + zx) / 2 - uy * k)} ${f1((ay + zy) / 2 + ux * k)} ${f1(zx)} ${f1(zy)}` };
+      }
+      // w pionie: z góry do ikony przejścia na celu albo od ikony przejścia na źródle w górę
+      const yb = s * .26, onT = b.t.L === L;
+      if (onT) { const bx = x2 + (b.dir === 'gora' ? s * .57 : -s * .57); return { d: `M${f1(bx)} ${f1(y2 - yb - s * .78)}L${f1(bx)} ${f1(y2 - yb - 15)}`, lab: [bx, y2 - yb - s * .86, 'z ' + lvName(b.from.L)] }; }
+      const bx = x1 + (b.dir === 'gora' ? -s * .57 : s * .57);
+      return { d: `M${f1(bx)} ${f1(y1 - yb - 13)}L${f1(bx)} ${f1(y1 - yb - s * .78)}`, lab: [bx, y1 - yb - s * .86, 'na ' + lvName(b.t.L)] };
     };
     let bt2 = '';
     S.battles.forEach((b, idx) => {
