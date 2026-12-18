@@ -989,9 +989,10 @@ main { grid-area: main; min-height: 0; overflow-y: auto; overflow-x: hidden; ove
 
 /* sezon w pasku: krótko, dwie linijki po prawej */
 header.top .kick { margin: 0; font: 700 11px/1.35 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-align: right; white-space: nowrap; }
-header.top .kick span { display: block; color: var(--acc); letter-spacing: .22em; }
+header.top .kick span { color: var(--acc); }
 header.top .kick b { font-weight: 700; }
-header.top .kick b + b::before { content: ' · '; color: rgba(255,255,255,.3); }
+header.top .kick span + b::before { content: ' · '; color: rgba(255,255,255,.3); }
+header.top .kick b + b { display: block; }
 .brand small { color: var(--text); }
 
 /* zakładki: pasek gry z ikonami, wybrana w kolorze akcentu z kreską */
@@ -1074,3 +1075,55 @@ header.top .kick b + b::before { content: ' · '; color: rgba(255,255,255,.3); }
 /* opis poziomu obok podium: tekst ma pierwszeństwo, podium przechodzi pod spód, gdy brak miejsca */
 .lv-sub { flex-wrap: wrap; }
 .lv-sub > span { flex: 1 1 220px; min-width: 0; }
+
+/* ===================== v11: czytelność na telefonie ===================== */
+/* nic nie ucinamy: nazwy klanów w dwóch linijkach, wartości pól i nazwy terenów zmniejszają pismo (app.js) */
+.hero-clans div b { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.05; }
+.cn { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; }
+.dd-v { text-overflow: clip; }
+.ul-rk { font-size: 9px; }
+.ul-lk2 { font-size: 9px; }
+.bt-where .mono, .bt-top .mono { font-size: 14px; }
+.log li .mono { font-size: 13px; }
+.pane-pomoc .help-pane { padding: 16px 14px 20px; }
+.pane-pomoc .help-pane > .pill { margin-bottom: 12px; }
+.help-credits { margin: 22px 0 0; font: 500 14px/1.4 var(--cond); color: var(--muted); }
+.help-credits a { color: var(--text); }
+
+@media (max-width: 759px) {
+  /* górny pasek */
+  .brand small { font-size: 11px; letter-spacing: .22em; }
+  header.top .kick { font-size: 12.5px; letter-spacing: .08em; line-height: 1.4; }
+  .dd .dd-l { font-size: 11.5px; letter-spacing: .18em; }
+  .hint { font-size: 13px; letter-spacing: .1em; }
+  /* zakładki */
+  .tabs button { font-size: 13.5px; letter-spacing: .12em; gap: 6px; height: 64px; }
+  .tabs .ti { width: 26px; height: 26px; }
+  .tabs button b, .tabs button b.live { font-size: 13px; min-width: 20px; height: 20px; line-height: 20px; top: 5px; }
+  /* poziom */
+  .lv-pill { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; font-size: 20px; }
+  .lv-sub { font-size: 15px; }
+  .podium b { font-size: 15px; }
+  .legend-box summary, .zoom-btn { font-size: 14px; height: 42px; }
+  .legend span { font-size: 15px; }
+  /* napisy na heksach w przybliżeniu (jednostki rysunku; na ekranie ×0,88) */
+  .map-wrap.zoom #map2d .t2-name { font-size: 15px; }
+  .map-wrap.zoom #map2d .t2-code { font-size: 13.5px; }
+  .map-wrap.zoom #map2d .t2-pts { font-size: 14px; }
+  .map-wrap.zoom #map2d .t2-ore { font-size: 12px; }
+  .map-wrap.zoom #map2d .dg-t { font-size: 14.5px; }
+  /* karta, walki, ranking */
+  .v-lv { font-size: 14px; }
+  .card { font-size: 16px; }
+  .bt-top .st { font-size: 13px; }
+  .hero-clans small { font-size: 14px; }
+  .hero-clans .rk { font-size: 13px; }
+  #clans { font-size: 15px; }
+  #clans th { font-size: 13px; }
+  .help-lead { font-size: 18px; }
+  .rule-grid p { font-size: 16px; line-height: 1.4; }
+}
+@media (max-width: 759px) {
+  .val .v-lv { font-size: 14px; }
+  .battle-box h4 span { font-size: 14px; }
+}

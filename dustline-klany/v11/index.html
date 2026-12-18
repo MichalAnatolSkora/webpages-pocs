@@ -43,7 +43,6 @@
     </select>
   </div>
   <div class="dd as"><span id="asEmb"></span><span class="dd-l">Grasz jako</span><select id="asClan"></select></div>
-  <button class="help-btn" id="helpBtn" type="button" aria-haspopup="dialog" aria-label="Jak to działa"><b>?</b><span>Jak to działa</span></button>
 </header>
 
 <h1 class="sr-only">Dustline · wojna klanów</h1>
@@ -99,20 +98,10 @@
       <table id="clans"></table>
     </div>
   </section>
-</main>
-
-<!-- zakładki jak w grze: na telefonie pasek na dole, szerzej kolumna po lewej -->
-<nav class="tabs" id="tabs" aria-label="Widoki">
-  <button data-tab="mapa" class="on" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l4.3 2.5v5L12 12.6 7.7 10.1v-5zM7.4 12.6l4.3 2.5v5l-4.3 2.5-4.3-2.5v-5zM16.6 12.6l4.3 2.5v5l-4.3 2.5-4.3-2.5v-5z"/></svg><span>Mapa</span></button>
-  <button data-tab="walki" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5l11 11M20 3.5l-11 11M12.6 17.8l5.2-5.2M11.4 17.8L6.2 12.6M16.2 16.2l3.6 3.6M7.8 16.2l-3.6 3.6"/></svg><span>Walki</span><b id="nBat"></b></button>
-  <button data-tab="ranking" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21v-7h6v7zM9 21V9h6v12zM15 21v-5h6v5zM12 2.8l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg><span>Ranking</span></button>
-  <button data-help type="button" aria-haspopup="dialog"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.2 9.4a2.9 2.9 0 1 1 4.1 2.6c-.9.4-1.3 1-1.3 1.9v.6M12 17.4v.1"/></svg><span>Pomoc</span></button>
-</nav>
-
-<div class="help" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT">
-  <div class="help-bg"></div>
-  <div class="help-in frame">
-    <div class="help-head"><h3 id="helpT">Jak to działa</h3><button class="ul-x help-x" id="helpX" type="button" aria-label="Zamknij">✕</button></div>
+  <!-- POMOC: zasady jako zwykły ekran, jak pozostałe zakładki -->
+  <section class="pane pane-pomoc" data-pane="pomoc" hidden>
+    <div class="frame box help-pane">
+      <h2 class="pill">Jak to działa</h2>
     <p class="help-lead" id="helpLead"></p>
     <h4 class="help-sub">Jak się zdobywa teren</h4>
     <div class="rule-grid">
@@ -159,8 +148,17 @@
         <span><i class="lg-pin">?</i>nieodkryty</span>
       </div>
     <p class="help-credits">Wojna klanów · POC v11. Klany, nazwy, złoża i wyniki są przykładowe; przyciski „symuluj” zamiast prawdziwych meczów. Ikony klanów i botów: <a href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite i inni), licencja <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
-  </div>
-</div>
+    </div>
+  </section>
+</main>
+
+<!-- zakładki jak w grze: na telefonie pasek na dole, szerzej kolumna po lewej -->
+<nav class="tabs" id="tabs" aria-label="Widoki">
+  <button data-tab="mapa" class="on" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l4.3 2.5v5L12 12.6 7.7 10.1v-5zM7.4 12.6l4.3 2.5v5l-4.3 2.5-4.3-2.5v-5zM16.6 12.6l4.3 2.5v5l-4.3 2.5-4.3-2.5v-5z"/></svg><span>Mapa</span></button>
+  <button data-tab="walki" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5l11 11M20 3.5l-11 11M12.6 17.8l5.2-5.2M11.4 17.8L6.2 12.6M16.2 16.2l3.6 3.6M7.8 16.2l-3.6 3.6"/></svg><span>Walki</span><b id="nBat"></b></button>
+  <button data-tab="ranking" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21v-7h6v7zM9 21V9h6v12zM15 21v-5h6v5zM12 2.8l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg><span>Ranking</span></button>
+  <button data-tab="pomoc" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.2 9.4a2.9 2.9 0 1 1 4.1 2.6c-.9.4-1.3 1-1.3 1.9v.6M12 17.4v.1"/></svg><span>Pomoc</span></button>
+</nav>
 
 <script src="icons.js"></script>
 <script src="paint.js"></script>

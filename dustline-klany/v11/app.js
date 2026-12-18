@@ -852,7 +852,7 @@
   }
 
   // przybliżenie mapy poziomu na telefonie: ZK px na jednostkę rysunku (heks ma promień 46 jednostek, więc ok. 40 px)
-  const ZK = .88; let zoomL = null;
+  const ZK = 1; let zoomL = null;
   function edges() {
     const w = $('#mapWrap'), b = $('#mapBox'), on = w.classList.contains('zoom');
     b.classList.toggle('more-l', on && w.scrollLeft > 4);
@@ -865,8 +865,12 @@
     if (!map2d.getBoundingClientRect().width) return;
     const maxW = 46 * 1.62;
     map2d.querySelectorAll('.t2-name').forEach(el => {
-      const full = el.dataset.full; el.textContent = full; el.removeAttribute('textLength'); el.removeAttribute('lengthAdjust');
+      const full = el.dataset.full; el.textContent = full; el.removeAttribute('textLength'); el.removeAttribute('lengthAdjust'); el.style.fontSize = '';
       let w = el.getComputedTextLength();
+      if (w <= maxW) return;
+      // v11: najpierw mniejsze pismo (do 80%), a nie ściskanie liter, które trudno czytać
+      const fs = parseFloat(getComputedStyle(el).fontSize), k = Math.max(.8, maxW / w);
+      el.style.fontSize = (fs * k).toFixed(2) + 'px'; w = el.getComputedTextLength();
       if (w <= maxW) return;
       let n = full.length;
       while (w * .84 > maxW && n > 4) { n--; el.textContent = full.slice(0, n).trimEnd() + '…'; w = el.getComputedTextLength(); }
@@ -1304,7 +1308,7 @@
   const scroller = $('main');
   function toTabs() { scroller.scrollTop = 0; }
   let overY = 0;
-  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-help')) $('#helpBtn').click(); else setTab(b.dataset.tab); });
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
 
   // poziom: na telefonie osobny ekran (wstecz wraca do przekroju), szerzej obok przekroju
   function openLevel(L, sel) {
@@ -1406,6 +1410,13 @@
   mapSel.value = String(MAPID);
   mapSel.addEventListener('change', () => { location.href = '?mapa=' + mapSel.value; });
   // własna lista zamiast systemowej (iOS rysuje systemową jasną): przycisk + lista opcji; <select> zostaje jako stan i źródło opcji
+  // v11: wybrana wartość mieści się w polu: pismo zmniejsza się do min px zamiast ucinania wielokropkiem
+  function fitLine(el, min) {
+    if (!el || !el.clientWidth) return;
+    el.style.fontSize = ''; let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 1 && fs > min) { fs -= .5; el.style.fontSize = fs + 'px'; }
+  }
+  addEventListener('resize', () => document.querySelectorAll('.dd-v').forEach(el => fitLine(el, 12)));
   function ddMake(sel, render) {
     const box = sel.closest('.dd'), btn = document.createElement('button'), list = document.createElement('ul');
     btn.type = 'button'; btn.className = 'dd-btn'; btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
@@ -1413,7 +1424,7 @@
     list.className = 'dd-list'; list.setAttribute('role', 'listbox'); list.hidden = true;
     sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
     box.append(btn, list);
-    const sync = () => { const o = sel.options[sel.selectedIndex]; btn.innerHTML = `<span class="dd-v">${o ? o.text : ''}</span>`; };
+    const sync = () => { const o = sel.options[sel.selectedIndex]; btn.innerHTML = `<span class="dd-v">${o ? o.text : ''}</span>`; requestAnimationFrame(() => fitLine(btn.querySelector('.dd-v'), 12)); };
     const close = focus => { if (list.hidden) return; list.hidden = true; btn.setAttribute('aria-expanded', 'false'); box.classList.remove('open'); if (focus) btn.focus(); };
     const open = () => {
       list.innerHTML = [...sel.options].map(o => `<li role="option" tabindex="-1" data-v="${o.value}" aria-selected="${o.selected}">${render(o)}</li>`).join('');
@@ -1473,16 +1484,6 @@
     for (let L = 0; L < NL; L++) for (let r = -R - 1; r <= R + 1; r++) for (let q = -R - 1; q <= R + 1; q++) if (hd(q, r) <= R + 1) { const o = obstAt(L, q, r); if (o) used.add(o); }
     $('#legend2d').innerHTML = [...used].map(ty => { const O = OBST[ty]; return `<span><i class="lg2" style="${(SW[O.kind] || '').replace('GLOW', O.glow || '#ff5a1f')}"></i>${O.name.toLowerCase()}</span>`; }).join('')
       + `<span><i class="lg2 shaft">▼</i>przejście w dół</span><span><i class="lg2 shaft">▲</i>przejście w górę</span>`;
-  }
-  // ---------- pomoc: zasady zdobywania terenu w osobnym oknie ----------
-  {
-    const hp = $('#help'); let back = null;
-    const open = () => { back = document.activeElement; hp.hidden = false; document.documentElement.classList.add('ul-open'); $('#helpX').focus(); };
-    const close = () => { hp.hidden = true; document.documentElement.classList.remove('ul-open'); if (back && back.focus) back.focus(); };
-    $('#helpBtn').addEventListener('click', open);
-    $('#helpX').addEventListener('click', close);
-    hp.querySelector('.help-bg').addEventListener('click', close);
-    document.addEventListener('keydown', e => { if (!hp.hidden && e.key === 'Escape') close(); });
   }
   // zegar kamery: data i godzina jak w rogu nagrania
   { const el = $('#osdTime'), p2 = n => String(n).padStart(2, '0'), tick = () => { const d = new Date(); el.textContent = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
