@@ -405,7 +405,7 @@
   }
 
   // ---------- stan ----------
-  const S = { tab: 'mapa', me: 0, sel: null, dig: null, digs: [], focus: null, form: { src: 0, slot: 0, fmt: 0 }, battles: [], log: [], flash: new Map(), path: null };
+  const S = { zoom: true, tab: 'mapa', me: 0, sel: null, dig: null, digs: [], focus: null, form: { src: 0, slot: 0, fmt: 0 }, battles: [], log: [], flash: new Map(), path: null };
   const battleOn = t => S.battles.find(b => b.t === t);
 
   function findAttack(att, def, dirs, list = all) {
@@ -505,7 +505,7 @@
     let g = '';
     const u = up(t), d = down(t);
     const box = (x, y, n) => {
-      if (!n) return `<rect x="${x}" y="${y}" width="76" height="24" fill="none" stroke="#2c2e35" stroke-dasharray="3 3"/><text x="${x + 38}" y="${y + 16}" text-anchor="middle" fill="#555a63">${y < 50 ? (t.L === 0 ? 'niebo' : T(t.L - 1, t.q, t.r) ? 'brak przejścia' : 'lita skała') : t.L === NL - 1 ? 'dno mapy' : T(t.L + 1, t.q, t.r) ? 'brak przejścia' : 'lita skała'}</text>`;
+      if (!n) return `<rect x="${x}" y="${y}" width="76" height="24" fill="none" stroke="#4a4d55" stroke-dasharray="3 3"/><text x="${x + 38}" y="${y + 16}" text-anchor="middle" fill="#9a968e">${y < 50 ? (t.L === 0 ? 'niebo' : T(t.L - 1, t.q, t.r) ? 'brak przejścia' : 'lita skała') : t.L === NL - 1 ? 'dno mapy' : T(t.L + 1, t.q, t.r) ? 'brak przejścia' : 'lita skała'}</text>`;
       const ink = explored(n) && (n.owner !== null || n.bot !== null) ? '#111' : '#e0d8ce';
       const tg = explored(n) && (n.owner !== null || n.bot !== null) ? ' ' + tagOf(n) : '';
       return `<g class="nbk" data-k="${n.key}" style="cursor:pointer"><rect x="${x}" y="${y}" width="76" height="24" fill="${fill2d(n)}"/>${n.bot !== null && explored(n) ? `<rect x="${x}" y="${y}" width="76" height="24" fill="url(#hatch)"/>` : ''}<text x="${x + 38}" y="${y + 16}" text-anchor="middle" fill="${ink}">${code(n)}${tg}</text></g>`;
@@ -674,22 +674,28 @@
       // cień przy granicach: pasy wyglądają jak osobne płyty terenu
       b += `<path d="${pd(top)}" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="14" transform="translate(0 5)"/><path d="${pd(top)}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="6" transform="translate(0 3)"/></g>`;
       // podpis poziomu
-      const ly = Math.max(L ? yAt(top, 60) + 9 : 8, 6), lab = `${lvName(L)} ${LEVELS[L].name.toUpperCase()}`, lw = lab.length * 5.5 + 22;
+      const ly = Math.max(L ? yAt(top, 60) + 9 : 8, 6), lab = `${lvName(L)} ${LEVELS[L].name.toUpperCase()}`, lw = lab.length * 6.3 + 24;
       b += `<g class="ul-lab" transform="translate(10 ${ly.toFixed(1)})"><path d="M4 0H${(lw - 4).toFixed(0)}V12L${(lw - 8).toFixed(0)} 16H0V4Z" fill="rgba(14,16,20,.9)" stroke="rgba(255,255,255,.22)" stroke-width=".7"/><path d="M7.5 3.5H10.5L8 12.5H5Z" fill="#FFA51F"/><text x="15" y="11.5">${lab}</text></g>`;
       const ts = all.filter(t => t.L === L);
-      let labR = 16 + lw;
+      let labR = 16 + lw, oreBox = null, oreSvg = null, ptsW = 128;
+      const ptsY = Math.min(yAt(bot, 20), yAt(bot, 125), H) - 9;
       if (board) {
         const nb = S.battles.filter(x => x.t.L === L), live = nb.some(x => x.live);
         b += `<text class="bd-m" x="${W - 10}" y="${(Math.max(yAt(top, W - 20), 0) + 18).toFixed(1)}">${LEVELS[L].depth} M</text>`;
-        if (nb.length) labR += (live ? 52 : 30) + 6;
+        if (nb.length) labR += (live ? 60 : 34) + 6;
         const nd = S.digs.filter(x => x.L === L).length;
-        if (nd) { b += `<g class="bd-dig" transform="translate(${labR.toFixed(0)} ${ly.toFixed(1)})"><rect width="34" height="16" rx="8"/><svg x="5" y="2" width="12" height="12" viewBox="0 0 512 512"><path fill="#f1e7d6" d="${ICON['war-pick']}"/></svg><text x="24" y="11.5">${nd}</text></g>`; labR += 40; }
-        if (nb.length) b += `<g class="bd-war${live ? ' live' : ''}" transform="translate(${(lw + 22).toFixed(0)} ${ly.toFixed(1)})"><rect width="${live ? 52 : 30}" height="16" rx="8"/><text x="${live ? 26 : 15}" y="11.5">${live ? '⚔ WALKA' : '⚔ ' + nb.length}</text></g>`;
+        if (nd) { b += `<g class="bd-dig" transform="translate(${labR.toFixed(0)} ${ly.toFixed(1)})"><rect width="36" height="16" rx="8"/><svg x="5" y="2" width="12" height="12" viewBox="0 0 512 512"><path fill="#f1e7d6" d="${ICON['war-pick']}"/></svg><text x="25" y="12">${nd}</text></g>`; labR += 42; }
+        if (nb.length) b += `<g class="bd-war${live ? ' live' : ''}" transform="translate(${(lw + 22).toFixed(0)} ${ly.toFixed(1)})"><rect width="${live ? 60 : 34}" height="16" rx="8"/><text x="${live ? 30 : 17}" y="12">${live ? '⚔ WALKA' : '⚔ ' + nb.length}</text></g>`;
         const ores = [...new Set(ts.filter(t => t.ore !== null && explored(t)).map(t => t.ore))].sort((a, b) => a - b);
-        const oy = Math.min(yAt(bot, W - 20), H) - 20;
-        ores.forEach((o, i) => { const x = W - 10 - (ores.length - i) * 19; b += `<g class="bd-ore"><rect x="${x}" y="${oy.toFixed(1)}" width="17" height="13" fill="${ORES[o].color}" stroke="#0b0b0d"/><text x="${x + 8.5}" y="${(oy + 9.8).toFixed(1)}" fill="${ORES[o].ink}">${ORES[o].sym}</text></g>`; });
-        const pts = ts.map(t => t.pts);
-        b += `<text class="bd-pt" x="16" y="${(Math.min(yAt(bot, 40), H) - 9).toFixed(1)}">${Math.min(...pts)}–${Math.max(...pts)} PKT · ${ts.length} TER.</text>`;
+        const oy = Math.min(yAt(bot, W - 20), yAt(bot, W - 12 - ores.length * 22), H) - 20;
+        if (ores.length) oreBox = { x0: W - 8 - ores.length * 22 - 2, y0: oy - 4 };
+        // złoża rysowane po ustawieniu tabliczek: w ciasnym pasie przechodzą do wiersza z nazwą poziomu
+        const one = (o, x, y) => `<g class="bd-ore"><rect x="${x}" y="${(y - 2).toFixed(1)}" width="20" height="15" fill="${ORES[o].color}" stroke="#0b0b0d"/><text x="${x + 10}" y="${(y + 9.3).toFixed(1)}" fill="${ORES[o].ink}">${ORES[o].sym}</text></g>`;
+        if (ores.length) { oreSvg = (x0, y) => ores.map((o, i) => one(o, x0 + i * 22, y)).join(''); oreSvg.one = one; }
+        if (ores.length) oreBox.n = ores.length, oreBox.y = oy;
+        const pts = ts.map(t => t.pts), cap = `${Math.min(...pts)}–${Math.max(...pts)} PKT · ${ts.length} TER.`;
+        ptsW = 16 + cap.length * 4.9 + 6;
+        b += `<text class="bd-pt" x="16" y="${ptsY.toFixed(1)}">${cap}</text>`;
       }
       // trzy najlepsze klany na tabliczkach albo kłódka
       const topc = podiumOf(L), gap = Math.min(W * .25, 74), cx0 = W * (L % 2 ? .5 : .6);
@@ -699,13 +705,69 @@
       const hit = p => p.x - pw / 2 < labR + 4 && p.py < ly + 19;
       if (P.some(hit)) {
         const down = P.map(p => hit(p) ? { ...p, py: ly + 19 } : p);
-        if (down.every(p => p.py + ph + 26 <= yAt(bot, p.x))) P = down;
+        if (down.every(p => p.py + ph + 29 <= yAt(bot, p.x))) P = down;
         else {
           const x0 = labR + 6 + pw / 2, g2 = topc.length > 1 ? Math.min(gap, (W - 6 - pw / 2 - x0) / (topc.length - 1)) : 0;
           P = P.map((p, i) => { const x = x0 + i * g2; return { ...p, x, py: Math.max(ly - 4, mid(x) + (i === 1 ? 7 : -3) - 25) }; });
         }
       }
-      P = P.map(p => ({ ...p, py: Math.max(Math.min(p.py, Math.min(yAt(bot, p.x - 14), yAt(bot, p.x + 14)) - ph - 27), Math.max(yAt(top, p.x - 13), yAt(top, p.x + 13)) + 3) }));
+      P = P.map(p => ({ ...p, py: Math.max(Math.min(p.py, Math.min(yAt(bot, p.x - 14), yAt(bot, p.x + 14)) - ph - 30), Math.max(yAt(top, p.x - 13), yAt(top, p.x + 13)) + 3) }));
+      // ostateczne miejsce tabliczki: nie zasłania nazwy poziomu, podpisu punktów, złóż ani innej tabliczki;
+      // gdy w swoim miejscu nie ma dość wysokości, szuka najbliższego miejsca w bok
+      let ptsR = ptsW;
+      const need = ph + 29, span = x => {
+        let lo = Math.max(yAt(top, x - 13), yAt(top, x + 13)) + 3, hi = Math.min(yAt(bot, x - 14), yAt(bot, x + 14)) - ph - 30;
+        if (x - pw / 2 < labR + 4) lo = Math.max(lo, ly + 19);
+        if (board && x + pw / 2 > W - 40) lo = Math.max(lo, Math.max(yAt(top, W - 20), 0) + 23);
+        if (board && x - 19 < ptsR) hi = Math.min(hi, ptsY - 12 - need);
+        if (oreBox && x + 20 > oreBox.x0) hi = Math.min(hi, oreBox.y0 - need);
+        return [lo, hi];
+      };
+      const P0 = P, place = () => {
+        const placed = []; let ok = true;
+        const out = P0.map(p => {
+          let best = null;
+          scan: for (let d = 0; d <= W; d += 4) for (const x of d ? [p.x - d, p.x + d] : [p.x]) {
+            if (x < pw / 2 + 6 || x > W - pw / 2 - 6 || placed.some(q => Math.abs(q.x - x) < 38)) continue;
+            const [lo, hi] = span(x);
+            if (lo <= hi) { best = { ...p, x, py: Math.min(Math.max(p.py, lo), hi) }; break scan; }
+          }
+          if (!best) ok = false;
+          best = best || p; placed.push(best); return best;
+        });
+        if (ok) return { out, ok };
+        // nie zmieściły się w swoich miejscach: ułożone ciasno od lewej, w kolejności od lewej
+        const pk = [], Q = [...P0].sort((a, b) => a.x - b.x); let ok2 = true;
+        Q.forEach(p => {
+          let best = null;
+          for (let x = Math.max(pw / 2 + 6, pk.length ? pk[pk.length - 1].x + 35 : 0); x <= W - pw / 2 - 6; x += 2) {
+            const [lo, hi] = span(x);
+            if (lo <= hi) { best = { ...p, x, py: Math.min(Math.max(p.py, lo), hi) }; break; }
+          }
+          if (!best) ok2 = false;
+          pk.push(best || p);
+        });
+        return ok2 ? { out: pk, ok: true } : { out, ok: false };
+      };
+      let pl = place();
+      if (oreBox) {
+        const ox = labR + 6, n = oreBox.n, oy0 = oreBox.y;
+        const saved = { oreBox, labR };
+        if (!pl.ok && ox + n * 22 <= W - 40) { oreBox = null; labR = ox + n * 22; pl = place(); b += oreSvg(ox, ly + 2); }
+        else if (!pl.ok) {
+          oreBox = null; ptsR = ptsW + 6 + n * 22; const p2 = place();
+          if (p2.ok) { pl = p2; b += oreSvg(ptsW + 6, ptsY - 11); }
+          else {
+            // ostatnia możliwość: złoża jedno pod drugim przy prawej krawędzi, pod głębokością
+            ptsR = ptsW; const colTop = oy0 - (n - 1) * 17 - 2, depthB = Math.max(yAt(top, W - 20), 0) + 22;
+            oreBox = { x0: W - 50, y0: -1e9 }; const p3 = colTop >= depthB ? place() : { ok: false };
+            if (p3.ok) { pl = p3; b += ores.map((o, i) => { const x = W - 28, y = oy0 - (n - 1 - i) * 17; return oreSvg.one(o, x, y); }).join(''); }
+            else { ({ oreBox, labR } = saved); b += oreSvg(W - 8 - n * 22, oy0); }
+          }
+        }
+        else b += oreSvg(W - 8 - n * 22, oy0);
+      }
+      P = pl.out;
       P.forEach(({ r, i, x, py }) => {
         const col = CLANS[r.c].color, x0 = x - pw / 2, x1 = x + pw / 2, y1 = py + ph, k = 6;
         const c5 = 5;
@@ -713,9 +775,13 @@
           + `<rect x="${(x0 + 3).toFixed(1)}" y="${(y1 - 3).toFixed(1)}" width="${pw - 9}" height="1.6" fill="${col}"/>`
           + embNest(r.c, x - 10.5, py + 3, 21)
           + `<path d="M${(x - 8).toFixed(1)} ${(y1 - 4).toFixed(1)}H${(x + 9).toFixed(1)}L${(x + 7).toFixed(1)} ${(y1 + 5).toFixed(1)}H${(x - 10).toFixed(1)}Z" fill="${i ? '#171A20' : '#FFA51F'}" stroke="${i ? 'rgba(255,255,255,.35)' : 'none'}" stroke-width=".7"/><text class="ul-rk${i ? '' : ' r1'}" x="${x.toFixed(1)}" y="${(y1 + 3).toFixed(1)}">#${i + 1}</text>`
-          + `<text class="ul-tag" x="${x.toFixed(1)}" y="${(py + ph + 15).toFixed(1)}">${CLANS[r.c].tag}</text><text class="ul-pt" x="${x.toFixed(1)}" y="${(py + ph + 23).toFixed(1)}">${r.pts} PKT</text></g>`;
+          + `<text class="ul-tag" x="${x.toFixed(1)}" y="${(py + ph + 16).toFixed(1)}">${CLANS[r.c].tag}</text><text class="ul-pt" x="${x.toFixed(1)}" y="${(py + ph + 26).toFixed(1)}">${r.pts} PKT</text></g>`;
       });
-      if (!topc.length) { const lx = W / 2 - 75 + (L % 2 ? W * .06 : -W * .02); b += `<g class="ul-lock" transform="translate(${lx.toFixed(0)} ${(mid(lx + 75) - 10).toFixed(1)})"><path d="M6 0H150V22L144 28H0V6Z" fill="rgba(14,16,20,.9)" stroke="rgba(255,255,255,.25)" stroke-width=".8"/><path d="M11 13.2v-2a3 3 0 0 1 6 0v2" fill="none" stroke="#A9A6A0" stroke-width="1.5"/><rect x="9.6" y="13" width="8.8" height="6.4" fill="#A9A6A0"/><text class="ul-lk1" x="30" y="12">Teren niczyj</text><text class="ul-lk2" x="30" y="22">NIKT TU JESZCZE NIE DOTARŁ</text></g>`; }
+      if (!topc.length) {
+        // kłódka nie może wejść na nazwę poziomu ani na podpis punktów: w wąskim pasie idzie w prawo
+        let lx = W / 2 - 75 + (L % 2 ? W * .06 : -W * .02), lyk = mid(lx + 75) - 10;
+        if ((lx < labR + 4 && lyk < ly + 19) || (lx < 128 && lyk + 28 > ptsY - 12)) { lx = Math.min(Math.max(labR + 6, 130), W - 156); lyk = Math.max(Math.min(mid(lx + 75) - 10, yAt(bot, lx + 150) - 32), Math.max(yAt(top, lx), yAt(top, lx + 150)) + 4); }
+        b += `<g class="ul-lock" transform="translate(${lx.toFixed(0)} ${lyk.toFixed(1)})"><path d="M6 0H150V22L144 28H0V6Z" fill="rgba(14,16,20,.9)" stroke="rgba(255,255,255,.25)" stroke-width=".8"/><path d="M11 13.2v-2a3 3 0 0 1 6 0v2" fill="none" stroke="#A9A6A0" stroke-width="1.5"/><rect x="9.6" y="13" width="8.8" height="6.4" fill="#A9A6A0"/><text class="ul-lk1" x="30" y="12">Teren niczyj</text><text class="ul-lk2" x="30" y="22">NIKT TU JESZCZE NIE DOTARŁ</text></g>`; }
       b += `<path class="ul-dim" d="${d}" fill="#050506"/></g>`;
       body += b;
     }
@@ -785,6 +851,26 @@
       : `<div class="pd-lock"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#e9e4dc" stroke-width="2.4"/><rect x="2" y="10" width="16" height="11" fill="#e9e4dc"/><rect x="9" y="13.5" width="2" height="4" fill="#15161a"/></svg><div><b>Teren niczyj</b><small>żaden klan tu jeszcze nie dotarł</small></div></div>`;
   }
 
+  // przybliżenie mapy poziomu na telefonie: ZK px na jednostkę rysunku (heks ma promień 46 jednostek, więc ok. 40 px)
+  const ZK = .88; let zoomL = null;
+  function edges() {
+    const w = $('#mapWrap'), b = $('#mapBox'), on = w.classList.contains('zoom');
+    b.classList.toggle('more-l', on && w.scrollLeft > 4);
+    b.classList.toggle('more-r', on && w.scrollLeft + w.clientWidth < w.scrollWidth - 4);
+  }
+  // nazwa terenu mieści się w heksie: najpierw lekko zwężona, a gdy to za mało, skrócona z wielokropkiem
+  function fitNames() {
+    if (!map2d.getBoundingClientRect().width) return;
+    const maxW = 46 * 1.62;
+    map2d.querySelectorAll('.t2-name').forEach(el => {
+      const full = el.dataset.full; el.textContent = full; el.removeAttribute('textLength'); el.removeAttribute('lengthAdjust');
+      let w = el.getComputedTextLength();
+      if (w <= maxW) return;
+      let n = full.length;
+      while (w * .84 > maxW && n > 4) { n--; el.textContent = full.slice(0, n).trimEnd() + '…'; w = el.getComputedTextLength(); }
+      if (w > maxW) { el.setAttribute('textLength', maxW.toFixed(1)); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+    });
+  }
   function render2D() {
     const L = level2d(), s = 46, lv = LEVELS[L], me = S.me;
     const rr = rng(100 + L * 17);
@@ -920,8 +1006,7 @@
         else if (bt) h += `<circle cx="${c.x}" cy="${f1(c.y - s * .13)}" r="12" fill="#eee8df" stroke="${bt.color}" stroke-width="2.5"/><svg x="${c.x - 9}" y="${f1(c.y - s * .13 - 9)}" width="18" height="18" viewBox="0 0 512 512"><path fill="#151515" d="${ICON[bt.icon] || ''}"/></svg>`;
         else if (t.crate) h += `<svg x="${c.x - 12}" y="${f1(c.y - s * .42)}" width="24" height="24" viewBox="0 0 512 512"><path fill="#e0a43a" stroke="#0b0b0d" stroke-width="36" paint-order="stroke" d="${ICON['wooden-crate']}"/></svg>`;
         else h += `<circle cx="${c.x}" cy="${f1(c.y - s * .12)}" r="4" fill="none" stroke="${ink}" stroke-opacity=".5"/>`;
-        const nm = t.name.length > 11 ? t.name.slice(0, 10) + '…' : t.name;
-        h += `<text class="t2-name" x="${c.x}" y="${f1(c.y + s * .3)}" fill="${ink}">${nm}</text>`;
+        h += `<text class="t2-name" x="${c.x}" y="${f1(c.y + s * .3)}" fill="${ink}" data-full="${t.name}">${t.name}</text>`;
         const hasOre = t.ore !== null;
         h += `<text class="t2-pts" x="${f1(c.x + (hasOre ? 1 : 0))}" y="${f1(c.y + s * .6)}" fill="${ink}"${hasOre ? ' style="text-anchor:end"' : ''}>${t.pts} pkt</text>`;
         if (hasOre) { const O = ORES[t.ore]; h += `<rect x="${f1(c.x + 4)}" y="${f1(c.y + s * .6 - 10)}" width="20" height="13" fill="${O.color}" stroke="rgba(0,0,0,.6)"/><text class="t2-ore" x="${f1(c.x + 14)}" y="${f1(c.y + s * .6)}" fill="${O.ink}">${O.sym}</text>`; }
@@ -1021,8 +1106,23 @@
     }
     map2d.setAttribute('viewBox', vb.map(f1).join(' '));
     map2d.innerHTML = `<defs>${defs}</defs>${g}`;
+    // telefon: heksy w czytelnej wielkości (mapa szersza niż ekran, przesuwa się palcem w bok), albo cała mapa na szerokość
+    requestAnimationFrame(fitNames);
+    const zoom = narrow() && S.zoom, wrap = $('#mapWrap');
+    wrap.classList.toggle('zoom', zoom);
+    $('#zoomBtn').innerHTML = zoom ? '<i class="zi-out"></i>Cała mapa' : '<i class="zi-in"></i>Przybliż';
+    $('#zoomBtn').setAttribute('aria-pressed', String(!zoom));
+    if (zoom) {
+      map2d.style.width = Math.round(vb[2] * ZK) + 'px'; map2d.style.height = Math.round(vb[3] * ZK) + 'px';
+      if (zoomL !== L) {
+        const sc = cells.find(c => c.t && c.t === S.sel), cx = sc ? sc.x : vb[0] + vb[2] / 2;
+        requestAnimationFrame(() => { if (!wrap.clientWidth) return; wrap.scrollLeft = (cx - vb[0]) * ZK - wrap.clientWidth / 2; zoomL = L; edges(); });
+      } else requestAnimationFrame(edges);
+    } else { map2d.style.width = map2d.style.height = ''; zoomL = null; edges(); }
     renderPodium();
   }
+  $('#mapWrap').addEventListener('scroll', edges, { passive: true });
+  $('#zoomBtn').addEventListener('click', () => { S.zoom = !S.zoom; zoomL = null; render2D(); });
   map2d.addEventListener('click', e => {
     const dg = e.target.closest('[data-dig]');
     if (dg) { const [q, r] = dg.dataset.dig.split(',').map(Number); return selectDig(level2d(), q, r); }
