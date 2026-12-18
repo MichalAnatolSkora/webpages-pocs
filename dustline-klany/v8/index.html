@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020503">
+<title>Dustline · Wojna klanów v8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="2" height="5" fill="rgba(0,0,0,.3)"/></pattern>
+  <filter id="rockF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="5" seed="4" result="n"/>
+    <feDiffuseLighting in="n" lighting-color="#fff" surfaceScale="4.5" result="l"><feDistantLight azimuth="235" elevation="38"/></feDiffuseLighting>
+    <feComposite in="l" in2="SourceGraphic" operator="arithmetic" k1="1.25" k2="0" k3="0" k4="0" result="m"/>
+    <feComposite in="m" in2="SourceAlpha" operator="in"/>
+  </filter>
+  <filter id="glowF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadowF" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".75"/></filter>
+  <linearGradient id="stoneG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1eadc"/><stop offset=".5" stop-color="#b9ad97"/><stop offset="1" stop-color="#6d6353"/></linearGradient>
+  <radialGradient id="treeG" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#5f7d3c"/><stop offset=".6" stop-color="#344a22"/><stop offset="1" stop-color="#1b2612"/></radialGradient>
+  <pattern id="hazard" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#f2c230"/><rect width="7" height="14" fill="#1a1a18"/></pattern>
+  <radialGradient id="shaftG"><stop offset="0" stop-color="#000"/><stop offset=".7" stop-color="#0d0b0a"/><stop offset="1" stop-color="#3a3029"/></radialGradient>
+  <filter id="nvF" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".02 .04 .01 0 0  .22 .44 .08 0 0  .07 .13 .03 0 0  0 0 0 1 0"/></filter>
+  <linearGradient id="crystG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3ecff"/><stop offset=".45" stop-color="#b9a6ff"/><stop offset="1" stop-color="#5fd4e6"/></linearGradient>
+</defs></svg>
+
+<div class="bgx" aria-hidden="true"></div>
+
+<div class="osd" aria-hidden="true"><span class="rec"><i></i>REC</span><span id="osdTime">2026-12-18 21:04:17</span></div>
+<header class="top">
+  <div class="brand">DUSTLINE</div>
+  <label class="mapsel"><b class="chev"></b><span class="sr">Mapa</span>
+    <select id="mapSel">
+      <option value="1">Mapa 1 · Kopalnia</option>
+      <option value="2">Mapa 2 · Kamieniołom</option>
+      <option value="3">Mapa 3 · Bunkier</option>
+    </select>
+  </label>
+  <label class="as"><span class="as-l">Grasz jako</span><span id="asEmb"></span><select id="asClan"></select></label>
+  <button class="help-btn" id="helpBtn" type="button" aria-haspopup="dialog" aria-label="Jak to działa"><b>?</b><span>Jak to działa</span></button>
+</header>
+
+<section class="hero">
+  <p class="kick"><span id="seasonN">SEZON 1</span> · dzień 12 z 28 · okno walk 18:00–23:00</p>
+  <h1 class="title"><span>Wojna</span> <em>klanów</em></h1>
+  <p class="hero-sub" id="heroTitle"></p>
+</section>
+
+<nav class="tabs" id="tabs" aria-label="Widoki">
+  <button data-tab="mapa" class="on" type="button">Mapa</button>
+  <button data-tab="walki" type="button">Walki <b id="nBat"></b></button>
+  <button data-tab="ranking" type="button">Ranking</button>
+</nav>
+
+<main>
+  <!-- MAPA: przekrój ziemi (wszystkie poziomy) i mapa jednego poziomu -->
+  <section class="pane pane-mapa" data-pane="mapa">
+    <div class="strata frame" id="strata">
+      <div class="strata-head"><h2 class="pill">Poziomy</h2><span class="hint">Wybierz poziom</span></div>
+      <svg class="board" id="board" role="img" aria-label="Przekrój mapy: wybierz poziom"></svg>
+    </div>
+
+    <div class="level frame" id="level">
+      <div class="lv-head">
+        <button class="back" id="lvBack" type="button" aria-label="Wszystkie poziomy"><i></i><span>Poziomy</span></button>
+        <h2 class="pill lv-pill" id="lvTitle"></h2>
+        <div class="lv-nav"><button type="button" data-d="-1" aria-label="Poziom wyżej">▲</button><button type="button" data-d="1" aria-label="Poziom niżej">▼</button></div>
+      </div>
+      <div class="lv-sub"><span id="lvSub"></span><div class="podium" id="podium"></div></div>
+      <div class="map-wrap" id="mapWrap"><svg id="map2d"></svg><div class="tip" id="tip" hidden></div></div>
+      <details class="legend-box"><summary>Legenda</summary><div class="legend" id="legend2d"></div></details>
+    </div>
+
+    <aside class="sheet frame" id="sheet" aria-live="polite">
+      <div class="sheet-bar"><span class="grip"></span><button class="ul-x sheet-x" id="sheetX" type="button" aria-label="Zamknij">✕</button></div>
+      <div class="card" id="card"></div>
+    </aside>
+    <div class="sheet-bg" id="sheetBg"></div>
+  </section>
+
+  <!-- WALKI -->
+  <section class="pane pane-walki" data-pane="walki" hidden>
+    <div class="frame box">
+      <h2 class="pill">Umówione walki</h2>
+      <ol class="bt-list" id="battles"></ol>
+    </div>
+    <div class="frame box">
+      <h2 class="pill">Kronika</h2>
+      <ol id="log" class="log"></ol>
+    </div>
+  </section>
+
+  <!-- RANKING -->
+  <section class="pane pane-ranking" data-pane="ranking" hidden>
+    <div class="frame box">
+      <h2 class="pill">Ranking sezonu <small>punkty z terenów na dzień</small></h2>
+      <ol class="hero-clans" id="heroClans"></ol>
+    </div>
+    <div class="frame box">
+      <h2 class="pill">Klany i boty</h2>
+      <p class="cap">Ile terenów kto trzyma na każdym poziomie.</p>
+      <table id="clans"></table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="osd-foot" aria-hidden="true"><span>DL-07 · BODY CAM</span><span>SN 0447-1182</span></div>POC sposobu pokazania mapy. Klany, nazwy, złoża i wyniki są przykładowe. Przyciski „symuluj” zamiast prawdziwych meczów. Ikony klanów i botów: <a href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite i inni), licencja <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</footer>
+
+<div class="help" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <div class="help-bg"></div>
+  <div class="help-in frame">
+    <div class="help-head"><h3 id="helpT">Jak to działa</h3><button class="ul-x help-x" id="helpX" type="button" aria-label="Zamknij">✕</button></div>
+    <p class="help-lead" id="helpLead"></p>
+    <h4 class="help-sub">Jak się zdobywa teren</h4>
+    <div class="rule-grid">
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="6" y="22" width="44" height="28"/><rect x="70" y="22" width="44" height="28" class="t"/><path d="M50 36h16" class="ar"/><path d="M62 31l5 5-5 5" class="ar"/></svg>
+      <h4>W bok</h4>
+      <p>Sąsiedni teren na tym samym poziomie. W grze atakujący wkopują się do komnaty obrońców przez ścianę.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="38" y="4" width="44" height="24"/><rect x="38" y="42" width="44" height="24" class="t"/><path d="M60 28v12" class="ar"/><path d="M55 36l5 5 5-5" class="ar"/></svg>
+      <h4>W dół</h4>
+      <p>Teren pod Waszym, ale tylko tam, gdzie jest przejście: szyb, upadowa, komin z drabiną albo nora glist. Na każdą parę poziomów są trzy przejścia, więc to one są najcenniejsze. Głębiej teren daje więcej punktów, a złoża są rzadsze i droższe: węgiel i żelazo przy powierzchni, tytan i złoto na dnie. Atakujący przebijają strop.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="38" y="4" width="44" height="24" class="t"/><rect x="38" y="42" width="44" height="24"/><path d="M60 42V30" class="ar"/><path d="M55 34l5-5 5 5" class="ar"/></svg>
+      <h4>W górę</h4>
+      <p>Klan z głębi może odbić teren nad sobą tym samym przejściem. Wychodzą z podłogi komnaty, więc obrońcy pilnują też szybu.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="38" y="20" width="44" height="30" class="b"/><rect x="38" y="20" width="44" height="30" class="hb"/><path d="M14 35h18" class="ar"/><path d="M28 30l5 5-5 5" class="ar"/></svg>
+      <h4>Boty</h4>
+      <p>Część terenów trzymają boty: roboty i jaskiniowcy z karabinami przy powierzchni, jaszczury głębiej, wielkie glisty na dnie. Same nie atakują. Teren bierze klan, który wyczyści ich komnatę.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="38" y="20" width="44" height="30" class="t"/><path d="M14 35h18M88 35h18M60 4v12M60 54v12" class="ar dash"/></svg>
+      <h4>Umawianie</h4>
+      <p>Wyzwanie na termin z okna walk. Obrońcy potwierdzają albo raz proponują inny. Brak odpowiedzi w 24 h oznacza walkower. Wolny teren bierze pierwsza drużyna, która dokopie się do komnaty.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="10" y="22" width="40" height="28"/><rect x="70" y="22" width="40" height="28" class="t"/><path d="M50 36h16" class="ar dash"/><path d="M84 28l12 16M96 28l-12 16" class="ar"/></svg>
+      <h4>Kopanie i budowa</h4>
+      <p>W litej skale, gruzie i lesie obok Waszego terenu nic nie ma, więc nikt tego nie zajmuje. Wykopcie tam nową komorę: dzień przy powierzchni, do trzech dni na dnie. Komora jest Wasza bez walki, czasem z trafionym złożem. W pustej komorze stawiacie umocnienia, magazyn urobku, nasłuch albo kwaterę. Betonu się nie przekopie.</p>
+    </article>
+  </div>
+    <h4 class="help-sub">Znaczki na mapie</h4>
+    <div class="legend help-legend" id="legend3d">
+        <span><i class="lg-target"></i>możecie zaatakować</span>
+        <span><i class="lg-battle">⚔</i>walka umówiona</span>
+        <span><i class="lg-fort"><svg viewBox="0 0 16 16"><path d="M7.2 2h1.6v13H7.2z" fill="#d8d0c4"/><path d="M8.8 2h6l-2 2.5 2 2.5h-6z" fill="#ff7a1a" stroke="#0b0b0d"/></svg></i>twierdza klanu</span>
+        <span><i class="lg-botp"></i>boty</span>
+        <span><i class="lg-ore">Fe</i>złoże</span>
+        <span><i class="lg-free"></i>wolny teren</span>
+        <span><i class="lg-crate"></i>zrzut</span>
+        <span><i class="lg-pin">?</i>nieodkryty</span>
+      </div>
+  </div>
+</div>
+
+<div class="unlock" id="unlock" hidden role="dialog" aria-modal="true" aria-labelledby="ulTitle">
+  <div class="ul-bg"></div>
+  <div class="ul-in">
+    <p class="ul-kick">Nowy tryb odblokowany!</p>
+    <h2 class="ul-title" id="ulTitle"><span>Wojna</span> <em>klanów</em></h2>
+    <div class="ul-card" id="ulCard">
+      <div class="ul-slide ul-s1">
+        <div class="ul-logo">
+          <svg class="ul-crest" viewBox="0 0 200 170" aria-hidden="true">
+            <defs>
+              <radialGradient id="ulBurst"><stop offset="0" stop-color="#9dffb0" stop-opacity=".55"/><stop offset=".4" stop-color="#3fd16a" stop-opacity=".22"/><stop offset="1" stop-color="#3fd16a" stop-opacity="0"/></radialGradient>
+              <linearGradient id="ulMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8ffd9"/><stop offset=".5" stop-color="#4fb865"/><stop offset="1" stop-color="#123d1e"/></linearGradient>
+              <linearGradient id="ulHex" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2414"/><stop offset="1" stop-color="#020703"/></linearGradient>
+            </defs>
+            <ellipse cx="100" cy="88" rx="100" ry="70" fill="url(#ulBurst)"/>
+            <g id="ulPicks"></g>
+            <polygon points="100,22 154,53 154,115 100,146 46,115 46,53" fill="url(#ulMetal)" stroke="#0b0b0d" stroke-width="3"/>
+            <polygon points="100,33 144,58 144,110 100,135 56,110 56,58" fill="url(#ulHex)"/>
+            <g id="ulHexIn"></g>
+          </svg>
+          <div class="ul-banner"><span>Wojna</span> <em>klanów</em></div>
+          <p class="ul-welcome">Witaj pod ziemią!</p>
+        </div>
+        <p class="ul-cap ul-cap-low">Witaj w Wojnie klanów!</p>
+      </div>
+      <div class="ul-slide ul-s2">
+        <svg class="ul-map" id="ulMap" viewBox="0 0 300 500" preserveAspectRatio="xMidYMid slice"></svg>
+        <p class="ul-cap ul-cap-mid" id="ulCap">Wybierz poziom, zmierz się z innym klanem i walcz o kontrolę.</p>
+      </div>
+    </div>
+    <div class="ul-dots" id="ulDots"><button data-s="0" aria-label="Powitanie"></button><button data-s="1" aria-label="Mapa poziomów"></button></div>
+    <p class="ul-foot">Wojna klanów jest dostępna. Czas zejść pod ziemię i przejąć teren!</p>
+    <button class="ul-x" id="ulX" aria-label="Zamknij">✕</button>
+  </div>
+</div>
+
+<script src="icons.js"></script>
+<script src="paint.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
