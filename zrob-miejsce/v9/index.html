@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zrób Miejsce — Agnieszka Stojanowska, organizatorka przestrzeni · Wrocław</title>
+  <meta name="description" content="Odgracanie, organizacja przestrzeni i body doubling we Wrocławiu i online. Dla domu i dla firm. Agnieszka Stojanowska, Zrób Miejsce.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cg fill='%23fff' stroke='%231b1b2f' stroke-width='7'%3E%3Cellipse cy='-34' rx='15' ry='22'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(45)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(90)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(135)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(180)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(225)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(270)'/%3E%3Cellipse cy='-34' rx='15' ry='22' transform='rotate(315)'/%3E%3C/g%3E%3Ccircle r='24' fill='%23FFDE59' stroke='%231b1b2f' stroke-width='7'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="v9.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body data-page="home">
+
+<a class="skip" href="#main">Przejdź do treści</a>
+<header class="top" id="top"></header>
+
+<!-- v9: szafa. Cała strona główna to sześcioro drzwi na jednym ekranie. Otwarte są zawsze jedne: kliknięte rozsuwają się,
+     a pozostałe zwężają się i robią im miejsce. Tak samo robi krój pisma (Archivo ma zmienną szerokość): na zamkniętych
+     drzwiach napis jest wąski, na otwartych szeroki. Na telefonie drzwi leżą jedne pod drugimi. Paski to tkaniny i grzbiety
+     książek z jej własnych zdjęć. Bez przewijania na komputerze, bez karuzel i bez ruchu w pętli -->
+<main id="main" class="wall">
+
+  <section class="door door--start is-open" id="start" aria-labelledby="h-start">
+    <button class="door__tab" type="button" aria-controls="in-start"><span class="door__l">Start</span><img src="media/paski/start.jpg" width="112" height="370" alt=""></button>
+    <div class="door__in" id="in-start">
+      <div class="door__c start">
+        <div class="start__t">
+          <h1 class="start__h" id="h-start" tabindex="-1"><span>Zrób</span> <span class="wide">miejsce</span></h1>
+          <p class="say">Odgracam, układam i zostawiam system, który trzyma się na co dzień. W domach i firmach, we Wrocławiu i online.</p>
+          <p class="acts"><a class="btn" href="kontakt.html">Umów bezpłatną rozmowę</a><a class="link" href="test.html"><span class="long">Jaki masz bałagan? </span>Zrób test</a></p>
+        </div>
+        <img class="start__me" src="media/portret.jpg" width="357" height="829" alt="Agnieszka Stojanowska, roześmiana, w okularach i kolorowym kombinezonie">
+      </div>
+    </div>
+  </section>
+
+  <section class="door" id="o-mnie" aria-labelledby="h-o-mnie">
+    <button class="door__tab" type="button" aria-controls="in-o-mnie"><span class="door__l">O mnie</span><img src="media/paski/o-mnie.jpg" width="120" height="386" alt=""></button>
+    <div class="door__in" id="in-o-mnie">
+      <div class="door__c abt">
+        <h2 class="door__h" id="h-o-mnie" tabindex="-1">Poznajmy się</h2>
+        <img class="abt__pic" src="media/agnieszka-z-psem.jpg" width="586" height="616" alt="Agnieszka przytula psa, ma na sobie piżamę w żyrafy">
+        <div class="abt__t">
+          <p class="say">Jestem Agnieszka. Nie oceniam i nie oczekuję, że Twój dom będzie wyglądał jak z katalogu. Ma działać dla Ciebie.</p>
+          <dl class="nums">
+            <div><dt>metamorfoz mieszkań i&nbsp;domów</dt><dd>90+</dd></div>
+            <div><dt>godzin pracy z&nbsp;klientkami</dt><dd>673</dd></div>
+          </dl>
+          <p class="acts"><a class="btn btn--line" href="o-mnie.html">Więcej o mnie</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="door" id="oferta" aria-labelledby="h-oferta">
+    <button class="door__tab" type="button" aria-controls="in-oferta"><span class="door__l">Oferta</span><img src="media/paski/oferta.jpg" width="122" height="360" alt=""></button>
+    <div class="door__in" id="in-oferta">
+      <div class="door__c offer">
+        <h2 class="door__h" id="h-oferta" tabindex="-1">Oferta</h2>
+        <ul class="ways">
+          <li><a href="oferta.html#dom"><b>W domu</b><span>Szuflada, kuchnia, szafa albo cały dom</span><em>od 220 zł</em></a></li>
+          <li><a href="oferta.html#online"><b>Online</b><span>Body doubling i konsultacja przez wideo</span><em>od 90 zł</em></a></li>
+          <li><a href="oferta.html#firmy"><b>W firmie</b><span>Biuro, gastronomia, przeprowadzka</span><em>wycena</em></a></li>
+          <li><a href="produkt.html?p=bon"><b>Na prezent</b><span>Bon podarunkowy, ważny 12 miesięcy</span><em>od 220 zł</em></a></li>
+        </ul>
+        <p class="acts"><a class="btn btn--line" href="oferta.html">Cała oferta i ceny</a><a class="link" href="oferta.html#jak">Jak pracuję</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="door" id="realizacje" aria-labelledby="h-realizacje">
+    <button class="door__tab" type="button" aria-controls="in-realizacje"><span class="door__l">Realizacje</span><img src="media/paski/realizacje.jpg" width="155" height="510" alt=""></button>
+    <div class="door__in" id="in-realizacje">
+      <div class="door__c work">
+        <h2 class="door__h" id="h-realizacje" tabindex="-1">Realizacje</h2>
+        <ul class="clips">
+          <li><a href="https://www.instagram.com/reel/DfRzl7uhCB9/" target="_blank" rel="noopener"><img src="media/ig-rolka-garderoba.jpg" width="720" height="1280" alt="Okładka rolki: metamorfoza garderoby"><span>Garderoba</span></a></li>
+          <li><a href="https://www.instagram.com/reel/DgH86yPIU2R/" target="_blank" rel="noopener"><img src="media/ig-rolka-biblioteczka.jpg" width="720" height="1280" alt="Okładka rolki: metamorfoza biblioteczki"><span>Biblioteczka</span></a></li>
+          <li><a href="https://www.instagram.com/reel/DgNLSapoZ2i/" target="_blank" rel="noopener"><img src="media/ig-rolka-balagan.jpg" width="720" height="1280" alt="Okładka rolki „Koleżanko, słuchaj”: kuchnia przed porządkami"><span>Kuchnia</span></a></li>
+          <li><a href="https://www.instagram.com/reel/DfxpKDEIc96/" target="_blank" rel="noopener"><img src="media/ig-rolka-sypialnia.jpg" width="720" height="1280" alt="Okładka rolki „Koleżanko, słuchaj”: zawalone półki w szafie"><span>Sypialnia</span></a></li>
+        </ul>
+        <p class="acts"><a class="btn btn--line" href="realizacje.html">Realizacje i opinie</a><a class="link" href="https://www.instagram.com/zrob_miejsce/" target="_blank" rel="noopener">@zrob_miejsce na Instagramie</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="door" id="sklep" aria-labelledby="h-sklep">
+    <button class="door__tab" type="button" aria-controls="in-sklep"><span class="door__l">Sklep</span><img src="media/paski/sklep.jpg" width="108" height="330" alt=""></button>
+    <div class="door__in" id="in-sklep">
+      <div class="door__c store">
+        <h2 class="door__h" id="h-sklep" tabindex="-1">Sklep</h2>
+        <ul class="books" id="shelf-books"></ul>
+        <a class="meet" href="produkt.html?p=miejsce-na-rozmowe"><b>Miejsce na rozmowę</b><span>Bałagan bez tabu, w małej grupie i przy herbacie. <span id="meet-when">Wrocław</span></span><em>Bilet 60 zł</em></a>
+        <p class="acts"><a class="btn btn--line" href="sklep.html">Cały sklep</a><a class="link" href="konto.html">Twoje zakupy i bilety</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="door door--call" id="kontakt" aria-labelledby="h-kontakt">
+    <button class="door__tab" type="button" aria-controls="in-kontakt"><span class="door__l">Kontakt</span><img src="media/paski/kontakt.jpg" width="150" height="460" alt=""></button>
+    <div class="door__in" id="in-kontakt">
+      <div class="door__c call">
+        <h2 class="door__h" id="h-kontakt" tabindex="-1">Umów rozmowę</h2>
+        <div class="call__x">
+          <p class="say">15 minut, bez zobowiązań. Gdzie robimy miejsce?</p>
+          <ul class="spots" id="spots">
+            <li><a href="kontakt.html?gdzie=Szuflada+lub+szafka">Szuflada</a></li>
+            <li><a href="kontakt.html?gdzie=Kuchnia+i+spiżarnia">Kuchnia</a></li>
+            <li><a href="kontakt.html?gdzie=Szafa+i+garderoba">Szafa</a></li>
+            <li><a href="kontakt.html?gdzie=Cały+dom">Cały dom</a></li>
+            <li><a href="kontakt.html?gdzie=Przeprowadzka">Przeprowadzka</a></li>
+            <li><a href="kontakt.html?gdzie=Biuro">Biuro</a></li>
+            <li><a href="kontakt.html?gdzie=Gastronomia">Gastronomia</a></li>
+          </ul>
+          <p class="call__ways"><a class="call__tel" href="tel:+48600000000">600 000 000</a><a href="mailto:hej@przyklad.pl">hej@przyklad.pl</a></p>
+        </div>
+        <img class="call__me" src="media/wyciete/twarz.webp" width="1071" height="992" alt="">
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot" id="foot"></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
