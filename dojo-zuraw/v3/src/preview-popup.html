@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Żuraw Dojo – pop-up „Aplikacja” dla zurawdojo.com (podgląd)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../v2/img/logo.png" type="image/png">
+<!-- na zurawdojo.com te kroje ładuje już strona -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Udawane otoczenie: strona jak zurawdojo.com i okno jak pop-up Elementora (Modal, nakładka, X w rogu). */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;font-size:14px;color:#4a4a4a;background:#fff}
+.note{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;padding:10px 16px;background:#222;color:#fff;font-size:14px}
+.note b{font-family:'Manrope',sans-serif}
+.note button,.note a{display:inline-flex;align-items:center;height:36px;padding:0 18px;border-radius:50px;border:0;background:#0cb4a5;color:#fff;font:500 13px 'Poppins',sans-serif;letter-spacing:1px;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.note a,.note .ghost{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
+.note small{color:rgba(255,255,255,.6)}
+.topbar{height:44px;background:#0cb4a5}
+.head{height:80px;display:flex;align-items:center;justify-content:space-between;max-width:1280px;margin:0 auto;padding:0 20px;font-family:'Manrope',sans-serif;font-weight:700;font-size:20px;color:#000}
+.head span{display:inline-flex;align-items:center;height:44px;padding:0 26px;border-radius:50px;background:#0cb4a5;color:#fff;font:500 13px 'Poppins',sans-serif;text-transform:uppercase}
+.hero{background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)),linear-gradient(135deg,#c9d6d4,#e9efee);text-align:center;padding:90px 20px 110px}
+.hero h3{font-family:'Manrope',sans-serif;font-weight:400;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:#0cb4a5}
+.hero h1{font-family:'Manrope',sans-serif;font-weight:700;font-size:44px;line-height:1.3;color:#000;margin-top:12px}
+.hero p{max-width:640px;margin:16px auto 0;font-size:16px;line-height:1.8;color:#000}
+.hero .btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:28px}
+.btn{display:inline-flex;align-items:center;padding:16px 30px;border-radius:50px;border:0;background:#0cb4a5;color:#fff;font:500 14px 'Poppins',sans-serif;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+.btn--new{background:#222}
+.filler{max-width:1280px;margin:0 auto;padding:60px 20px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.filler div{aspect-ratio:4/3;border-radius:10px;background:#eef2f1}
+@media (max-width:700px){.hero h1{font-size:30px}.filler{grid-template-columns:1fr}}
+
+/* ---- jak pop-up Elementora (Typ: Modal) ---- */
+.pop{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.65)}
+.pop.is-open{display:flex;animation:pop-in .35s ease}
+@keyframes pop-in{from{opacity:0}}
+.pop__box{position:relative;width:min(1040px,100%);max-height:calc(100dvh - 24px);overflow:auto;border-radius:16px;background:#161616;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:pop-up .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop-up{from{transform:translateY(30px) scale(.97)}}
+.pop__close{position:absolute;right:12px;top:12px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.pop__close:hover{background:rgba(255,255,255,.22)}
+.pop__close:focus-visible{outline:3px solid #0cb4a5;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="note"><b>Podgląd pop-upu „Aplikacja” dla zurawdojo.com</b><small>tu pokazuje się po 3 s; na stronie np. po 20 s albo po przewinięciu</small>
+  <button type="button" id="open">Pokaż pop-up</button>
+  <button type="button" class="ghost" id="copy">Kopiuj kod</button><a href="zuraw-app-popup.html" download>Pobierz plik</a></div>
+<div class="topbar"></div>
+<div class="head">Żuraw Dojo <span>Zapisz się</span></div>
+<section class="hero">
+  <h3>Karate kyokushin dla dzieci, młodzieży i dorosłych we Wrocławiu</h3>
+  <h1>Droga do mistrzostwa zaczyna się w&nbsp;Żuraw Dojo</h1>
+  <p>Jesteśmy jednym z największych klubów karate kyokushin we Wrocławiu…</p>
+  <div class="btns"><span class="btn">Poznaj nas →</span><span class="btn">Aktualności →</span>
+    <button type="button" class="btn btn--new" id="heroApp">Aplikacja →</button></div>
+</section>
+<div class="filler"><div></div><div></div></div>
+
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="Aplikacja Żuraw Dojo">
+  <div class="pop__box">
+    <button type="button" class="pop__close" id="close" aria-label="Zamknij">×</button>
+    <!-- ↓↓↓ to wkleja się w widżet HTML w pop-upie ↓↓↓ -->
+@@TAG@@
+    <!-- ↑↑↑ koniec ↑↑↑ -->
+  </div>
+</div>
+
+<script>
+const pop = document.getElementById('pop');
+let last = null;
+const open = () => { last = document.activeElement; pop.classList.add('is-open'); document.getElementById('close').focus(); };
+const close = () => { pop.classList.remove('is-open'); if (last) last.focus(); };
+document.getElementById('open').onclick = open;
+document.getElementById('heroApp').onclick = open;
+document.getElementById('close').onclick = close;
+pop.addEventListener('click', (e) => { if (e.target === pop) close(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && pop.classList.contains('is-open')) close(); });
+setTimeout(open, 3000);
+document.getElementById('copy').addEventListener('click', async (e) => {
+  const b = e.currentTarget;
+  try {
+    const code = await (await fetch('zuraw-app-popup.html')).text();
+    await navigator.clipboard.writeText(code);
+    b.textContent = 'Skopiowane (' + Math.round(code.length / 1024) + ' KB)';
+  } catch {
+    b.textContent = 'Nie da się skopiować – pobierz plik';
+  }
+});
+</script>
+</body>
+</html>

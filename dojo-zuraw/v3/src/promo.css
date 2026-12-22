@@ -1,0 +1,228 @@
+/* Sekcja „Aplikacja” na zurawdojo.com. Żyje w shadow DOM, więc style strony (OceanWP, Elementor)
+   jej nie ruszają, a jej style nie wyciekają na stronę. Kroje Manrope i Poppins ładuje sama strona.
+   Wygląd jak sekcje strony: białe tło, turkusowy nadtytuł wersalikami, czarny nagłówek Manrope,
+   tekst Poppins 18px, przyciski-pigułki, zaokrąglenie zdjęć 10px. */
+:host{all:initial;display:block;container-type:inline-size;
+  --brand:#0cb4a5; --brand-d:#08776e; --dark:#222; --ink:#000; --ink-2:#4a4a4a; --paper:#f5f5f5;
+  --font:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --display:'Manrope','Poppins',system-ui,sans-serif;
+  --jp:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  font-family:var(--font);color:var(--ink-2);line-height:1.6;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;margin:0;padding:0}
+img{display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ================= układ ================= */
+.zp{max-width:1280px;margin:0 auto;padding:40px 10px;display:grid;grid-template-columns:1fr 1fr;gap:20px 70px;align-items:center}
+.zp.is-right .zp__media{order:2}
+.zp__media{position:relative;display:flex;justify-content:center;padding:30px 0 40px}
+/* miękka turkusowa poświata jak tło FAQ na stronie */
+.zp__glow{position:absolute;left:50%;top:50%;width:min(560px,100%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(12,180,165,.28) 0%,rgba(12,180,165,.10) 45%,rgba(12,180,165,0) 70%);pointer-events:none}
+.zp__text{min-width:0}
+
+.zp__eyebrow{font-family:var(--display);font-weight:400;font-size:16px;line-height:1.4;letter-spacing:3px;text-transform:uppercase;color:var(--brand)}
+.zp__title{font-family:var(--display);font-weight:700;font-size:50px;line-height:1.4;color:var(--ink);margin-top:6px;text-wrap:balance}
+.zp__title em{font-style:normal;color:var(--brand)}
+.zp__lead{font-size:18px;line-height:1.8;color:var(--ink);margin-top:14px;max-width:34em}
+
+/* rozdziały jako małe pigułki */
+.zp__chips{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.zp__chips button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 6px;border-radius:50px;border:1.5px solid #d9d9d9;background:#fff;
+  font-size:14px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--ink-2);transition:background .25s,border-color .25s,color .25s}
+.zp__chips span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--paper);font-family:var(--jp);font-size:15px;line-height:1;letter-spacing:0;color:var(--ink-2);transition:inherit}
+.zp__chips .is-done{border-color:var(--brand);color:var(--brand-d)}
+.zp__chips .is-done span{background:rgba(12,180,165,.14);color:var(--brand-d)}
+.zp__chips .is-now{background:var(--brand);border-color:var(--brand);color:#fff}
+.zp__chips .is-now span{background:#fff;color:var(--brand)}
+.zp__chips button:focus-visible{outline:3px solid var(--dark);outline-offset:2px}
+@media (hover:hover){.zp__chips button:hover{border-color:var(--brand);color:var(--brand-d)}.zp__chips .is-now:hover{color:#fff}}
+
+/* opis bieżącego rozdziału */
+.zp__card{margin-top:22px;min-height:178px;padding:24px 28px;border-radius:10px;background:var(--paper)}
+.zp__step{font-size:13px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--brand-d)}
+.zp__ctitle{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.3;color:var(--ink);margin-top:6px;text-wrap:balance}
+.zp__ctitle em{font-style:normal;color:var(--brand)}
+.zp__ctext{font-size:16px;line-height:1.7;color:var(--ink-2);margin-top:8px;text-wrap:pretty}
+.zp__step,.zp__ctitle,.zp__ctext{transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.zp__ctitle{transition-delay:.05s}.zp__ctext{transition-delay:.1s}
+.zp__card.is-out .zp__step,.zp__card.is-out .zp__ctitle,.zp__card.is-out .zp__ctext{opacity:0;transform:translateY(10px)}
+
+/* sklepy – na razie „wkrótce” */
+.zp__stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.store{display:inline-flex;align-items:center;gap:12px;padding:10px 24px 10px 18px;border-radius:50px;background:var(--dark);color:#fff}
+.store svg{width:22px;height:22px;flex:none;color:var(--brand)}
+.store span{display:flex;flex-direction:column;font-family:var(--display);font-weight:700;font-size:17px;line-height:1.15}
+.store small{font-family:var(--font);font-weight:400;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.65)}
+
+/* ================= telefon ================= */
+/* telefon ma stały rozmiar 414×915 i jest skalowany (--s ustawia skrypt wg szerokości kolumny) */
+.zp__phone{position:relative;width:calc(414px * var(--s,.74));height:calc(915px * var(--s,.74));flex:none}
+.phone{position:absolute;left:0;top:0;width:414px;height:915px;padding:12px;border-radius:64px;background:#141414;transform:scale(var(--s,.74));transform-origin:0 0;
+  box-shadow:0 0 0 2px #3a3a3a inset,0 40px 70px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.06)}
+.scr{position:relative;width:390px;height:891px;border-radius:52px;overflow:hidden;background:var(--paper)}
+.sb{position:absolute;left:0;right:0;top:0;height:47px;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 46px;font-size:16px;font-weight:600;color:#fff;background:var(--sb,var(--brand));transition:background .35s}
+.sb__island{position:absolute;left:50%;top:11px;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000}
+.sb__icons{display:flex;gap:6px;align-items:center}
+.sb__icons svg{height:12px;fill:currentColor}
+.home{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:rgba(0,0,0,.55);z-index:30}
+.views{position:absolute;left:0;right:0;top:47px;height:844px;overflow:hidden}
+.view{position:absolute;inset:0;background:var(--paper);transition:transform .45s var(--ease),opacity .45s var(--ease)}
+.view.is-off-r{transform:translateX(100%)}
+.view.is-off-l{transform:translateX(-28%);opacity:.55}
+.view.is-fade{opacity:0}
+.view > img,.view__content > img{width:390px;height:auto}
+.view__content{position:absolute;left:0;top:0;width:390px;transition:transform .9s var(--ease)}
+.view__head,.view__foot{position:absolute;left:0;width:390px;background-size:390px 844px;background-repeat:no-repeat;z-index:2}
+.view__head{top:0;background-position:0 0}
+.view__foot{bottom:0;height:64px;background-position:0 100%}
+.hot{position:absolute;border-radius:12px;background:rgba(0,0,0,0);transition:background .15s;z-index:1}
+.hot.is-hit{background:rgba(0,0,0,.16)}
+.typing{position:absolute;display:flex;align-items:center;padding:0 13px;background:#fff;border:2px solid var(--brand);border-radius:6px;font-size:16px;color:#222;z-index:3}
+.typing::after{content:'';width:2px;height:20px;margin-left:1px;background:var(--brand);animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+/* odtwarzacz filmu: prawdziwy klip, pasek postępu i czas leżą na zrzucie (tam są ukryte) */
+.clip{position:absolute;object-fit:contain;background:var(--dark);border-radius:12px;z-index:1}
+.clip-track{position:absolute;border-radius:6px;overflow:hidden;z-index:1}
+.clip-track span{display:block;height:100%;width:0;background:var(--brand)}
+.clip-time{position:absolute;font-size:12.8px;line-height:18px;color:#666;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:1}
+
+/* palec – w układzie telefonu (px ekranu, przed skalowaniem) */
+.finger{position:absolute;left:0;top:0;width:0;height:0;z-index:50;opacity:0;transition:opacity .25s,transform .6s var(--ease);pointer-events:none}
+.finger.is-on{opacity:1}
+.finger__dot{position:absolute;left:-32px;top:-32px;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.45);border:3px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.1);transition:transform .15s}
+.finger.is-press .finger__dot{transform:scale(.78);background:rgba(12,180,165,.6)}
+.finger__ring{position:absolute;left:-32px;top:-32px;width:64px;height:64px;border-radius:50%;border:3px solid #3fd3c5;opacity:0}
+.finger.is-press .finger__ring{animation:ring .55s ease-out}
+@keyframes ring{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(2.2)}}
+.finger__label{position:absolute;left:0;bottom:46px;transform:translateX(-50%);background:var(--dark);color:#fff;font-size:22px;font-weight:600;padding:9px 18px;border-radius:14px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.finger__label::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--dark)}
+.finger__label:empty{display:none}
+
+/* liczba przy telefonie */
+.stat{position:absolute;z-index:20;right:calc(50% - 300px);bottom:70px;background:#fff;color:var(--ink);border-radius:16px;padding:14px 22px 14px 16px;box-shadow:0 18px 40px rgba(0,0,0,.18);display:flex;align-items:center;gap:13px;
+  opacity:0;transform:translateY(14px) scale(.94);transition:opacity .45s var(--ease),transform .55s cubic-bezier(.3,1.4,.5,1)}
+.stat.is-on{opacity:1;transform:none}
+.stat__kanji{flex:none;width:44px;height:44px;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center;font-family:var(--jp);font-size:21px;line-height:1}
+.stat b{display:block;font-family:var(--display);font-weight:700;font-size:30px;line-height:1;color:var(--ink);white-space:nowrap}
+.stat b em{font-style:normal;color:var(--brand)}
+.stat small{display:block;font-size:13px;line-height:1.3;color:var(--ink-2);margin-top:5px;white-space:nowrap}
+
+/* ================= wąsko (telefon, wąska kolumna) ================= */
+@container (max-width: 900px){
+  .zp{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:30px 0}
+  .zp__text{display:contents}
+  .zp__eyebrow{order:1}.zp__title{order:2}.zp__lead{order:3}
+  .zp__media{order:4;margin-top:10px;padding:20px 0 30px}
+  .zp__card{order:5;margin-top:0}
+  .zp__chips{order:6}
+  .zp__stores{order:7}
+  .zp__title{font-size:34px;line-height:1.3}
+  .zp__lead{font-size:16px;line-height:1.7}
+  .stat{right:auto;left:calc(50% + 40px);bottom:30px}
+}
+@container (max-width: 520px){
+  .zp__title{font-size:28px}
+  .zp__card{padding:20px;min-height:200px}
+  .zp__ctitle{font-size:22px}
+  .zp__ctext{font-size:15px}
+  .zp__chips{gap:8px}
+  .zp__chips button{height:36px;font-size:12px;padding:0 12px 0 5px;letter-spacing:.5px}
+  .zp__chips span{width:26px;height:26px;font-size:14px}
+  .stat{left:auto;right:0;bottom:24px;padding:10px 14px 10px 10px;gap:10px}
+  .stat__kanji{width:36px;height:36px;font-size:17px}
+  .stat b{font-size:22px}
+  .stat small{font-size:11px}
+  .store{padding:8px 18px 8px 14px}
+  .store span{font-size:15px}
+}
+
+/* elementy tylko dla pop-upu */
+.zp__kanji,.zp__brand,.sticker{display:none}
+
+/* ================= pop-up jako reklama (data-variant="popup") =================
+   Ciemna plansza jak animacja promo (dojo-zuraw/v2): turkusowa poświata, 極真 w tle, plakietka „Nowość”,
+   na otwarcie zdjęcia technik wokół telefonu. Kolory i kroje te same co na stronie. */
+:host([data-variant="popup"]){color:#fff}
+:host([data-variant="popup"]) .zp{position:relative;overflow:hidden;max-width:none;padding:44px 56px 40px;grid-template-columns:1.08fr .92fr;gap:10px 30px;
+  background:radial-gradient(ellipse 55% 80% at 80% 55%,rgba(12,180,165,.40) 0%,rgba(12,180,165,0) 70%),
+             radial-gradient(ellipse 45% 55% at 0% 100%,rgba(12,180,165,.16) 0%,rgba(12,180,165,0) 70%),#161616}
+:host([data-variant="popup"]) .zp__media{order:2;padding:0}
+:host([data-variant="popup"]) .zp__text{position:relative;z-index:1}
+:host([data-variant="popup"]) .zp__glow,:host([data-variant="popup"]) .zp__eyebrow,:host([data-variant="popup"]) .zp__lead{display:none}
+:host([data-variant="popup"]) .zp__kanji{display:block;position:absolute;right:-30px;top:-40px;font-family:var(--jp);font-weight:700;font-size:430px;line-height:.9;writing-mode:vertical-rl;color:rgba(255,255,255,.045);pointer-events:none;user-select:none}
+
+:host([data-variant="popup"]) .zp__brand{display:flex;align-items:center;gap:14px}
+.zp__brand img{width:54px;height:54px;border-radius:50%;object-fit:contain;background:#fff;padding:3px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.zp__brand b{display:block;font-family:var(--display);font-weight:700;font-size:20px;line-height:1.15;color:#fff}
+.zp__brand i{display:block;font-style:normal;font-size:13px;letter-spacing:.06em;color:rgba(255,255,255,.6)}
+.zp__new{display:inline-flex;align-items:center;gap:8px;margin-left:6px;padding:7px 14px 7px 12px;border-radius:50px;background:var(--brand);color:#fff;font-size:12px;font-weight:500;letter-spacing:2px;text-transform:uppercase;line-height:1}
+.zp__new::before{content:'';width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+
+:host([data-variant="popup"]) .zp__title{font-size:56px;line-height:1.06;letter-spacing:-.02em;color:#fff;margin-top:30px}
+:host([data-variant="popup"]) .zp__card{min-height:156px;margin-top:22px;padding:0;background:none;border-radius:0}
+:host([data-variant="popup"]) .zp__step{color:#3fd3c5}
+:host([data-variant="popup"]) .zp__ctitle{font-size:26px;color:#fff;margin-top:8px}
+:host([data-variant="popup"]) .zp__ctext{font-size:16px;color:rgba(255,255,255,.75);max-width:30em}
+:host([data-variant="popup"]) .zp__chips{margin-top:16px;gap:8px}
+:host([data-variant="popup"]) .zp__chips button{height:34px;font-size:11px;padding:0 12px 0 4px;letter-spacing:1px;border-color:rgba(255,255,255,.18);background:transparent;color:rgba(255,255,255,.55)}
+:host([data-variant="popup"]) .zp__chips span{width:26px;height:26px;font-size:14px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.6)}
+:host([data-variant="popup"]) .zp__chips .is-done{border-color:var(--brand);color:rgba(255,255,255,.85)}
+:host([data-variant="popup"]) .zp__chips .is-done span{background:rgba(12,180,165,.22);color:#3fd3c5}
+:host([data-variant="popup"]) .zp__chips .is-now{background:var(--brand);border-color:var(--brand);color:#fff}
+:host([data-variant="popup"]) .zp__chips .is-now span{background:#fff;color:var(--brand)}
+:host([data-variant="popup"]) .zp__chips button:focus-visible{outline-color:#fff}
+@media (hover:hover){:host([data-variant="popup"]) .zp__chips button:hover{border-color:var(--brand);color:#fff}}
+:host([data-variant="popup"]) .zp__stores{margin-top:24px}
+:host([data-variant="popup"]) .store{background:#fff;color:#111;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+:host([data-variant="popup"]) .store small{color:#666}
+
+/* telefon: przechylony na otwarcie i na koniec, prosto, kiedy palec stuka */
+:host([data-variant="popup"]) .zp__phone{transition:transform 1s var(--ease)}
+:host([data-variant="popup"]) .zp.m-tilt .zp__phone{transform:rotate(4deg) scale(.97)}
+:host([data-variant="popup"]) .phone{box-shadow:0 0 0 2px #3a3a3a inset,0 40px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+:host([data-variant="popup"]) .stat{left:auto;right:-14px;bottom:56px;box-shadow:0 24px 50px rgba(0,0,0,.45)}
+
+/* zdjęcia technik wokół telefonu */
+:host([data-variant="popup"]) .sticker{display:block;position:absolute;z-index:25;width:168px;border-radius:14px;border:5px solid #fff;overflow:hidden;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.5);
+  opacity:0;transform:scale(.4) rotate(-12deg);transition:opacity .5s var(--ease),transform .7s cubic-bezier(.3,1.5,.5,1)}
+.sticker img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.sticker span{display:block;padding:5px 8px 3px;font-family:var(--display);font-weight:700;font-size:14px;line-height:1.2;color:#111}
+:host([data-variant="popup"]) .sticker.is-on{opacity:1;transform:scale(1) rotate(var(--rot,0deg))}
+.sticker--1{left:-6px;top:20px;--rot:-8deg}
+.sticker--2{right:-20px;top:4px;--rot:6deg}
+.sticker--3{right:-26px;bottom:110px;--rot:-4deg}
+.sticker--4{left:-14px;bottom:60px;--rot:7deg}
+
+@container (max-width: 900px){
+  :host([data-variant="popup"]) .zp{padding:26px 22px 24px}
+  :host([data-variant="popup"]) .zp__brand{order:0;padding-right:44px}
+  :host([data-variant="popup"]) .zp__title{font-size:36px;margin-top:18px}
+  :host([data-variant="popup"]) .zp__media{order:4;padding:18px 0 14px}
+  :host([data-variant="popup"]) .zp__card{min-height:0;margin-top:4px}
+  :host([data-variant="popup"]) .zp__kanji{font-size:300px;right:-40px;top:120px}
+  :host([data-variant="popup"]) .stat{right:calc(50% - 190px)}
+}
+@container (max-width: 520px){
+  /* na telefonie: marka, nagłówek, telefon, opis (bez pigułek i sklepów – ostatnia scena mówi „wkrótce w App Store i Google Play”) */
+  :host([data-variant="popup"]) .zp__chips,:host([data-variant="popup"]) .zp__stores{display:none}
+  :host([data-variant="popup"]) .zp{padding:18px 18px 22px}
+  .zp__brand img{width:40px;height:40px}
+  .zp__brand b{font-size:16px}
+  .zp__brand i{font-size:11px}
+  .zp__new{padding:5px 10px 5px 9px;font-size:10px;letter-spacing:1.5px;margin-left:2px}
+  :host([data-variant="popup"]) .zp__title{font-size:28px;margin-top:14px}
+  :host([data-variant="popup"]) .zp__media{padding:10px 0 12px}
+  :host([data-variant="popup"]) .zp__ctitle{font-size:19px}
+  :host([data-variant="popup"]) .zp__ctext{font-size:14px;line-height:1.6}
+  :host([data-variant="popup"]) .stat{right:0}
+  :host([data-variant="popup"]) .sticker{width:112px;border-width:4px;border-radius:10px}
+  .sticker span{font-size:11px;padding:3px 6px 2px}
+  .sticker--1{left:0}.sticker--2{right:0}.sticker--3{right:0;bottom:80px}.sticker--4{left:0;bottom:40px}
+}
+
+/* przewijanie scen do przodu i pauza */
+.ff *,.ff *::before,.ff *::after{transition:none!important;animation:none!important}
+.is-paused *,.is-paused *::before,.is-paused *::after{animation-play-state:paused!important}

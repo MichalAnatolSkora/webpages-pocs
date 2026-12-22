@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0806">
+<meta name="color-scheme" content="dark">
+<title>Dustline · Wojna klanów v13</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="2" height="5" fill="rgba(0,0,0,.3)"/></pattern>
+  <filter id="rockF" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="5" seed="4" result="n"/>
+    <feDiffuseLighting in="n" lighting-color="#fff" surfaceScale="4.5" result="l"><feDistantLight azimuth="235" elevation="38"/></feDiffuseLighting>
+    <feComposite in="l" in2="SourceGraphic" operator="arithmetic" k1="1.25" k2="0" k3="0" k4="0" result="m"/>
+    <feComposite in="m" in2="SourceAlpha" operator="in"/>
+  </filter>
+  <filter id="glowF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadowF" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".75"/></filter>
+  <linearGradient id="stoneG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1eadc"/><stop offset=".5" stop-color="#b9ad97"/><stop offset="1" stop-color="#6d6353"/></linearGradient>
+  <radialGradient id="treeG" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#5f7d3c"/><stop offset=".6" stop-color="#344a22"/><stop offset="1" stop-color="#1b2612"/></radialGradient>
+  <pattern id="hazard" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#f2c230"/><rect width="7" height="14" fill="#1a1a18"/></pattern>
+  <radialGradient id="shaftG"><stop offset="0" stop-color="#000"/><stop offset=".7" stop-color="#0d0b0a"/><stop offset="1" stop-color="#3a3029"/></radialGradient>
+  <filter id="nvF" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".7"/></filter>
+  <linearGradient id="crystG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3ecff"/><stop offset=".45" stop-color="#b9a6ff"/><stop offset="1" stop-color="#5fd4e6"/></linearGradient>
+</defs></svg>
+
+<div class="bgx" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand"><b class="logo"><i aria-hidden="true"></i>DUSTLINE</b><small>Wojna klanów</small></div>
+  <div class="kick"><p><span id="seasonN">SEZON 1</span> <b id="clkDay">Dzień 12/28</b></p>
+    <button class="clk" id="clk" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Czas sezonu: pauza i tempo"><i class="rec" aria-hidden="true"></i><span id="clkT">Śr 21:06</span><small id="clkS">×60</small></button>
+    <div class="clk-pop" id="clkPop" hidden></div>
+  </div>
+  <div class="dd mapsel"><span class="dd-l">Mapa</span>
+    <select id="mapSel">
+      <option value="1">1 · Kopalnia</option>
+      <option value="2">2 · Kamieniołom</option>
+      <option value="3">3 · Bunkier</option>
+    </select>
+  </div>
+  <div class="dd as"><span id="asEmb"></span><span class="dd-l">Grasz jako</span><select id="asClan"></select></div>
+</header>
+
+<h1 class="sr-only">Dustline · wojna klanów</h1>
+
+<main>
+  <!-- TERAZ: najwyżej trzy sprawy do załatwienia, walki, kronika -->
+  <section class="pane pane-teraz" data-pane="teraz">
+    <div class="frame box now-box">
+      <div class="now-top"><h2 class="pill">Co teraz</h2><div class="now-me" id="nowHead"></div></div>
+      <ol class="now-list" id="nowList"></ol>
+      <p class="now-more" id="nowMore"></p>
+      <div class="now-days" id="nowDays"></div>
+    </div>
+    <div class="frame box bat-box">
+      <h2 class="pill">Walki</h2>
+      <ol class="bt-list" id="battles"></ol>
+      <button class="more-b" id="batMore" type="button" data-oact="allbat"></button>
+    </div>
+    <div class="frame box log-box">
+      <div class="log-head"><h2 class="pill">Kronika</h2><button class="rp-start" id="rpStart" type="button">Powtórka sezonu</button></div>
+      <p class="cap">Dotknij przejęcia, żeby zobaczyć mapę w tamtej chwili.</p>
+      <ol id="log" class="log"></ol>
+    </div>
+  </section>
+
+  <!-- MAPA: przekrój ziemi (wszystkie poziomy) i mapa jednego poziomu -->
+  <section class="pane pane-mapa" data-pane="mapa" hidden>
+    <div class="strata frame" id="strata">
+      <div class="strata-head"><h2 class="pill">Poziomy</h2><span class="hint">Dotknij poziomu</span></div>
+      <p class="fl-cap">Im głębiej, tym więcej punktów. Linie to przejścia.</p>
+      <svg class="board" id="board" role="img" aria-label="Przekrój mapy: wybierz poziom"></svg>
+    </div>
+
+    <nav class="lv-strip" id="lvStrip" aria-label="Poziomy"></nav>
+    <div class="level frame" id="level">
+      <div class="lv-head">
+        <button class="back" id="lvBack" type="button" aria-label="Wszystkie poziomy"><i></i><span>Poziomy</span></button>
+        <h2 class="pill lv-pill" id="lvTitle"></h2>
+        <div class="lv-nav"><button type="button" data-d="-1" aria-label="Poziom wyżej">▲</button><i class="lv-stack" id="lvStack" aria-hidden="true"></i><button type="button" data-d="1" aria-label="Poziom niżej">▼</button></div>
+      </div>
+      <div class="lv-mode" id="lvMode" role="group" aria-label="Co pokazuje mapa"><button type="button" data-m="kto">Kto trzyma</button><button type="button" data-m="co">Co możecie</button><button type="button" data-m="pkt">Punkty</button></div>
+      <p class="lv-say" id="lvSub"></p>
+      <div class="replay" id="replay" hidden></div>
+      <div class="map-box" id="mapBox"><div class="map-wrap" id="mapWrap"><svg id="map2d"></svg><div class="tip" id="tip" hidden></div></div>
+        <button class="zoom-btn" id="zoomBtn" type="button"></button>
+        <p class="lv-key" id="lvKey"></p></div>
+    </div>
+
+    <aside class="sheet frame" id="sheet" aria-live="polite">
+      <div class="sheet-bar"><span class="grip"></span><button class="ul-x sheet-x" id="sheetX" type="button" aria-label="Zamknij">✕</button></div>
+      <div class="card" id="card"></div>
+    </aside>
+    <div class="sheet-bg" id="sheetBg"></div>
+  </section>
+
+  <!-- KLAN: rozkazy lidera, zapisy na walki, skład -->
+  <section class="pane pane-klan" data-pane="klan" hidden>
+    <div class="frame box klan-head" id="klanHead"></div>
+    <div class="frame box">
+      <h2 class="pill">Rozkazy</h2>
+      <ol class="ord-list" id="orders"></ol>
+    </div>
+    <div class="frame box pact-box">
+      <h2 class="pill">Umowy</h2>
+      <div id="pactRing"></div>
+      <p class="cap" id="pactN"></p>
+      <ul class="pacts" id="pacts"></ul>
+    </div>
+    <div class="frame box" id="ordDoneBox" hidden>
+      <h2 class="pill">Ostatnie walki klanu</h2>
+      <ol class="ord-done" id="ordDone"></ol>
+    </div>
+    <div class="frame box">
+      <h2 class="pill">Skład klanu</h2>
+      <p class="cls-leg" id="clsLeg"></p>
+      <ul class="roster" id="roster"></ul>
+    </div>
+  </section>
+
+  <!-- RANKING -->
+  <section class="pane pane-ranking" data-pane="ranking" hidden>
+    <div class="frame box">
+      <h2 class="pill">Ranking sezonu <small>punkty z terenów na dzień</small></h2>
+      <ol class="hero-clans" id="heroClans"></ol>
+    </div>
+    <div class="frame box">
+      <h2 class="pill">Nagrody sezonu</h2>
+      <ul class="goals" id="goals"></ul>
+    </div>
+    <div class="frame box">
+      <h2 class="pill">Klany i boty</h2>
+      <p class="cap">Ile terenów kto trzyma na każdym poziomie.</p>
+      <table id="clans"></table>
+    </div>
+  </section>
+  <!-- POMOC: zasady jako zwykły ekran, jak pozostałe zakładki -->
+  <section class="pane pane-pomoc" data-pane="pomoc" hidden>
+    <div class="frame box help-pane">
+      <h2 class="pill">Jak to działa</h2>
+    <p class="help-lead" id="helpLead"></p>
+    <h4 class="help-sub">Jak czytać mapę</h4>
+    <ul class="help-map">
+      <li><b>Poziomy.</b> Piętra leżą jedno pod drugim, od powierzchni (P) do dna (−5). Każde ma swoją małą mapę, a białe linie pokazują, którędy da się przejść niżej. Dotknij piętra, żeby wejść.</li>
+      <li><b>Kto trzyma.</b> Kolor to klan, godło stoi raz na każdym jego obszarze. Wasze tereny mają biały brzeg, szare w paski należą do botów, ciemne zagłębienia są wolne. Skrzyżowane kreski oznaczają walkę: bursztynowe trwa teraz, czarne jest umówiona.</li>
+      <li><b>Co możecie.</b> Biały obrys mają tereny, na które możecie teraz ruszyć, z szansą w procentach. Przerywaną linią zaznaczone są miejsca, gdzie możecie wykopać nową komorę.</li>
+      <li><b>Punkty.</b> Ile punktów na dzień daje teren i jakie jest na nim złoże.</li>
+      <li><b>Strzałka z numerem</b>, np. ▼ −1, to przejście na poziom niżej lub wyżej. Tylko tędy da się atakować między poziomami.</li>
+    </ul>
+    <h4 class="help-sub">Jak się zdobywa teren</h4>
+    <div class="rule-grid">
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="6" y="22" width="44" height="28"/><rect x="70" y="22" width="44" height="28" class="t"/><path d="M50 36h16" class="ar"/><path d="M62 31l5 5-5 5" class="ar"/></svg>
+      <h4>W bok</h4>
+      <p>Sąsiedni teren na tym samym poziomie. W grze atakujący wkopują się do komnaty obrońców przez ścianę.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="38" y="4" width="44" height="24"/><rect x="38" y="42" width="44" height="24" class="t"/><path d="M60 28v12" class="ar"/><path d="M55 36l5 5 5-5" class="ar"/></svg>
+      <h4>W dół</h4>
+      <p>Teren pod Waszym, ale tylko tam, gdzie jest przejście: szyb, upadowa, komin z drabiną albo nora glist. Na każdą parę poziomów są trzy przejścia, więc to one są najcenniejsze. Głębiej teren daje więcej punktów, a złoża są rzadsze i droższe: węgiel i żelazo przy powierzchni, tytan i złoto na dnie. Atakujący przebijają strop.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="38" y="4" width="44" height="24" class="t"/><rect x="38" y="42" width="44" height="24"/><path d="M60 42V30" class="ar"/><path d="M55 34l5-5 5 5" class="ar"/></svg>
+      <h4>W górę</h4>
+      <p>Klan z głębi może odbić teren nad sobą tym samym przejściem. Wychodzą z podłogi komnaty, więc obrońcy pilnują też szybu.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="38" y="20" width="44" height="30" class="b"/><rect x="38" y="20" width="44" height="30" class="hb"/><path d="M14 35h18" class="ar"/><path d="M28 30l5 5-5 5" class="ar"/></svg>
+      <h4>Boty</h4>
+      <p>Część terenów trzymają boty: roboty i jaskiniowcy z karabinami przy powierzchni, jaszczury głębiej, wielkie glisty na dnie. Same nie atakują. Teren bierze klan, który wyczyści ich komnatę.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="38" y="20" width="44" height="30" class="t"/><path d="M14 35h18M88 35h18M60 4v12M60 54v12" class="ar dash"/></svg>
+      <h4>Umawianie</h4>
+      <p>Wyzwanie na termin z okna walk. Obrońcy muszą je potwierdzić. Kto nie potwierdzi do początku walki, oddaje teren. Wolny teren bierze pierwsza drużyna, która dokopie się do komnaty.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="10" y="22" width="40" height="28"/><rect x="70" y="22" width="40" height="28" class="t"/><path d="M50 36h16" class="ar dash"/><path d="M84 28l12 16M96 28l-12 16" class="ar"/></svg>
+      <h4>Kopanie i budowa</h4>
+      <p>W litej skale, gruzie i lesie obok Waszego terenu nic nie ma, więc nikt tego nie zajmuje. Wykopcie tam nową komorę: dzień przy powierzchni, do trzech dni na dnie. Komora jest Wasza bez walki, czasem z trafionym złożem. W pustej komorze stawiacie umocnienia, magazyn urobku, nasłuch albo kwaterę. Betonu się nie przekopie.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="38" y="20" width="44" height="30" class="t"/><path d="M14 35h18" class="ar"/><path d="M28 30l5 5-5 5" class="ar"/><path d="M88 26h22M88 35h22M88 44h14" class="ar dash"/></svg>
+      <h4>Rozkazy klanu</h4>
+      <p>Lider wybiera cele ataku, potwierdza terminy obrony i stawia warty na przejściach. Gracze zapisują się do składu: idę, rezerwa albo nie mogę. Im pełniejszy skład, tym większa szansa. Pusty skład oddaje walkę bez gry.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><circle cx="60" cy="35" r="24" class="t"/><path d="M60 35V19M60 35l11 7" class="ar"/></svg>
+      <h4>Czas sezonu</h4>
+      <p>Sezon trwa 28 dni, walki są codziennie od 18:00 do 23:00 i trwają po 20 minut. O północy klany dostają punkty za trzymane tereny. W tym pokazie czas płynie szybciej; zegar w pasku pozwala go zatrzymać, przyspieszyć albo przeskoczyć do następnej walki.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="38" y="12" width="44" height="46" class="t"/><path d="M12 35h22" class="ar"/><path d="M30 30l5 5-5 5" class="ar"/><path d="M58 12v46" class="ar dash"/></svg>
+      <h4>Podgląd walki</h4>
+      <p>Trwającą walkę można oglądać: plan komory z góry, pozycje graczy, trafienia i to, ile komory ma każda strona. Kto na koniec trzyma więcej niż połowę, bierze teren. Po walce zostaje raport.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="8" y="22" width="34" height="26"/><rect x="78" y="22" width="34" height="26"/><path d="M42 31h36M42 39h36" class="ar"/></svg>
+      <h4>Umowy</h4>
+      <p>Rozejm na 3 dni: nie atakujecie się. Sojusz na 7 dni: przechodzicie też przez swoje tereny i dosyłacie sobie do 2 ludzi na walkę. Klan może mieć jednego sojusznika. Zerwanie kosztuje 30 albo 60 punktów i przez 3 dni nikt nic z takim klanem nie podpisze.</p>
+    </article>
+    <article class="frame">
+      <svg viewBox="0 0 120 70" class="rd"><rect x="46" y="14" width="28" height="48" class="t"/><rect x="16" y="30" width="28" height="32"/><rect x="76" y="40" width="28" height="22"/></svg>
+      <h4>Finał sezonu</h4>
+      <p>Od 26. do 28. dnia najgłębszy poziom daje potrójne punkty. Potem jest podium, nagrody dla klanu i graczy, a następny sezon zaczyna się na czystej mapie.</p>
+    </article>
+  </div>
+    <p class="help-credits">Wojna klanów · POC v13. Klany, gracze, złoża i nagrody są przykładowe, a przebieg walk losuje strona zamiast prawdziwych meczów. Ikony klanów i botów: <a href="https://game-icons.net">game-icons.net</a> (Lorc, Delapouite i inni), licencja <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+    </div>
+  </section>
+</main>
+
+<!-- zakładki jak w grze: na telefonie pasek na dole, szerzej kolumna po lewej -->
+<nav class="tabs" id="tabs" aria-label="Widoki">
+  <button data-tab="teraz" class="on" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5l1.6 1.6 2.9-3.2M3.5 12l1.6 1.6 2.9-3.2M3.5 18.5l1.6 1.6 2.9-3.2M11.5 5.8h9M11.5 12.3h9M11.5 18.8h9"/></svg><span>Teraz</span><b id="nNow"></b></button>
+  <button data-tab="mapa" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l4.3 2.5v5L12 12.6 7.7 10.1v-5zM7.4 12.6l4.3 2.5v5l-4.3 2.5-4.3-2.5v-5zM16.6 12.6l4.3 2.5v5l-4.3 2.5-4.3-2.5v-5z"/></svg><span>Mapa</span></button>
+  <button data-tab="klan" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21.5V2.8M5 3.5h13.5l-2.6 4.3 2.6 4.3H5"/><path d="M9.2 6.4l1.6 1.4 1.6-1.4 1.6 1.4"/></svg><span>Klan</span></button>
+  <button data-tab="ranking" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21v-7h6v7zM9 21V9h6v12zM15 21v-5h6v5zM12 2.8l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg><span>Ranking</span></button>
+  <button data-tab="pomoc" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.2 9.4a2.9 2.9 0 1 1 4.1 2.6c-.9.4-1.3 1-1.3 1.9v.6M12 17.4v.1"/></svg><span>Pomoc</span></button>
+</nav>
+
+<!-- wspólne okno: plan ataku, podgląd walki, raport, finał -->
+<div class="ov" id="ov" hidden></div>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script src="icons.js"></script>
+<script src="paint.js"></script>
+<script src="walka.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
