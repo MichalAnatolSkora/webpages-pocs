@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StableTech — wdrożenia systemów IT | Michał Skóra</title>
+<meta name="description" content="Integracje płatności, smart kamery i modele 3D z drona. Od pomysłu do działającego systemu na produkcji.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FF5B22">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23FF5B22'/><rect x='4' y='11' width='24' height='10' rx='5' fill='%2317110D'/><rect x='12' y='13' width='8' height='6' rx='3' fill='%23fff'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="preload" as="fetch" type="model/gltf-binary" href="zamek.glb" crossorigin>
+<link rel="preload" as="fetch" type="model/gltf-binary" href="glowa.glb" crossorigin>
+<link rel="preload" as="fetch" type="model/gltf-binary" href="wlosy.glb" crossorigin>
+<link rel="preload" as="fetch" type="model/gltf-binary" href="cialo.glb" crossorigin>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<a class="skip" href="#uslugi" data-en="Skip to content">Przejdź do treści</a>
+
+<nav class="nav" aria-label="Menu">
+  <a class="nav-logo" href="#start">StableTech</a>
+  <div class="nav-links">
+    <a href="#uslugi" data-en="Services">Usługi</a>
+    <a href="#proces" data-en="Process">Proces</a>
+    <a href="#o-mnie" data-en="About">O mnie</a>
+  </div>
+  <button class="lang" type="button" aria-label="Switch to English">EN</button>
+  <a class="pill pill-sm" href="#kontakt" data-en="Contact">Kontakt</a>
+</nav>
+
+<main>
+<div class="scena">
+  <div class="track"><div class="stage">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div class="tags">
+      <a class="tag" data-k="term" href="#platnosci" data-en="Payments">Płatności</a>
+      <a class="tag" data-k="terrain" href="#teren" data-en="3D terrain">Teren 3D</a>
+      <a class="tag" data-k="board" href="#kamery" data-en="Smart cameras">Smart kamery</a>
+      <a class="tag" data-k="voice" href="#glos" data-en="AI voice agent, soon">Asystent AI, wkrótce</a>
+    </div>
+  </div></div>
+
+  <section class="panel hero" id="start">
+    <h1><span class="w w1">Stable</span><span class="w w2">Tech</span></h1>
+    <div class="hero-copy">
+      <p class="lead" data-en="IT systems, from an idea to production.">Wdrożenia systemów IT. Od pomysłu do działającej produkcji.</p>
+      <a class="pill" href="#kontakt" data-en="Let's talk">Porozmawiajmy</a>
+    </div>
+    <p class="hero-fact"><b><span class="lata">14</span> <span data-en="years">lat</span></b><span data-en="in the field, on large banking projects among others">w zawodzie, m.in. w dużych projektach bankowych</span></p>
+  </section>
+
+  <section class="panel" id="uslugi">
+    <div class="copy">
+      <h2 data-en="Four things on one tray">Cztery rzeczy na jednej tacy</h2>
+      <p data-en="Payments, smart cameras and 3D models from a drone already work and you can see them. The AI voice agent is on its way.">Płatności, smart kamery i modele 3D z drona już działają i można je obejrzeć. Głosowy asystent AI jest w drodze.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="platnosci">
+    <div class="copy">
+      <h2 data-en="Payment integrations">Integracje płatności</h2>
+      <p data-en="I connect payment systems to your application: Stripe, PayU, Przelewy24.">Podłączam systemy płatności do Twojej aplikacji: Stripe, PayU, Przelewy24.</p>
+      <a class="more" href="https://github.com/MichalAnatolSkora/payments-library" target="_blank" rel="noopener" data-en="See the library on GitHub">Zobacz bibliotekę na GitHubie</a>
+    </div>
+  </section>
+
+  <section class="panel" id="kamery">
+    <div class="copy">
+      <h2 data-en="Smart cameras">Smart kamery</h2>
+      <p data-en="Monitoring with real-time image analysis. YOLO runs on site, on a Raspberry Pi 5 with a Hailo-10H.">Monitoring z analizą obrazu w czasie rzeczywistym. YOLO działa na miejscu, na Raspberry Pi 5 z układem Hailo-10H.</p>
+      <a class="more" href="https://github.com/MichalAnatolSkora/yolo-on-rpi5-hailo10h" target="_blank" rel="noopener" data-en="See the code on GitHub">Zobacz kod na GitHubie</a>
+    </div>
+  </section>
+
+  <section class="panel" id="teren">
+    <div class="copy">
+      <h2 data-en="3D terrain from a drone">Model 3D terenu z drona</h2>
+      <p data-en="I turn drone photos into an interactive 3D model embedded in a website. This is the castle in Ratno Dolne, a real model made from photos.">Zdjęcia z drona zamieniam w interaktywny model 3D osadzony na stronie. To zamek w Ratnie Dolnym, prawdziwy model złożony ze zdjęć.</p>
+      <a class="more" href="https://halastulecia.s3.eu-central-1.amazonaws.com/index.html" target="_blank" rel="noopener" data-en="Open the full model">Otwórz pełny model</a>
+    </div>
+  </section>
+
+  <section class="panel" id="glos">
+    <div class="copy">
+      <h2 data-en="AI voice agent">Głosowy asystent AI</h2>
+      <p data-en="A voice assistant fitted to your business. I'm working on it, so if you need one, tell me what it should handle.">Asystent dopasowany do Twojego biznesu. Pracuję nad nim, więc jeśli go potrzebujesz, powiedz, co ma załatwiać.</p>
+      <a class="more" href="#kontakt" data-en="Tell me about it">Opowiedz mi o tym</a>
+    </div>
+  </section>
+</div>
+
+<section class="soon">
+  <h2 data-en="Coming next">W przygotowaniu</h2>
+  <dl>
+    <div><dt data-en="Document scanning with OCR">Skanowanie dokumentów z OCR</dt><dd data-en="Automatic text recognition, data extraction and digitisation.">Automatyczne rozpoznawanie tekstu, ekstrakcja danych, digitalizacja.</dd></div>
+    <div><dt data-en="LLM integration">Integracja LLM</dt><dd data-en="Language models (Ollama, Qwen) deployed into your project.">Wdrożenie modeli językowych (Ollama, Qwen) do Twojego projektu.</dd></div>
+  </dl>
+</section>
+
+<section class="proces" id="proces">
+  <h2 data-en="From idea to deployment">Od pomysłu do wdrożenia</h2>
+  <ol>
+    <li><h3 data-en="Call or write">Zadzwoń lub napisz</h3><p data-en="Describe your idea. I reply within 24 hours.">Opisz swój pomysł. Odezwę się w 24 godziny.</p></li>
+    <li><h3 data-en="Quote">Wycena</h3><p data-en="I get to know the problem and send a quote within 48 hours.">Poznaję Twój problem i daję wycenę w 48 godzin.</p></li>
+    <li><h3 data-en="Prototype">Prototyp</h3><p data-en="A working one, so you can see the direction.">Działający, żebyś zobaczył kierunek.</p></li>
+    <li><h3 data-en="Build">Realizacja</h3><p data-en="I code, test and deploy to production.">Koduję, testuję, wdrażam na produkcję.</p></li>
+    <li><h3 data-en="Iteration">Iteracja</h3><p data-en="Feedback, fixes, next versions.">Feedback, poprawki, kolejne wersje.</p></li>
+  </ol>
+</section>
+
+<section class="omnie" id="o-mnie">
+  <img src="photo.jpg" width="1800" height="1350" loading="lazy" alt="Michał Skóra przy biurku">
+  <div>
+    <h2>Michał Skóra</h2>
+    <p class="big" data-en="The system has to work on Monday morning, when the client is trying to pay.">System musi działać w poniedziałek rano, kiedy klient próbuje zapłacić.</p>
+    <p data-en="I come from large banking projects. As StableTech I build IT systems on my own: fast, efficiently, without the corporate process.">Doświadczenie mam z dużych projektów bankowych. Pod StableTech buduję systemy IT sam: szybko, sprawnie, bez korpo.</p>
+    <p data-en="I'm into artificial intelligence, especially its security (prompt injection, for example) and keeping production deployments stable.">Interesuję się sztuczną inteligencją, szczególnie bezpieczeństwem (np. prompt injection) i stabilnością wdrożeń produkcyjnych.</p>
+  </div>
+</section>
+</main>
+
+<footer class="kontakt" id="kontakt">
+  <div class="stage-k" aria-hidden="true"></div>
+  <h2 data-en="Got a system to deploy?">Masz system do wdrożenia?</h2>
+  <a class="tel" href="tel:+48505533851">505 533 851</a>
+  <div class="kontakt-row">
+    <a href="mailto:michal.anatol.skora@gmail.com">michal.anatol.skora@gmail.com</a>
+    <a href="https://www.instagram.com/stabletech4b/" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://github.com/MichalAnatolSkora" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <p class="legal">StableTech Michał Skóra, Wrocław. NIP 8961645191, REGON 540063442</p>
+</footer>
+
+<script src="app.js"></script>
+<script type="module" src="stos.js"></script>
+</body>
+</html>
