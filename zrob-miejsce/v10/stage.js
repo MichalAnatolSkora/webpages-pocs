@@ -33,7 +33,7 @@ const Stage = (() => {
     t.el = mk('th', `media/rzeczy/${t.id}.webp`);
     t.el.dataset.id = t.id;
     t.c = { x: W / 2, y: -300, r: 0, h: 200, l: 0, o: 0 };
-    t.a = null;
+    t.a = null; t.z = i; t.rise = false;
   });
 
   function draw(t) {
@@ -89,6 +89,21 @@ const Stage = (() => {
     });
     return hit;
   }
+  // warstwy: rzecz leżąca pod innymi nigdy przez nie nie przeskakuje; wchodzi na wierzch dopiero, gdy nic jej już nie przykrywa
+  let top = THINGS.length;
+  const layer = (t, z) => { t.z = z; top = Math.max(top, z); t.el.style.zIndex = z * 2 + 1; t.sh.style.zIndex = z * 2; };
+  const seen = t => !t.gone && t.c.o > .01;
+  const axis = c => { const a = c.r * Math.PI / 180; return { cx: Math.cos(a), sx: Math.sin(a) }; };
+  function over(a, b) { // czy dwa obrócone prostokąty na siebie zachodzą
+    const A = axis(a.c), B = axis(b.c), dx = b.c.x - a.c.x, dy = b.c.y - b.c.l * 26 - a.c.y + a.c.l * 26;
+    const ah = a.c.h * (1 + a.c.l * .07) * .46, aw = ah * a.ratio, bh = b.c.h * (1 + b.c.l * .07) * .46, bw = bh * b.ratio;
+    return [[A.cx, A.sx], [-A.sx, A.cx], [B.cx, B.sx], [-B.sx, B.cx]].every(([x, y]) => Math.abs(dx * x + dy * y)
+      < aw * Math.abs(A.cx * x + A.sx * y) + ah * Math.abs(A.cx * y - A.sx * x) + bw * Math.abs(B.cx * x + B.sx * y) + bh * Math.abs(B.cx * y - B.sx * x));
+  }
+  function surface(t) {
+    if (THINGS.some(o => o !== t && o.z > t.z && o.c.o > .01 && over(t, o))) return;
+    layer(t, ++top); t.rise = false;
+  }
   function tick(now) {
     const dt = Math.min(34, now - last || 16); last = now;
     let busy = false;
@@ -98,6 +113,7 @@ const Stage = (() => {
       const p = (now - a.t0) / a.dur;
       busy = true;
       if (p < 0) continue;
+      if (t.rise) surface(t);
       step(t, a, Math.min(1, p));
       if (p >= 1) { t.c = { ...a.to, l: a.end }; t.a = null; }
       draw(t);
@@ -107,10 +123,13 @@ const Stage = (() => {
   const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
 
   /* target: Map id → {x, y, r, h, z}; pozostałe rzeczy odjeżdżają za najbliższą krawędź.
-     from: skąd idzie fala, 'x' (od lewej do prawej) albo punkt {x, y}; enter: 'drop' (z góry) albo z boku */
-  function go(target, { dur = 950, spread = 420, lift = 1, from = 'x', enter = 'side', arc = .1 } = {}) {
+     from: skąd idzie fala, 'x' (od lewej do prawej) albo punkt {x, y}; enter: 'drop' (z góry) albo z boku;
+     at: kiedy rusza dana rzecz (ms), wtedy wszystkie jadą równie długo; pile: cel jest stosem i sam mówi, co leży na czym */
+  function go(target, { dur = 950, spread = 420, lift = 1, from = 'x', enter = 'side', arc = .1, at = null, pile = false } = {}) {
     const now = performance.now(), far = Math.hypot(W, H);
     up = null;
+    [...THINGS].sort((a, b) => a.z - b.z).forEach((t, i) => layer(t, i)); top = THINGS.length;
+    const was = THINGS.filter(seen);
     THINGS.forEach(t => {
       const g = target.get(t.id), shown = t.c.o > .01 && !t.gone;
       let to, mode = 'move';
@@ -127,7 +146,10 @@ const Stage = (() => {
         else { const side = to.x < W / 2 ? -1 : 1; t.c = { x: side < 0 ? -to.h * t.ratio - 40 : W + to.h * t.ratio + 40, y: to.y, r: side * 38, h: to.h, l: 0, o: 1 }; mode = 'in'; }
       }
       t.gone = !g;
-      if (g && g.z != null) { t.el.style.zIndex = g.z * 2 + 1; t.sh.style.zIndex = g.z * 2; }
+      t.rise = false;
+      if (g && pile) layer(t, g.z);
+      else if (g && (!shown || still)) layer(t, ++top);
+      else if (mode === 'move') t.rise = true;
       // obrót najkrótszą drogą
       if (g) { while (t.c.r - to.r > 180) t.c.r -= 360; while (t.c.r - to.r < -180) t.c.r += 360; }
       t.rest = to.r;
@@ -135,13 +157,15 @@ const Stage = (() => {
       if (still) { t.c = { ...end, l: 0 }; t.a = null; draw(t); return; }
       const dx = to.x - t.c.x, dy = to.y - t.c.y, d = Math.hypot(dx, dy);
       if (d < 1 && Math.abs(t.c.h - to.h) < 1 && Math.abs(t.c.r - to.r) < .5 && mode === 'move') { t.c = { ...end, l: 0 }; t.a = null; draw(t); return; }
-      const at = mode === 'out' ? t.c : to, wave = from === 'x' ? at.x / W : Math.hypot(t.c.x - from.x, t.c.y - from.y) / far;
+      const spot = mode === 'out' ? t.c : to, wave = from === 'x' ? spot.x / W : Math.hypot(t.c.x - from.x, t.c.y - from.y) / far;
       // im dalej, tym dłużej; droga lekko wygięta, jak ruch ręki
-      const time = dur * (mode === 'move' ? .72 + .5 * Math.min(1, d / (W * .7)) : mode === 'out' ? .62 : 1);
-      t.a = { mode, from: { ...t.c }, to: end, end: 0, t0: now + Math.max(0, Math.min(1, wave)) * spread * (mode === 'out' ? .4 : 1), dur: time,
+      const time = dur * (at && mode !== 'out' ? 1 : mode === 'move' ? .72 + .5 * Math.min(1, d / (W * .7)) : mode === 'out' ? .62 : 1);
+      t.a = { mode, from: { ...t.c }, to: end, end: 0, t0: now + (at ? at(t.id) : Math.max(0, Math.min(1, wave)) * spread * (mode === 'out' ? .4 : 1)), dur: time,
         lift: mode === 'move' ? lift * Math.min(1, .25 + d / 420) : 0, arc: mode === 'move' && d > 60 ? { x: -dy * arc, y: dx * arc * (t.i % 2 ? 1 : -1) } : null };
       draw(t);
     });
+    // ze stosu zdejmuje się od góry: rzecz czeka, aż ruszy wszystko, co na niej leży
+    if (!pile) was.sort((a, b) => b.z - a.z).forEach((t, i) => { if (t.a) for (let j = 0; j < i; j++) { const o = was[j]; if (o.a && o.z > t.z && over(t, o)) t.a.t0 = Math.max(t.a.t0, o.a.t0 + 24); } });
     run();
   }
 
@@ -176,14 +200,12 @@ const Stage = (() => {
     return out;
   }
 
-  // bałagan: ta sama gromada, tylko rzucona na środek prostokąta
+  // bałagan: ids od spodu stosu do wierzchu; pierwsze lądują na środku, następne coraz dalej, każda na poprzednich
   function mess(ids, R, size, seed = 7) {
-    const rnd = rng(seed), out = new Map(), order = ids.map((id, i) => [rnd(), id, i]).sort((a, b) => a[0] - b[0]);
-    const n = ids.length, cols = Math.max(2, Math.round(Math.sqrt(n * R.w / R.h))), rowsN = Math.ceil(n / cols);
-    order.forEach(([, id], i) => {
-      const cx = (i % cols + .5) / cols, cy = (Math.floor(i / cols) + .5) / rowsN;
-      out.set(id, { x: R.x + R.w * (cx + (rnd() - .5) * 1.1 / cols), y: R.y + R.h * (cy + (rnd() - .5) * 1.2 / rowsN), r: (rnd() - .5) * 210, h: TH[id].k * size, z: Math.floor(rnd() * 60) });
-    });
+    const rnd = rng(seed), out = new Map(), n = ids.length, cols = Math.max(2, Math.round(Math.sqrt(n * R.w / R.h))), rowsN = Math.ceil(n / cols);
+    const spots = ids.map((_, i) => ({ x: R.x + R.w * ((i % cols + .5) / cols + (rnd() - .5) * 1.1 / cols), y: R.y + R.h * ((Math.floor(i / cols) + .5) / rowsN + (rnd() - .5) * 1.2 / rowsN), r: (rnd() - .5) * 210 }));
+    const far = p => Math.hypot(p.x - R.x - R.w / 2, p.y - R.y - R.h / 2);
+    spots.sort((a, b) => far(a) - far(b)).forEach((p, z) => out.set(ids[z], { ...p, y: Math.min(p.y, R.y + R.h - size * .24), h: TH[ids[z]].k * size, z }));
     return out;
   }
 
@@ -193,7 +215,7 @@ const Stage = (() => {
     if (!t || t.gone) return;
     e.preventDefault();
     drag = { t, dx: t.c.x - e.clientX, dy: t.c.y - e.clientY, moved: false, at: performance.now(), v: { x: 0, y: 0, r: 0 } };
-    t.v = null; up = null; t.el.style.zIndex = 400; t.sh.style.zIndex = 399;
+    t.v = null; up = null; t.rise = false; layer(t, ++top);
     t.a = { mode: 'lift', from: { ...t.c }, to: { ...t.c }, end: .9, t0: drag.at, dur: 180, lift: 0 };
     if (still) { t.a = null; draw(t); } else run();
     box.setPointerCapture(e.pointerId); box.classList.add('is-drag'); tag.hidden = true;
@@ -269,7 +291,7 @@ const Stage = (() => {
   return {
     go, knoll, mess, still, lift, wave, fly,
     size: () => { W = innerWidth; H = innerHeight; },
-    place(target) { target.forEach((g, id) => { const t = TH[id]; t.c = { r: 0, o: 1, l: 0, ...g }; t.a = null; t.gone = false; t.rest = t.c.r; draw(t); }); },
+    place(target) { target.forEach((g, id) => { const t = TH[id]; t.c = { r: 0, o: 1, l: 0, ...g }; t.a = null; t.gone = false; t.rest = t.c.r; if (g.z != null) layer(t, g.z); draw(t); }); },
     play(on, cb) { if (drag && !on) { drag = null; box.classList.remove('is-drag'); } playable = on; onMess = cb; box.classList.toggle('is-play', on); if (!on) tag.hidden = true; },
   };
 })();

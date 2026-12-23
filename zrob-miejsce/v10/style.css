@@ -41,7 +41,7 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .mega{position:absolute;z-index:1;left:0;top:0;white-space:nowrap;font:800 100px/1 Text,sans-serif;letter-spacing:-.035em;color:var(--blue);transform-origin:0 0;opacity:0;transition:opacity .35s;pointer-events:none;user-select:none}
 .mega.is-on{opacity:1;transition:opacity .5s .25s}
 .mega{text-align:center}.mega.is-two{text-align:left}.mega.is-two span{display:block}
-.mega i{font-style:normal;font-weight:800;transition:font-weight .85s calc(.12s + var(--n)*42ms) cubic-bezier(.3,1.3,.5,1)}
+.mega i{font-style:normal;font-weight:800;transition:font-weight .85s calc(.4s + var(--n)*62ms) cubic-bezier(.3,1.3,.5,1)}
 .mega.is-thin i{font-weight:300;transition:font-weight .5s calc(var(--n)*18ms) ease-out}
 .mega.is-measured i{font-weight:800;transition:none}
 .mega.is-still i{transition:none}

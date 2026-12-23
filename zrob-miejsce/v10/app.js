@@ -81,21 +81,24 @@
     mega.style.transform = `translate(${(W - w * fs / 100) / 2}px,${g.top + (h - fs * (two ? 1.72 : 1)) / 2 - fs * .02}px)`;
     mega.classList.add('is-still'); mega.classList.remove('is-measured'); mega.offsetWidth; mega.classList.remove('is-still');
   }
-  function messy(a, b) {
-    const h = b.y + b.h - a.y, size = Math.sqrt(a.w * h / ALL.length) * 1.3;
-    return Stage.mess(ALL, { x: a.x, y: a.y + size * .54, w: a.w, h: h - size * .84 }, size);
+  /* jedna kolejność na wszystko: najpierw to, co zjeżdża ze stołu, potem rzędy od lewej, góra i dół na zmianę.
+     W stosie leży to odwrotnie (pierwsze na wierzchu), więc sprzątanie zdejmuje rzeczy od góry, a spadanie je dokłada. */
+  function neat() {
+    const a = rect('gora'), b = rect('dol'), small = phone.matches, gap = small ? 12 : 30;
+    const rows = (n, r) => [Stage.knoll(UP.slice(0, n), a, { gap, rows: r }), Stage.knoll(DOWN.slice(0, n), b, { gap, rows: r })];
+    let set = rows(8, small ? 2 : 0), n = 8;
+    // na wąskim ekranie jeden rząd po pięć, jeśli dzięki temu rzeczy są wyraźnie większe
+    if (small) { const five = rows(5, 1); if (five[1].get('buty').h > set[1].get('buty').h * 1.15) { set = five; n = 5; } }
+    const map = new Map([...set[0], ...set[1]]), away = ALL.filter(id => !map.has(id));
+    return { map, away, order: [...away, ...UP.slice(0, n).flatMap((id, i) => [id, DOWN[i]])], a, b };
   }
   function home(opt) {
-    const a = rect('gora'), b = rect('dol'), small = phone.matches, gap = small ? 12 : 30;
-    if (tidy) {
-      const rows = (n, r) => [Stage.knoll(UP.slice(0, n), a, { gap, rows: r }), Stage.knoll(DOWN.slice(0, n), b, { gap, rows: r })];
-      let set = rows(8, small ? 2 : 0);
-      // na wąskim ekranie jeden rząd po pięć, jeśli dzięki temu rzeczy są wyraźnie większe
-      if (small) { const five = rows(5, 1); if (five[1].get('buty').h > set[1].get('buty').h * 1.15) set = five; }
-      Stage.go(new Map([...set[0], ...set[1]]), { dur: 1050, spread: 620, lift: 1.5, ...opt });
-    }
+    const { map, away, order, a, b } = neat(), nth = new Map(order.map((id, i) => [id, i])), last = order.length - 1;
+    if (tidy) Stage.go(map, { dur: 980, lift: 1.5, at: id => { const i = nth.get(id); return i < away.length ? i * 26 : away.length * 26 + (i - away.length) * 62; }, ...opt });
     else {
-      Stage.go(messy(a, b), { dur: 820, spread: 420, lift: 1.7, arc: .16, ...opt });
+      const h = b.y + b.h - a.y, size = Math.sqrt(a.w * h / ALL.length) * 1.3;
+      const heap = Stage.mess([...order].reverse(), { x: a.x, y: a.y + size * .54, w: a.w, h: h - size * .84 }, size);
+      Stage.go(heap, { dur: 760, lift: 1.7, arc: .16, pile: true, at: id => (last - nth.get(id)) * 32, ...opt });
     }
     mega.classList.toggle('is-thin', !tidy);
     label();
@@ -106,10 +109,10 @@
     const x = innerWidth - pw * .955, y = innerHeight - ph;
     img.style.width = `${pw}px`; img.style.height = `${ph}px`; img.style.transform = `translate(${x}px,${y}px)`;
     const base = phone.matches ? .37 : .15;
-    Stage.go(new Map([['buty', .6], ['nozyczki', .3], ['aparat', 0]].map(([id, up], i) => [id, { x: x + pw * .005, y: innerHeight - ph * (base + up * (phone.matches ? .8 : 1)), h: ph * (phone.matches ? .23 : .26) * (id === 'aparat' ? .92 : 1), z: i }])));
+    Stage.go(new Map([['buty', .6], ['nozyczki', .3], ['aparat', 0]].map(([id, up], i) => [id, { x: x + pw * .005, y: innerHeight - ph * (base + up * (phone.matches ? .8 : 1)), h: ph * (phone.matches ? .23 : .26) * (id === 'aparat' ? .92 : 1), z: i }])), { dur: 1050, at: id => ({ buty: 60, nozyczki: 130, aparat: 200 }[id] || 0) });
   }
   const label = () => { $('#toggle').textContent = tidy ? 'Rozrzuć' : 'Zrób miejsce'; };
-  $('#toggle').addEventListener('click', () => { clearTimeout(autoT); tidy = !tidy; const r = $('#toggle').getBoundingClientRect(); home(tidy ? {} : { from: { x: r.left + r.width / 2, y: r.top } }); });
+  $('#toggle').addEventListener('click', () => { clearTimeout(autoT); tidy = !tidy; home(); });
   const inset = (r, x, y = x) => ({ x: r.x + r.w * x, y: r.y + r.h * y, w: r.w * (1 - 2 * x), h: r.h * (1 - 2 * y) });
   const fitIn = (r, ratio) => { const w = Math.min(r.w, r.h * ratio), h = w / ratio; return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }; };
 
@@ -245,14 +248,14 @@
   const QT = ALL.filter(i => i !== 'laptop').slice(0, 24);
   function quizStage() {
     const r = rect('test'), k = Math.round(QT.length * step / QUESTIONS.length), gap = phone.matches ? 10 : 22;
-    const neat = Stage.knoll(QT, r, { gap }), out = new Map(QT.slice(0, k).map((id, i) => [id, { ...neat.get(id), z: 100 + i }]));
+    const neat = Stage.knoll(QT, r, { gap }), out = new Map(QT.slice(0, k).map((id, i) => [id, { ...neat.get(id), z: QT.length + k - i }]));
     if (k < QT.length) {
       // bałagan zajmuje tylko to, co jeszcze nieułożone
       const done = k ? Math.max(...[...out.values()].map(g => g.y + g.h / 2)) + gap : r.y, size = Math.sqrt(r.w * r.h / QT.length) * 1.12;
       const top = Math.min(done + size * .35, r.y + r.h - size * .7);
-      Stage.mess(QT.slice(k), { x: r.x + size * .3, y: top, w: r.w - size * .6, h: Math.max(size * .3, r.y + r.h - size * .35 - top) }, size, 21).forEach((g, id) => out.set(id, g));
+      Stage.mess(QT.slice(k).reverse(), { x: r.x + size * .3, y: top, w: r.w - size * .6, h: Math.max(size * .3, r.y + r.h - size * .35 - top) }, size, 21).forEach((g, id) => out.set(id, g));
     }
-    Stage.go(out, { dur: 820, spread: 260 });
+    Stage.go(out, { dur: 820, pile: true, at: id => { const i = QT.indexOf(id); return i < k ? i * 45 : 140 + out.get(id).z * 18; } });
     if (k === QT.length) Stage.wave(1500);
   }
   function quiz() {
@@ -428,8 +431,8 @@
       if (first === true && !Stage.still) {
         // wejście: rzeczy spadają na hasło, po chwili same robią mu miejsce
         tidy = false;
-        home({ enter: 'drop', dur: 780, spread: 1500, from: { x: innerWidth / 2, y: innerHeight / 2 } });
-        autoT = setTimeout(() => { tidy = true; home(); }, 1950);
+        home({ enter: 'drop' });
+        autoT = setTimeout(() => { tidy = true; home(); }, 2150);
       } else { tidy = true; home(); }
     } else if (v === 'o-mnie') me();
     else if (v === 'realizacje') Stage.go(new Map());
@@ -444,7 +447,7 @@
     clearTimeout(rs);
     // klawiatura na telefonie zmienia tylko wysokość: wtedy nic nie przerysowujemy, żeby nie zgubić wpisanego tekstu
     if (innerWidth === lastW && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-    rs = setTimeout(() => { lastW = innerWidth; Stage.size(); fitMega(); marks(); if (cur === 'start') home({ dur: 400, spread: 0, lift: 0, arc: 0 }); else if (cur === 'kontakt') fill({ dur: 400, spread: 0 }); else if (cur === 'test') quizStage(); else show(true); }, 160);
+    rs = setTimeout(() => { lastW = innerWidth; Stage.size(); fitMega(); marks(); if (cur === 'start') home({ dur: 400, at: () => 0, lift: 0, arc: 0 }); else if (cur === 'kontakt') fill({ dur: 400, spread: 0 }); else if (cur === 'test') quizStage(); else show(true); }, 160);
   });
   count();
   // tekst pokazuje się, gdy tylko jest krój; rzeczy wchodzą, kiedy zdjęcia są już wczytane
