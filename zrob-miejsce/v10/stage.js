@@ -24,13 +24,22 @@ const Stage = (() => {
   // losowość z ziarnem: bałagan wygląda za każdym razem tak samo dobrze
   const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
+  // każde zdjęcie ma trzy wielkości; na start idzie ta, która wystarcza na tym ekranie, a większa dopiero, gdy rzecz urośnie
+  const SETS = [['s/', 330], ['m/', 530], ['', Infinity]], dens = Math.min(2, window.devicePixelRatio || 1);
+  const pick = px => SETS.findIndex(s => px * dens <= s[1]), first = pick(1.43 * Math.sqrt(W * H * .72 / THINGS.length));
+  const url = (t, lv) => `media/rzeczy/${SETS[lv][0]}${t.id}.webp`;
+  function sharpen(t, h) {
+    const lv = pick(h * Math.max(1, t.ratio)); if (lv <= t.lv) return;
+    t.lv = lv; const im = new Image(); im.src = url(t, lv);
+    im.decode().then(() => { if (t.lv === lv) t.el.src = im.src; }).catch(() => 0);
+  }
   THINGS.forEach((t, i) => {
-    t.i = i;
+    t.i = i; t.lv = first;
     const [w, h] = SIZES[t.id] || [400, 400];
     t.w = w; t.h = h; t.ratio = w / h;
     const mk = (cls, src, pad = 0) => { const im = new Image(); im.src = src; im.className = cls; im.alt = ''; im.draggable = false; im.style.width = `${w + pad * 2}px`; im.style.height = `${h + pad * 2}px`; box.append(im); return im; };
     t.sh = mk('sh', `media/rzeczy/cien/${t.id}.webp`, PAD);
-    t.el = mk('th', `media/rzeczy/${t.id}.webp`);
+    t.el = mk('th', url(t, first));
     t.el.dataset.id = t.id;
     t.c = { x: W / 2, y: -300, r: 0, h: 200, l: 0, o: 0 };
     t.a = null; t.z = i; t.rise = false;
@@ -42,8 +51,11 @@ const Stage = (() => {
     const k = h / 200;
     t.el.style.transform = `translate(${(x - t.w / 2).toFixed(2)}px,${(y - t.h / 2 - l * 26).toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${(s * (1 + l * .07)).toFixed(4)})`;
     t.sh.style.transform = `translate(${(x - t.w / 2 - PAD + (5 + l * 26) * k).toFixed(2)}px,${(y - t.h / 2 - PAD + (9 + l * 42) * k).toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${(s * (1 + l * .1)).toFixed(4)})`;
-    t.el.style.opacity = o; t.sh.style.opacity = o * Math.max(.12, 1 - l * .42);
-    t.el.style.visibility = t.sh.style.visibility = vis;
+    // krycie i widoczność rzadko się zmieniają, więc nie zapisujemy ich co klatkę
+    const so = +(o * Math.max(.12, 1 - l * .42)).toFixed(2);
+    if (t.po !== o) t.el.style.opacity = t.po = o;
+    if (t.ps !== so) t.sh.style.opacity = t.ps = so;
+    if (t.pv !== vis) t.el.style.visibility = t.sh.style.visibility = t.pv = vis;
   }
   // ruch: rzecz rusza zdecydowanie i miękko dojeżdża; obrót lekko przeskakuje i wraca, jak przy dosuwaniu ręką
   const out4 = p => 1 - Math.pow(1 - p, 4);
@@ -91,7 +103,7 @@ const Stage = (() => {
   }
   // warstwy: rzecz leżąca pod innymi nigdy przez nie nie przeskakuje; wchodzi na wierzch dopiero, gdy nic jej już nie przykrywa
   let top = THINGS.length;
-  const layer = (t, z) => { t.z = z; top = Math.max(top, z); t.el.style.zIndex = z * 2 + 1; t.sh.style.zIndex = z * 2; };
+  const layer = (t, z) => { if (t.pz !== z) { t.pz = z; t.el.style.zIndex = z * 2 + 1; t.sh.style.zIndex = z * 2; } t.z = z; top = Math.max(top, z); };
   const seen = t => !t.gone && t.c.o > .01;
   const axis = c => { const a = c.r * Math.PI / 180; return { cx: Math.cos(a), sx: Math.sin(a) }; };
   function over(a, b) { // czy dwa obrócone prostokąty na siebie zachodzą
@@ -134,7 +146,7 @@ const Stage = (() => {
       const g = target.get(t.id), shown = t.c.o > .01 && !t.gone;
       let to, mode = 'move';
       t.v = null;
-      if (g) to = { r: 0, o: 1, ...g };
+      if (g) { to = { r: 0, o: 1, ...g }; sharpen(t, g.h); }
       else {
         if (t.gone && !t.a) return;
         if (t.c.o < .01 && !t.a) { t.gone = true; return; }
@@ -290,6 +302,7 @@ const Stage = (() => {
 
   return {
     go, knoll, mess, still, lift, wave, fly,
+    idle: f => (window.requestIdleCallback || (g => setTimeout(g, 300)))(f, { timeout: 1500 }),
     size: () => { W = innerWidth; H = innerHeight; },
     place(target) { target.forEach((g, id) => { const t = TH[id]; t.c = { r: 0, o: 1, l: 0, ...g }; t.a = null; t.gone = false; t.rest = t.c.r; if (g.z != null) layer(t, g.z); draw(t); }); },
     play(on, cb) { if (drag && !on) { drag = null; box.classList.remove('is-drag'); } playable = on; onMess = cb; box.classList.toggle('is-play', on); if (!on) tag.hidden = true; },

@@ -35,16 +35,23 @@ const Stage = (() => {
     t.a = null; t.z = i; t.rise = false; t.gone = true;
   });
   // zdjęcia: do WebGL idą jako tekstury, bez WebGL zostają zwykłymi obrazkami na scenie
-  const load = src => new Promise(ok => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => 0) : Promise.resolve()).then(() => ok(im)); im.onerror = () => ok(null); im.src = src; });
+  // dla WebGL obraz rozpakowuje się poza głównym wątkiem, więc wczytywanie nie zacina animacji
+  const load = src => gl ? fetch(src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b, { premultiplyAlpha: 'premultiply' })).catch(() => image(src)) : image(src);
+  const image = src => new Promise(ok => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => 0) : Promise.resolve()).then(() => ok(im)); im.onerror = () => ok(null); im.src = src; });
   const gl = Light.init(cv, RELIEF, () => run()), pics = {};
   let alpha = null; // mały atlas w pamięci: żeby chwytać rzecz, a nie pusty róg jej zdjęcia
   function sheet(id, img) { pics[id] = img; if (gl) Light.put(id, img); else flat(TH[id], img); run(); }
   function flat(t, img) { if (t.el) t.el.remove(); t.el = img; img.className = 'th'; img.style.width = `${t.w || 300}px`; img.style.height = `${t.h || 300 / t.ratio}px`; img.style.filter = 'drop-shadow(3px 7px 8px rgba(22,28,60,.35))'; img.alt = ''; box.append(img); }
-  // telefon dostaje lżejsze zdjęcia: 1,5 MB zamiast całości
-  const small = Math.max(screen.width, screen.height) < 1000 ? 'm/' : '';
+  // każde zdjęcie ma trzy wielkości; na start idzie ta, która wystarcza na tym ekranie, a większa dopiero, gdy rzecz urośnie
+  const SETS = [['s/', 330], ['m/', 530], ['', Infinity]], dens = Math.min(2, window.devicePixelRatio || 1);
+  const pick = px => SETS.findIndex(s => px * dens <= s[1]), first = pick(1.43 * Math.sqrt(W * H * .72 / THINGS.length));
+  const photo = (t, lv) => { t.lv = lv; return load(`media/rzeczy/${SETS[lv][0]}${t.id}.webp`).then(im => { if (im && (t.lv === lv || !pics[t.id])) sheet(t.id, im); }); };
+  function sharpen(t, h) { if (t.sheet) return; const lv = pick(h * Math.max(1, t.ratio)); if (lv > t.lv) photo(t, lv); }
+  const idle = f => (window.requestIdleCallback || (g => setTimeout(g, 300)))(f, { timeout: 1500 });
+  const outline = im => { const c = document.createElement('canvas'); c.width = im.width / 2; c.height = im.height / 2; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, c.width, c.height); alpha = { d: x.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height, k: c.width / im.width }; };
   const ready = Promise.all([
-    ...THINGS.map(t => load(`media/rzeczy/${small}${t.id}.webp`).then(im => { if (im) sheet(t.id, im); })),
-    ...(gl ? ['okno', 'relief'].map(n => load(`media/${n}.webp`).then(im => { if (!im) return; Light.put(`#${n}`, im); if (n === 'relief') { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); alpha = { d: x.getImageData(0, 0, im.width, im.height).data, w: im.width, h: im.height }; } run(); })) : []),
+    ...THINGS.map(t => photo(t, first)),
+    ...(gl ? ['okno', 'relief'].map(n => load(`media/${n}.webp`).then(im => { if (!im) return; Light.put(`#${n}`, im); if (n === 'relief') idle(() => outline(im)); run(); })) : []),
   ]);
   if (!gl) cv.remove(); Light.size(W, H);
 
@@ -169,7 +176,7 @@ const Stage = (() => {
       const g = target.get(t.id), shown = t.c.o > .01 && !t.gone;
       let to, mode = 'move';
       t.v = null;
-      if (g) to = { r: 0, o: 1, ...g };
+      if (g) { to = { r: 0, o: 1, ...g }; sharpen(t, g.h); }
       else {
         if (t.gone && !t.a) return;
         if (t.c.o < .01 && !t.a) { t.gone = true; return; }
@@ -251,7 +258,7 @@ const Stage = (() => {
       if (t.sheet || !seen(t) || t.c.o < .5 || (best && best.z > t.z)) continue;
       const a = t.c.r * Math.PI / 180, dx = px - t.c.x, dy = py - t.c.y + t.c.l * 26, x = dx * Math.cos(a) + dy * Math.sin(a), y = -dx * Math.sin(a) + dy * Math.cos(a), h = t.c.h, w = h * t.ratio;
       if (Math.abs(x) > w / 2 + slack || Math.abs(y) > h / 2 + slack) continue;
-      if (alpha && !slack) { const R = RELIEF, s = R.fit / Math.max(w, h), c = R.cells[t.id], ix = Math.round(c[0] * alpha.w + R.cell / 2 + x * s), iy = Math.round(c[1] * alpha.h + R.cell / 2 + y * s); if (alpha.d[(iy * alpha.w + ix) * 4 + 1] < 60) continue; }
+      if (alpha && !slack) { const R = RELIEF, s = R.fit / Math.max(w, h), c = R.cells[t.id], ix = Math.round(c[0] * alpha.w + (R.cell / 2 + x * s) * alpha.k), iy = Math.round(c[1] * alpha.h + (R.cell / 2 + y * s) * alpha.k); if (alpha.d[(iy * alpha.w + ix) * 4 + 1] < 60) continue; }
       best = t;
     }
     return best;
@@ -327,7 +334,7 @@ const Stage = (() => {
   function fly(id, el, done) {
     const t = TH[id], r = el.getBoundingClientRect(), s = t.c.h / t.h, x = t.c.x - t.w / 2, y = t.c.y - t.h / 2, ex = r.left + r.width / 2 - t.w / 2, ey = r.top + r.height / 2 - t.h / 2;
     if (still || t.gone) return done();
-    const im = new Image(); im.src = `media/rzeczy/${small}${id}.webp`; im.alt = ''; im.className = 'fly'; im.style.cssText = `width:${t.w}px;height:${t.h}px`; document.body.append(im);
+    const im = new Image(); im.src = `media/rzeczy/${SETS[Math.min(1, t.lv)][0]}${id}.webp`; im.alt = ''; im.className = 'fly'; im.style.cssText = `width:${t.w}px;height:${t.h}px`; document.body.append(im);
     const at = (px, py, k, rot) => `translate(${px}px,${py}px) rotate(${rot}deg) scale(${k})`, end = 22 / t.h, N = 16, frames = [];
     for (let i = 0; i <= N; i++) {
       const p = i / N, e = p * p * (3 - 2 * p), up = Math.sin(Math.PI * p) * Math.min(150, H * .16);
@@ -338,7 +345,7 @@ const Stage = (() => {
   }
 
   return {
-    go, knoll, mess, still, lift, wave, fly, sun, sheet, ready, load,
+    go, knoll, mess, still, lift, wave, fly, sun, sheet, ready, load, idle,
     size: () => { W = innerWidth; H = innerHeight; Light.size(W, H); run(); },
     play(on, cb) { if (drag && !on) { drag = null; box.classList.remove('is-drag'); } playable = on; onMess = cb; box.classList.toggle('is-play', on); if (!on) tag.hidden = true; },
   };

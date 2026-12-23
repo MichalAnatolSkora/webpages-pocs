@@ -46,6 +46,11 @@ button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 .mega.is-thin i{font-weight:300;transition:font-weight .5s calc(var(--n)*18ms) ease-out}
 .mega.is-measured i{font-weight:800;transition:none}
 .mega.is-still i{transition:none}
+/* ta sama krzywa, ale w 20 grubościach: przeglądarka nie musi co klatkę składać i malować liter od nowa */
+@supports (transition-timing-function:linear(0,1)){
+  .mega i{transition-timing-function:linear(0 0%,0 1.7%,0.05 1.7%,0.05 3.3%,0.15 3.3%,0.15 5%,0.2 5%,0.2 6.7%,0.25 6.7%,0.25 8.3%,0.35 8.3%,0.35 10%,0.4 10%,0.4 11.7%,0.45 11.7%,0.45 13.3%,0.5 13.3%,0.5 15%,0.55 15%,0.55 16.7%,0.6 16.7%,0.6 18.3%,0.65 18.3%,0.65 20%,0.7 20%,0.7 23.3%,0.75 23.3%,0.75 25%,0.8 25%,0.8 28.3%,0.85 28.3%,0.85 31.7%,0.9 31.7%,0.9 35%,0.95 35%,0.95 41.7%,1 41.7%,1 53.3%,1.05 53.3%,1.05 70%,1 70%)}
+  .mega.is-thin i{transition-timing-function:linear(0 0%,0 1.7%,0.05 1.7%,0.05 5%,0.1 5%,0.1 8.3%,0.15 8.3%,0.15 11.7%,0.2 11.7%,0.2 15%,0.25 15%,0.25 18.3%,0.3 18.3%,0.3 21.7%,0.35 21.7%,0.35 25%,0.4 25%,0.4 30%,0.45 30%,0.45 33.3%,0.5 33.3%,0.5 36.7%,0.55 36.7%,0.55 41.7%,0.6 41.7%,0.6 45%,0.65 45%,0.65 50%,0.7 50%,0.7 55%,0.75 55%,0.75 60%,0.8 60%,0.8 65%,0.85 65%,0.85 71.7%,0.9 71.7%,0.9 78.3%,0.95 78.3%,0.95 88.3%,1 88.3%)}
+}
 .drawer{position:absolute;z-index:1;left:0;top:0;opacity:0;transition:opacity .4s;pointer-events:none;filter:drop-shadow(0 26px 34px rgba(22,28,60,.32))}
 /* szuflada wysuwa się w stronę patrzącego */
 .drawer{translate:0 -70vh;transition:opacity .25s,translate .5s cubic-bezier(.6,0,.8,.4)}

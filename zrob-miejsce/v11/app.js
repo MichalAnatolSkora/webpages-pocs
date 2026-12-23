@@ -126,6 +126,8 @@
     const base = phone.matches ? .37 : .15;
     Stage.go(new Map([['buty', .6], ['nozyczki', .3], ['aparat', 0]].map(([id, up], i) => [id, { x: x + pw * .005, y: innerHeight - ph * (base + up * (phone.matches ? .8 : 1)), h: ph * (phone.matches ? .23 : .26) * (id === 'aparat' ? .92 : 1), z: i }])), { dur: 1050, at: id => ({ buty: 60, nozyczki: 130, aparat: 200 }[id] || 0) });
   }
+  // obrazy, których na starcie nie widać, wczytują się, gdy ktoś wejdzie do działu albo gdy strona już stoi
+  const wake = sel => $$(sel).forEach(i => { if (i.dataset.src) { i.src = phone.matches && i.dataset.small || i.dataset.src; i.removeAttribute('data-src'); } });
   const label = () => { $('#toggle').textContent = tidy ? 'Rozrzuć' : 'Zrób miejsce'; };
   $('#toggle').addEventListener('click', () => { clearTimeout(autoT); tidy = !tidy; home(); });
   const inset = (r, x, y = x) => ({ x: r.x + r.w * x, y: r.y + r.h * y, w: r.w * (1 - 2 * x), h: r.h * (1 - 2 * y) });
@@ -154,7 +156,7 @@
   // odbitki leżą na blacie jak wszystko inne; odnośnik jest przezroczysty i leży dokładnie nad nimi
   $('#reels').innerHTML = REELS.map(([k, t, u, alt], i) => `<li style="--i:${i}"><a href="${u}" target="_blank" rel="noopener" data-f="f${i}"><span class="slot" data-slot="f${i}" role="img" aria-label="${esc(alt)}"></span><span class="cap">${t}</span></a></li>`).join('');
   let prints = null;
-  const loadPrints = () => prints || (prints = Promise.all(REELS.map(([k], i) => Stage.load(`media/ig-rolka-${k}.jpg`).then(im => { if (im) { TH[`f${i}`].ratio = im.width / im.height; Stage.sheet(`f${i}`, im); } }))));
+  const loadPrints = () => prints || (prints = Promise.all(REELS.map(([k], i) => Stage.load(`media/ig-rolka-${k}.webp`).then(im => { if (im) { TH[`f${i}`].ratio = im.width / im.height; Stage.sheet(`f${i}`, im); } }))));
   function work() {
     const map = new Map();
     REELS.forEach((_, i) => { const r = rect(`f${i}`), t = TH[`f${i}`]; if (r.w < 2) return; const h = Math.min(r.h, r.w / t.ratio); map.set(t.id, { x: r.x + r.w / 2, y: r.y + r.h / 2, h, z: i }); $$('#reels li')[i].style.setProperty('--pw', `${h * t.ratio}px`); });
@@ -473,6 +475,7 @@
     document.title = v === 'start' ? 'Zrób Miejsce · Agnieszka Stojanowska, organizatorka przestrzeni, Wrocław' : `${v === 'produkt' ? bySlug[arg].title : NAMES[v]} · Zrób Miejsce`;
     mega.classList.toggle('is-on', v === 'start'); drawer.classList.toggle('is-on', v === 'kontakt'); $('#me').classList.toggle('is-on', v === 'o-mnie');
     clearTimeout(autoT); light(v, first === true);
+    wake({ 'o-mnie': '#me', kontakt: '#drawer' }[v] || '#nic');
     Stage.play(v === 'start' || v === 'o-mnie', v === 'start' ? () => { tidy = false; label(); } : null);
     if (v === 'start') {
       if (first === true && !Stage.still) {
@@ -504,5 +507,9 @@
     fitMega();
     if (!v0 || v0 === 'start') { $('[data-view="start"]').classList.add('is-on'); mega.classList.add('is-on'); }
     return Promise.race([Promise.all([document.fonts.ready, Stage.ready]), limit(6000)]);
-  }).then(() => { fitMega(); show(true); });
+  }).then(() => {
+    fitMega(); show(true);
+    // reszta działów dociąga się po powitaniu, chyba że ktoś oszczędza dane
+    if (!(navigator.connection || {}).saveData) setTimeout(() => Stage.idle(() => { wake('#me,#drawer'); loadPrints(); }), 4800);
+  });
 })();
