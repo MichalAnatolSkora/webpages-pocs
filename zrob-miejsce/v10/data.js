@@ -1,5 +1,5 @@
 /* Zrób Miejsce v10: treść. Produkty, ceny, terminy i opinie są przykładowe. */
-const TYPES = { ebook: 'E-book', checklista: 'Checklista', poradnik: 'Poradnik', spotkanie: 'Spotkanie', bon: 'Bon podarunkowy' };
+const TYPES = { ebook: 'E-book', checklista: 'Checklista', poradnik: 'Poradnik', spotkanie: 'Spotkanie', bon: 'Prezent' };
 const PRODUCTS = [
   { slug: 'jedna-szuflada', type: 'ebook', color: 'yellow', price: 39, title: 'Zacznij od jednej szuflady', sub: 'Plan na pierwszy tydzień porządków', file: '48 stron, PDF',
     desc: 'Krok po kroku przez pierwszą szufladę, szafkę i półkę. Bez wielkiego sprzątania na raz.',
@@ -120,7 +120,7 @@ const WAYS = [
     things: ['laptop', 'sluchawki', 'notes', 'kabel', 'okulary', 'kubek', 'roslina'] },
   { id: 'firmy', name: 'W firmie', lead: 'Stanowiska pracy, dokumenty, magazyn i zaplecze kuchni. Wycenę robię po krótkiej rozmowie i obejrzeniu miejsca.',
     rows: [['Biuro', '', 'wycena'], ['Gastronomia', '', 'wycena'], ['Przeprowadzka firmy', '', 'wycena']],
-    things: ['kolba', 'durszlak', 'zszywacz', 'notes', 'klucze', 'koperta', 'laptop', 'kubek'] },
+    things: ['laptop', 'durszlak', 'kolba', 'notes', 'klucze', 'zszywacz', 'koperta', 'kubek'] },
   { id: 'prezent', name: 'Na prezent', lead: 'Bon dla kogoś, kto od dawna mówi „muszę wreszcie ogarnąć szafę”. Ważny 12 miesięcy.',
     rows: [['Jedna szuflada', '', '220 zł'], ['Pół dnia wspólnej pracy', '', '450 zł'], ['Jedno pomieszczenie', '', '650 zł']],
     things: ['prezent', 'koperta', 'roslina', 'wloczka', 'czapka', 'ksiazka'] },

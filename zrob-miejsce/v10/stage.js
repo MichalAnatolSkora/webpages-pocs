@@ -82,7 +82,7 @@ const Stage = (() => {
         const left = to.x < W / 2;
         if (!fall) t.c = { x: left ? -to.h * t.ratio - 60 : W + to.h * t.ratio + 60, y: to.y, r: 0, h: to.h, l: 0, o: 1 };
       }
-      t.gone = !g;
+      t.gone = !g; t.rest = to.r;
       if (g && g.z != null) { t.el.style.zIndex = g.z * 2 + 1; t.sh.style.zIndex = g.z * 2; }
       // obrót najkrótszą drogą
       while (t.c.r - to.r > 180) t.c.r -= 360;
@@ -99,19 +99,18 @@ const Stage = (() => {
     let best = null;
     for (const n of rows ? [rows] : [1, 2, 3, 4, 5, 6]) {
       if (n > items.length) break;
-      // podział na rzędy o możliwie równej szerokości
-      const total = items.reduce((s, t) => s + t.k * t.ratio, 0), rs = [[]];
-      let acc = 0;
-      items.forEach(t => {
-        const w = t.k * t.ratio;
-        if (rs.length < n && acc + w / 2 > (total / n) * rs.length && rs[rs.length - 1].length) rs.push([]);
-        rs[rs.length - 1].push(t); acc += w;
-      });
+      // podział na rzędy, w którym najszerszy rząd jest możliwie wąski
+      const ws = items.map(t => t.k * t.ratio);
+      const cut = max => { const rs = [[]]; let w = 0; items.forEach((t, i) => { if (w + ws[i] > max && rs[rs.length - 1].length) { rs.push([]); w = 0; } rs[rs.length - 1].push(t); w += ws[i]; }); return rs; };
+      let lo = Math.max(...ws), hi = ws.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (cut(mid).length <= n) hi = mid; else lo = mid; }
+      const rs = cut(hi + 1e-6), full = rs.reduce((m, r) => Math.min(m, r.reduce((s, t) => s + t.k * t.ratio, 0) / hi), 1);
       const hs = rs.map(r => Math.max(...r.map(t => t.k)));
       const sH = (R.h - gap * (rs.length - 1)) / hs.reduce((a, b) => a + b, 0);
       const sW = Math.min(...rs.map(r => (R.w - gap * (r.length - 1)) / r.reduce((s, t) => s + t.k * t.ratio, 0)));
       const s = Math.min(sH, sW, max);
-      if (!best || s > best.s) best = { s, rs, hs };
+      const score = s * Math.pow(full, .35);
+      if (!best || score > best.score) best = { s, score, rs, hs };
     }
     const out = new Map(), { s, rs, hs } = best;
     const th = hs.reduce((a, b) => a + b, 0) * s, vg = rs.length > 1 ? Math.min((R.h - th) / (rs.length - 1), gap * 2.2) : 0;
@@ -142,7 +141,7 @@ const Stage = (() => {
     if (!t) return;
     e.preventDefault();
     drag = { t, dx: t.c.x - e.clientX, dy: t.c.y - e.clientY, moved: false };
-    t.a = null; t.c.l = .7; t.el.style.zIndex = 400; t.sh.style.zIndex = 399;
+    t.a = null; t.c.l = .7; up = null; t.el.style.zIndex = 400; t.sh.style.zIndex = 399;
     box.setPointerCapture(e.pointerId); box.classList.add('is-drag'); tag.hidden = true; draw(t);
   });
   box.addEventListener('pointermove', e => {
@@ -153,20 +152,24 @@ const Stage = (() => {
     THINGS.forEach(o => {
       if (o === t || o.c.o < .01 || o.a) return;
       const dx = o.c.x - t.c.x, dy = o.c.y - t.c.y, d = Math.hypot(dx, dy) || 1, min = (Math.min(o.c.h, o.c.h * o.ratio) + Math.min(t.c.h, t.c.h * t.ratio)) * .42;
-      if (d < min) { const p = (min - d) * .5; o.c.x += dx / d * p; o.c.y += dy / d * p; o.c.r += (dx > 0 ? 1 : -1) * p * .25; draw(o); drag.moved = true; }
+      if (d < min) { const p = (min - d) * .5; o.c.x += dx / d * p; o.c.y += dy / d * p; o.c.r += (dx > 0 ? 1 : -1) * p * .25; o.rest = o.c.r; draw(o); drag.moved = true; }
     });
   });
   const drop = () => {
     if (!drag) return;
-    const { t, moved } = drag; drag = null; box.classList.remove('is-drag');
+    const { t, moved } = drag; drag = null; t.rest = t.c.r; box.classList.remove('is-drag');
     t.a = { from: { ...t.c }, to: { ...t.c }, t0: performance.now(), dur: 260, lift: 0, fall: true }; run();
     if (moved && onMess) onMess();
   };
   box.addEventListener('pointerup', drop); box.addEventListener('pointercancel', drop);
-  box.addEventListener('pointerleave', () => { tag.hidden = true; });
+  box.addEventListener('pointerleave', () => { tag.hidden = true; lift(null); });
   function hover(e) {
     const t = e.pointerType === 'mouse' && playable && e.target.dataset.id && TH[e.target.dataset.id];
-    if (!t || t.a) { tag.hidden = true; return; }
+    if (!t) { tag.hidden = true; lift(null); return; }
+    if (t.a && t.id !== up) { tag.hidden = true; return; }
+    if (up !== t.id) lift(t.id, 0);
+    if (!tag.hidden && tag.dataset.id === t.id) return;
+    tag.dataset.id = t.id;
     tag.hidden = false; tag.innerHTML = `<b>${t.name}</b> ${t.home}`;
     const w = tag.offsetWidth, below = t.c.y + t.c.h / 2 + 46 < H;
     tag.style.transform = `translate(${Math.max(10, Math.min(W - w - 10, t.c.x - w / 2))}px,${below ? t.c.y + t.c.h / 2 + 10 : t.c.y - t.c.h / 2 - 44}px)`;
@@ -174,19 +177,19 @@ const Stage = (() => {
 
   // wskazana rzecz unosi się nad blat, reszta leży
   let up = null;
-  function lift(id) {
+  function lift(id, tilt = -4) {
     if (still || up === id) return;
-    const move = (t, l, r) => { if (t.gone || (t.a && t.a.lift)) return; t.a = { from: { ...t.c }, to: { ...t.c, r }, t0: performance.now(), dur: 320, lift: 0, end: l, fall: true }; };
+    const move = (t, l, turn) => { if (t.gone || (t.a && t.a.lift)) return; t.a = { from: { ...t.c }, to: { ...t.c, r: t.rest + turn }, t0: performance.now(), dur: 320, lift: 0, end: l, fall: true }; };
     if (up) move(TH[up], 0, 0);
     up = id;
-    if (id) move(TH[id], .8, -4);
+    if (id) move(TH[id], .8, tilt);
     run();
   }
 
   return {
     go, knoll, mess, still, lift,
     size: () => { W = innerWidth; H = innerHeight; },
-    place(target) { target.forEach((g, id) => { const t = TH[id]; t.c = { r: 0, o: 1, l: 0, ...g }; t.a = null; t.gone = false; draw(t); }); },
+    place(target) { target.forEach((g, id) => { const t = TH[id]; t.c = { r: 0, o: 1, l: 0, ...g }; t.a = null; t.gone = false; t.rest = t.c.r; draw(t); }); },
     play(on, cb) { playable = on; onMess = cb; box.classList.toggle('is-play', on); if (!on) tag.hidden = true; },
   };
 })();

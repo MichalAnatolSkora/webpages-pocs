@@ -2,7 +2,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const phone = matchMedia('(max-width: 860px)');
+  const phone = matchMedia('(max-width: 600px), (max-width: 860px) and (orientation: portrait)');
 
   // ---------- pamięć ----------
   const KEY = 'zrob-miejsce-v10';
@@ -82,8 +82,14 @@
     return Stage.mess(ALL, { x: a.x, y: a.y + size * .42, w: a.w, h: h - size * .72 }, size);
   }
   function home(opt) {
-    const a = rect('gora'), b = rect('dol'), small = phone.matches, gap = small ? 12 : 30, n = small && Math.min(a.h, b.h) < 125 ? 5 : 8, rows = small ? (n === 5 ? 1 : 2) : 0;
-    if (tidy) Stage.go(new Map([...Stage.knoll(UP.slice(0, n), a, { gap, rows }), ...Stage.knoll(DOWN.slice(0, n), b, { gap, rows })]), { dur: 1150, spread: 700, lift: 1.2, ...opt });
+    const a = rect('gora'), b = rect('dol'), small = phone.matches, gap = small ? 12 : 30;
+    if (tidy) {
+      const rows = (n, r) => [Stage.knoll(UP.slice(0, n), a, { gap, rows: r }), Stage.knoll(DOWN.slice(0, n), b, { gap, rows: r })];
+      let set = rows(8, small ? 2 : 0);
+      // na wąskim ekranie jeden rząd po pięć, jeśli dzięki temu rzeczy są wyraźnie większe
+      if (small) { const five = rows(5, 1); if (five[1].get('buty').h > set[1].get('buty').h * 1.15) set = five; }
+      Stage.go(new Map([...set[0], ...set[1]]), { dur: 1150, spread: 700, lift: 1.2, ...opt });
+    }
     else {
       Stage.go(messy(a, b), { dur: 900, spread: 300, lift: 1, ...opt });
     }
@@ -122,7 +128,7 @@
   }
 
   // ---------- realizacje ----------
-  $('#reels').innerHTML = REELS.map(([k, t, u, alt]) => `<li><a href="${u}" target="_blank" rel="noopener"><img src="media/ig-rolka-${k}.jpg" alt="${esc(alt)}"><span>${t}</span></a></li>`).join('');
+  $('#reels').innerHTML = REELS.map(([k, t, u, alt], i) => `<li style="--i:${i}"><a href="${u}" target="_blank" rel="noopener"><img src="media/ig-rolka-${k}.jpg" alt="${esc(alt)}"><span>${t}</span></a></li>`).join('');
   $('#quotes').innerHTML = QUOTES.map(([q, a]) => `<li>„${q}”<small>${a}</small></li>`).join('');
 
   // ---------- sklep ----------
@@ -132,12 +138,13 @@
   $('#seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { seg = b.dataset.k; shop(); } });
   function shop() {
     // na telefonie dziesięć produktów naraz byłoby za drobne, więc zaczynamy od e-booków
-    if (phone.matches && !seg) seg = 'ebook';
-    $('[data-k=""]').hidden = phone.matches;
+    const narrow = phone.matches && innerWidth <= 600;
+    if (narrow && !seg) seg = 'ebook';
+    $('[data-k=""]').hidden = narrow;
     const list = PRODUCTS.filter(p => !seg || p.type === seg || (seg === 'inne' && (isMeet(p) || isBon(p))));
     $$('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === seg));
     const el = $('#shelf');
-    el.style.setProperty('--c', list.length > 5 ? 5 : list.length); el.style.setProperty('--cm', list.length > 2 ? 2 : 1);
+    el.style.setProperty('--c', list.length > 5 ? 5 : list.length); el.style.setProperty('--cm', list.length > 5 ? 2 : 1);
     el.innerHTML = list.map(p => `<li><a href="#sklep/${p.slug}"><span class="slot" data-slot="p-${p.slug}"></span><span class="t"><span>${esc(p.title)}<small>${TYPES[p.type]}</small></span><b>${isBon(p) ? 'od ' : ''}${zl(p.price)}</b></span></a></li>`).join('');
     const map = new Map(), max = Math.min(...list.map(p => { const r = rect(`p-${p.slug}`); return Math.min(r.h, r.w); })) ;
     list.forEach((p, i) => { const r = rect(`p-${p.slug}`), t = TH[OBJ[p.slug]]; const h = Math.min(max * t.k * .98, r.h, r.w / t.ratio); map.set(t.id, { x: r.x + r.w / 2, y: r.y + r.h / 2, h, z: i }); });
