@@ -65,21 +65,25 @@
   const mega = $('#mega'), drawer = $('#drawer');
   let tidy = false, autoT = 0;
 
+  // każda litera hasła ma swoją grubość: ściśnięta przez bałagan jest cienka, a kiedy robi się miejsce, rośnie
+  $$('span', mega).reduce((n, w) => { w.innerHTML = [...w.textContent].map(c => `<i style="--n:${n++}">${c}</i>`).join(''); return n; }, 0);
+  if (!Stage.still) mega.classList.add('is-thin');
   // hasło wypełnia szerokość; na wąskim ekranie łamie się na dwa wiersze
   function fitMega() {
     const W = innerWidth, H = innerHeight, m = parseFloat(getComputedStyle($('.top')).paddingLeft);
     const two = W / H < 1.05;
-    mega.classList.toggle('is-two', two); mega.style.fontSize = '100px';
+    mega.classList.toggle('is-two', two); mega.classList.add('is-measured'); mega.style.width = 'auto'; mega.style.fontSize = '100px';
     const w = mega.offsetWidth, fs = Math.min((W - 2 * m) / w * 100, H * (two ? .2 : .36));
-    mega.style.fontSize = `${fs}px`; mega.style.lineHeight = two ? .86 : 1;
+    mega.style.width = `${w * fs / 100 + 2}px`; mega.style.fontSize = `${fs}px`; mega.style.lineHeight = two ? .86 : 1;
     const h = fs * (two ? 1.82 : .98), gap = $('.v-start__gap');
     gap.style.height = `${h}px`;
     const g = gap.getBoundingClientRect();
     mega.style.transform = `translate(${(W - w * fs / 100) / 2}px,${g.top + (h - fs * (two ? 1.72 : 1)) / 2 - fs * .02}px)`;
+    mega.classList.add('is-still'); mega.classList.remove('is-measured'); mega.offsetWidth; mega.classList.remove('is-still');
   }
   function messy(a, b) {
     const h = b.y + b.h - a.y, size = Math.sqrt(a.w * h / ALL.length) * 1.3;
-    return Stage.mess(ALL, { x: a.x, y: a.y + size * .42, w: a.w, h: h - size * .72 }, size);
+    return Stage.mess(ALL, { x: a.x, y: a.y + size * .54, w: a.w, h: h - size * .84 }, size);
   }
   function home(opt) {
     const a = rect('gora'), b = rect('dol'), small = phone.matches, gap = small ? 12 : 30;
@@ -88,11 +92,12 @@
       let set = rows(8, small ? 2 : 0);
       // na wąskim ekranie jeden rząd po pięć, jeśli dzięki temu rzeczy są wyraźnie większe
       if (small) { const five = rows(5, 1); if (five[1].get('buty').h > set[1].get('buty').h * 1.15) set = five; }
-      Stage.go(new Map([...set[0], ...set[1]]), { dur: 1150, spread: 700, lift: 1.2, ...opt });
+      Stage.go(new Map([...set[0], ...set[1]]), { dur: 1050, spread: 620, lift: 1.5, ...opt });
     }
     else {
-      Stage.go(messy(a, b), { dur: 900, spread: 300, lift: 1, ...opt });
+      Stage.go(messy(a, b), { dur: 820, spread: 420, lift: 1.7, arc: .16, ...opt });
     }
+    mega.classList.toggle('is-thin', !tidy);
     label();
   }
   // o mnie: portret przy krawędzi ekranu, a po lewej to, co Agnieszka robi po godzinach
@@ -104,7 +109,7 @@
     Stage.go(new Map([['buty', .6], ['nozyczki', .3], ['aparat', 0]].map(([id, up], i) => [id, { x: x + pw * .005, y: innerHeight - ph * (base + up * (phone.matches ? .8 : 1)), h: ph * (phone.matches ? .23 : .26) * (id === 'aparat' ? .92 : 1), z: i }])));
   }
   const label = () => { $('#toggle').textContent = tidy ? 'Rozrzuć' : 'Zrób miejsce'; };
-  $('#toggle').addEventListener('click', () => { clearTimeout(autoT); tidy = !tidy; home(); });
+  $('#toggle').addEventListener('click', () => { clearTimeout(autoT); tidy = !tidy; const r = $('#toggle').getBoundingClientRect(); home(tidy ? {} : { from: { x: r.left + r.width / 2, y: r.top } }); });
   const inset = (r, x, y = x) => ({ x: r.x + r.w * x, y: r.y + r.h * y, w: r.w * (1 - 2 * x), h: r.h * (1 - 2 * y) });
   const fitIn = (r, ratio) => { const w = Math.min(r.w, r.h * ratio), h = w / ratio; return { x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h }; };
 
@@ -143,9 +148,10 @@
     $('[data-k=""]').hidden = narrow;
     const list = PRODUCTS.filter(p => !seg || p.type === seg || (seg === 'inne' && (isMeet(p) || isBon(p))));
     $$('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === seg));
+    mark($('#seg'), $('#seg [aria-pressed=true]'));
     const el = $('#shelf');
     el.style.setProperty('--c', list.length > 5 ? 5 : list.length); el.style.setProperty('--cm', list.length > 5 ? 2 : 1);
-    el.innerHTML = list.map(p => `<li><a href="#sklep/${p.slug}"><span class="slot" data-slot="p-${p.slug}"></span><span class="t"><span>${esc(p.title)}<small>${TYPES[p.type]}</small></span><b>${isBon(p) ? 'od ' : ''}${zl(p.price)}</b></span></a></li>`).join('');
+    el.innerHTML = list.map((p, i) => `<li style="--i:${i}"><a href="#sklep/${p.slug}"><span class="slot" data-slot="p-${p.slug}"></span><span class="t"><span>${esc(p.title)}<small>${TYPES[p.type]}</small></span><b>${isBon(p) ? 'od ' : ''}${zl(p.price)}</b></span></a></li>`).join('');
     const map = new Map(), max = Math.min(...list.map(p => { const r = rect(`p-${p.slug}`); return Math.min(r.h, r.w); })) ;
     list.forEach((p, i) => { const r = rect(`p-${p.slug}`), t = TH[OBJ[p.slug]]; const h = Math.min(max * t.k * .98, r.h, r.w / t.ratio); map.set(t.id, { x: r.x + r.w / 2, y: r.y + r.h / 2, h, z: i }); });
     Stage.go(map);
@@ -173,7 +179,10 @@
       const digital = !isMeet(p) && !isBon(p);
       if (same && digital) return toast('Ten plik jest już w koszyku.', '#koszyk', 'Zobacz koszyk');
       if (same) same.qty = Math.min(9, same.qty + 1); else S.cart.push({ slug, qty: 1, date, amt });
-      save(); toast('Dodane do koszyka.', '#koszyk', 'Zobacz koszyk');
+      const n = $('#count').textContent, hid = $('#count').hidden;
+      save(); $('#count').textContent = n; $('#count').hidden = hid;
+      Stage.fly(OBJ[slug], $('.tools a[href="#koszyk"]'), () => { count(); if (!Stage.still) $('#count').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)' }, { transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); });
+      toast('Dodane do koszyka.', '#koszyk', 'Zobacz koszyk');
     });
     const r = rect('produkt'), t = TH[OBJ[slug]];
     Stage.go(new Map([[t.id, { x: r.x + r.w / 2, y: r.y + r.h / 2, h: Math.min(r.h * .92, r.w * .92 / t.ratio, t.h * 1.05), z: 1 }]]));
@@ -220,14 +229,14 @@
     });
     fill();
   }
-  function fill() {
+  function fill(opt) {
     const [sw, sh] = SIZES.szuflada, D = fitIn(rect('szuflada'), sw / sh);
     drawer.style.width = `${D.w}px`; drawer.style.height = `${D.h}px`; drawer.style.transform = `translate(${D.x}px,${D.y}px)`;
     const inner = { x: D.x + D.w * DRAWER.l, y: D.y + D.h * DRAWER.t, w: D.w * (1 - DRAWER.l - DRAWER.r), h: D.h * (1 - DRAWER.t - DRAWER.b) };
     // w szufladzie zostaje najwyżej dwanaście rzeczy, po równo z każdego wybranego miejsca
     const sets = SPACES.filter(s => picked.has(s[0])).map(s => s[2]), per = sets.length > 6 ? 1 : sets.length > 4 ? 2 : sets.length > 3 ? 3 : 4;
     const ids = sets.flatMap(s => s.slice(0, per));
-    Stage.go(ids.length ? Stage.knoll(ids, inset(inner, .04, .06), { gap: phone.matches ? 12 : 26, max: inner.h * .6, justify: false }) : new Map(), { dur: 850, spread: 200 });
+    Stage.go(ids.length ? Stage.knoll(ids, inset(inner, .04, .06), { gap: phone.matches ? 12 : 26, max: inner.h * .6, justify: false }) : new Map(), { dur: 780, spread: 240, enter: 'drop', ...opt });
   }
 
   // ---------- test ----------
@@ -243,7 +252,8 @@
       const top = Math.min(done + size * .35, r.y + r.h - size * .7);
       Stage.mess(QT.slice(k), { x: r.x + size * .3, y: top, w: r.w - size * .6, h: Math.max(size * .3, r.y + r.h - size * .35 - top) }, size, 21).forEach((g, id) => out.set(id, g));
     }
-    Stage.go(out, { dur: 900, spread: 260 });
+    Stage.go(out, { dur: 820, spread: 260 });
+    if (k === QT.length) Stage.wave(1500);
   }
   function quiz() {
     const box = $('#quiz');
@@ -388,6 +398,18 @@
   }
 
   // ---------- nawigacja ----------
+  // ciemna pigułka przesuwa się pod wybraną pozycję
+  function mark(box, el) {
+    let m = $('.mark', box);
+    if (!m) { m = document.createElement('i'); m.className = 'mark'; m.setAttribute('aria-hidden', 'true'); box.prepend(m); }
+    if (!el || !el.offsetWidth) { m.classList.remove('is-on'); return; }
+    const fresh = !m.classList.contains('is-on');
+    if (fresh) m.style.transition = 'none';
+    m.style.width = `${el.offsetWidth}px`; m.style.height = `${el.offsetHeight}px`; m.style.transform = `translate(${el.offsetLeft}px,${el.offsetTop}px)`;
+    if (fresh) { m.offsetWidth; m.style.transition = ''; }
+    m.classList.add('is-on');
+  }
+  const marks = () => { $$('.nav,.dock').forEach(n => mark(n, $('[aria-current]', n))); if (cur === 'sklep') mark($('#seg'), $('#seg [aria-pressed=true]')); };
   const NAMES = { start: 'Start', 'o-mnie': 'O mnie', oferta: 'Oferta', realizacje: 'Realizacje', sklep: 'Sklep', produkt: 'Sklep', kontakt: 'Kontakt', test: 'Jaki masz bałagan?', koszyk: 'Koszyk', kasa: 'Płatność', zamowienie: 'Zamówienie', konto: 'Konto' };
   let cur = null;
   function show(first) {
@@ -397,6 +419,7 @@
     const same = cur === v; cur = v;
     $$('.view').forEach(s => { const on = s.dataset.view === v; s.classList.toggle('is-on', on); s.inert = !on; });
     $$('.nav a,.dock a').forEach(a => { if (a.hash === `#${v === 'produkt' ? 'sklep' : v}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $$('.nav,.dock').forEach(n => mark(n, $('[aria-current]', n)));
     document.title = v === 'start' ? 'Zrób Miejsce · Agnieszka Stojanowska, organizatorka przestrzeni, Wrocław' : `${v === 'produkt' ? bySlug[arg].title : NAMES[v]} · Zrób Miejsce`;
     mega.classList.toggle('is-on', v === 'start'); drawer.classList.toggle('is-on', v === 'kontakt'); $('#me').classList.toggle('is-on', v === 'o-mnie');
     clearTimeout(autoT);
@@ -405,10 +428,8 @@
       if (first === true && !Stage.still) {
         // wejście: rzeczy spadają na hasło, po chwili same robią mu miejsce
         tidy = false;
-        const m = messy(rect('gora'), rect('dol'));
-        Stage.place(new Map([...m].map(([id, g]) => [id, { ...g, h: g.h * 1.5, y: g.y - 60, r: g.r + 14, o: 0 }])));
-        home({ dur: 620, spread: 520, lift: 0, fall: true });
-        autoT = setTimeout(() => { tidy = true; home(); }, 2300);
+        home({ enter: 'drop', dur: 780, spread: 1500, from: { x: innerWidth / 2, y: innerHeight / 2 } });
+        autoT = setTimeout(() => { tidy = true; home(); }, 1950);
       } else { tidy = true; home(); }
     } else if (v === 'o-mnie') me();
     else if (v === 'realizacje') Stage.go(new Map());
@@ -423,7 +444,7 @@
     clearTimeout(rs);
     // klawiatura na telefonie zmienia tylko wysokość: wtedy nic nie przerysowujemy, żeby nie zgubić wpisanego tekstu
     if (innerWidth === lastW && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-    rs = setTimeout(() => { lastW = innerWidth; Stage.size(); fitMega(); if (cur === 'start') home({ dur: 400, spread: 0, lift: 0 }); else if (cur === 'kontakt') fill(); else if (cur === 'test') quizStage(); else show(true); }, 160);
+    rs = setTimeout(() => { lastW = innerWidth; Stage.size(); fitMega(); marks(); if (cur === 'start') home({ dur: 400, spread: 0, lift: 0, arc: 0 }); else if (cur === 'kontakt') fill({ dur: 400, spread: 0 }); else if (cur === 'test') quizStage(); else show(true); }, 160);
   });
   count();
   // tekst pokazuje się, gdy tylko jest krój; rzeczy wchodzą, kiedy zdjęcia są już wczytane
