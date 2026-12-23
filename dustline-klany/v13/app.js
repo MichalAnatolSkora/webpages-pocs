@@ -837,14 +837,25 @@
   function render2D() {
     const hexPts = hexA;
     const L = level2d(), s = 46, lv = LEVELS[L], me = S.me;
-    const rr = rng(100 + L * 17);
+    const rr = rng(100 + L * 17); let fitW = 0, fitH = 0;
     {
-      const ts = levelTiles(L), wr = $('#mapWrap'), fx = ts.map(t => SQ3 * (t.q + t.r / 2)), fy = ts.map(t => 1.5 * t.r), sx = Math.max(...fx) - Math.min(...fx) + 3.6, sy = Math.max(...fy) - Math.min(...fy) + 2.7;
-      const whole = !(touchMap() && S.zoom), r = wr.clientWidth && wr.clientHeight ? wr.clientWidth / (wr.clientHeight - 90) * sy / sx : AXI;
-      AX = whole ? Math.max(touchMap() ? 1 : 1.18, Math.min(AXI, r)) : AXI;
-      const sc = wr.clientWidth ? Math.min(wr.clientWidth / (sx * s * AX), (wr.clientHeight - 90) / (sy * s)) : 1;
-      padT = !whole ? 0 : touchMap() && !matchMedia(LAND).matches ? 54 : 10; padB = !whole ? 0 : Math.max(30, $('#lvKey').offsetHeight - 16);
-      UIK = whole && touchMap() ? Math.max(1, Math.min(1.55, 1 / sc)) : 1;
+      // kształt heksów dobrany tak, żeby mapa z miejscami do kopania wypełniła wolne pole między przyciskiem a kluczem
+      const pts = levelTiles(L).map(t => [t.q, t.r]), wr = $('#mapWrap'), cw = wr.clientWidth, ch = wr.clientHeight, whole = !(touchMap() && S.zoom);
+      for (let r = -R2; r <= R2; r++) for (let q = -R2; q <= R2; q++) if (digAt(L, q, r) || (digOk(L, q, r) && digFrom(L, q, r, me).length)) pts.push([q, r]);
+      const span = a => Math.max(...a) - Math.min(...a), sx = span(pts.map(([q, r]) => SQ3 * (q + r / 2))), sy = span(pts.map(p => 1.5 * p[1])) + 2.4;
+      padB = !whole ? 0 : Math.max(landPhone() && cw < 700 ? 48 : 30, $('#lvKey').offsetHeight - 16);
+      const phone = touchMap(), land = matchMedia(LAND).matches, zb = $('#zoomBtn').offsetWidth + 14, uy = pts.map(p => 1.5 * p[1]), ux = pts.map(([q, r]) => SQ3 * (q + r / 2)), my = Math.min(...uy), mx = (Math.min(...ux) + Math.max(...ux)) / 2;
+      let sc = 1;
+      // przycisk stoi w prawym górnym rogu: mapa wchodzi obok niego, a schodzi niżej tylko wtedy, gdy by na nią zachodził
+      for (padT of !whole ? [0] : phone && !land ? [10, 24, 38, 54] : [10]) {
+        const free = ch - padT - padB, ok = cw > 0 && free > 0;
+        AX = whole && ok ? Math.max(phone ? 1 : 1.18, Math.min(phone ? 1.72 : AXI, cw / free * sy / (sx + 1.9))) : AXI;
+        sc = ok ? Math.min(cw / ((sx + 1.9) * AX * s), free / (sy * s)) : 1;
+        const k = sc * s, y0 = padT + (free - sy * k) / 2 + 1.2 * k;
+        if (!ok || !pts.some((_, n) => cw / 2 + ((ux[n] - mx) * AX + .866 * AX) * k > cw - zb && y0 + (uy[n] - my - .8) * k < 52)) break;
+      }
+      UIK = whole && touchMap() ? Math.max(1, Math.min(2.7, 1 / sc)) : 1;
+      fitW = whole ? cw / sc / 2 + Math.abs(mx * s * AX) + s : 0; fitH = whole ? ch / sc / 2 + (Math.max(...uy.map(Math.abs)) + 1) * s * .5 : 0;
     }
     const cells = [];
     for (let r = -R2; r <= R2; r++)
@@ -865,7 +876,7 @@
     // bryły: skała, gruz, beton, kryształy, magma, las, miny (z reliefem)
     // malowany teren poziomu pod całą mapą; przeszkody to przyciemniona skała, tereny to płyty z tego samego terenu
     // v11: teren namalowany z zapasem, bo mapa wypełnia ekran o innym kształcie niż sama plansza
-    const XW = xw * 1.3, YH = yh * 1.7;
+    const XW = Math.max(xw * 1.3, fitW), YH = Math.max(yh * 1.7, fitH);
     const bio = bioURL(L, Math.round(2 * XW), Math.round(2 * YH), 1.25, true), bioImg = `<image href="${bio}" x="${f1(-XW)}" y="${f1(-YH)}" width="${f1(2 * XW)}" height="${f1(2 * YH)}" preserveAspectRatio="none"/>`;
     g += bioImg + `<rect x="${f1(-XW)}" y="${f1(-YH)}" width="${f1(2 * XW)}" height="${f1(2 * YH)}" fill="#050403" opacity=".55"/>`;
     g += `<g opacity=".8">` + cells.filter(c => c.ob && SOLID.includes(kindOf(c.ob)))
@@ -949,7 +960,7 @@
     g += `</g>`; // koniec warstwy noktowizora
     const tc = cells.filter(c => c.t);
     // v13: jeden widok = jedno pytanie. „kto”: obszary klanów i walki, „co”: gdzie możecie uderzyć albo kopać, „pkt”: ile daje teren
-    const u = UIK, full = touchMap() && !S.zoom; // u: powiększenie napisów, gdy na telefonie widać całą mapę
+    const full = touchMap() && !S.zoom, U = UIK, u = full ? U * .85 : 1; // u: powiększenie napisów, gdy na telefonie widać całą mapę
     const own = t => explored(t) && t.owner !== null, same = (t, i) => { const [dq, dr] = EDGE_DIR[i], n = T(L, t.q + dq, t.r + dr); return n && own(n) && n.owner === t.owner; };
     const kR = t => own(t) ? 1.004 : .92, raised = t => own(t) || (explored(t) && t.bot !== null);
     const V = (c, i, k) => { const a = (60 * i - 30) * Math.PI / 180; return [c.x + s * k * AX * Math.cos(a), c.y + s * k * Math.sin(a)]; };
@@ -1000,22 +1011,26 @@
       const name = y => full ? '' : `<text class="t2-name" x="${f1(c.x)}" y="${f1(y)}" data-y="${f1(y)}" fill="${ink}" data-full="${t.name}">${t.name}</text>`;
       if (!ex) h += `<text class="t2-q" x="${f1(c.x)}" y="${f1(c.y + 9)}">?</text>`;
       else if (mode === 'pkt') {
-        const hasOre = t.ore !== null, O = hasOre && ORES[t.ore], ny = c.y + (full ? 8 : -2);
-        h += `<text class="t2-num" x="${f1(c.x - (hasOre ? 13 : 0))}" y="${f1(ny)}" fill="${ink}">${ptsOf(t)}</text>`;
-        if (hasOre) h += `<rect x="${f1(c.x + 5)}" y="${f1(ny - 17)}" width="25" height="18" fill="${O.color}" stroke="rgba(0,0,0,.7)"/><text class="t2-ore" x="${f1(c.x + 17.5)}" y="${f1(ny - 3)}" fill="${O.ink}">${O.sym}</text>`;
+        const hasOre = t.ore !== null, O = hasOre && ORES[t.ore], ny = c.y + (full ? 5 * U : -2);
+        const n1 = full ? 15.5 * U : 25, ow = full ? 16 * U : 25, oh = full ? 13 * U : 18, dx = full ? 9 * U : 13;
+        h += `<text class="t2-num" x="${f1(c.x - (hasOre ? dx : 0))}" y="${f1(ny)}" fill="${ink}" style="font-size:${f1(n1)}px">${ptsOf(t)}</text>`;
+        if (hasOre) h += `<rect x="${f1(c.x + (full ? 1 * U : 5))}" y="${f1(ny - oh * (full ? .92 : .94))}" width="${f1(ow)}" height="${f1(oh)}" fill="${O.color}" stroke="rgba(0,0,0,.7)"/><text class="t2-ore" x="${f1(c.x + (full ? 9 * U : 17.5))}" y="${f1(ny - (full ? 1.6 * U : 3))}" fill="${O.ink}" style="font-size:${full ? f1(10.5 * U) : 13}px">${O.sym}</text>`;
         h += name(c.y + s * .42); emb = 1;
       } else {
-        const top = c.y - s * .3, w = 27 * (full ? 1.3 : 1), ey = full ? c.y - (o ? w * .12 : 0) : top;
+        const top = c.y - s * .3, lowP = mode === 'kto' && (passOf(t) || up(t)), w = full ? 17 * U : 27, ey = full ? c.y - (lowP ? s * .4 : 0) : top;
         if (o && hd2 && !(mode === 'co' && !mine)) { h += embNest(t.owner, c.x - w / 2, ey - w * .54, w); emb = 1; }
-        else if (bot && hd2 && !reach.has(t)) { h += ico(BOTS[t.bot].icon, c.x, ey, 22 * (full ? 1.3 : 1), dim ? '#5d5a54' : '#23211e'); emb = 1; }
-        else if (t.crate && mode === 'kto') { h += ico('wooden-crate', c.x, ey, 24, '#e0a43a', 'stroke="#0b0b0d" stroke-width="36" paint-order="stroke"'); emb = 1; }
+        else if (bot && hd2 && !reach.has(t)) { h += ico(BOTS[t.bot].icon, c.x, ey, full ? 16 * U : 22, dim ? '#5d5a54' : '#23211e'); emb = 1; }
+        else if (t.crate && mode === 'kto') { h += ico('wooden-crate', c.x, ey, full ? 14 * U : 24, '#e0a43a', 'stroke="#0b0b0d" stroke-width="36" paint-order="stroke"'); emb = 1; }
         const P = mode === 'co' ? reach.get(t) : undefined, pd = mode === 'kto' && passOf(t), pu = mode === 'kto' && up(t), low = P !== undefined || pd || pu;
         h += name(c.y + (emb ? s * .3 : low ? s * .02 : 5));
-        const by = full ? c.y + (P !== undefined ? 0 : emb ? s * .56 : 0) : c.y + (emb ? s * .58 : s * .42);
-        if (P !== undefined) { const w2 = full ? 50 : 46, h2 = full ? 25 : 20; h += `<g class="hitp"><path d="M${f1(c.x - w2 / 2 + 4)} ${f1(by - h2 / 2)}H${f1(c.x + w2 / 2)}L${f1(c.x + w2 / 2 - 4)} ${f1(by + h2 / 2)}H${f1(c.x - w2 / 2)}Z" fill="${P < 0 ? '#0d0f13' : '#FFA51F'}" stroke="#1a1206" stroke-width="1"/><text x="${f1(c.x)}" y="${f1(by + (full ? 6.4 : 5.2))}" fill="${P < 0 ? '#fff' : '#1a1206'}" style="font-size:${full ? 18 : 15}px">${P < 0 ? 'walka' : Math.round(P * 100) + '%'}</text></g>`; }
+        const by = full ? c.y + (P !== undefined ? 0 : emb ? s * .42 : battleOn(t) ? s * .3 : s * .1) : c.y + (emb ? s * .58 : s * .42);
+        if (P !== undefined && !(full && P < 0)) { const w2 = full ? 33 * U : 46, h2 = full ? 16 * U : 20; h += `<g class="hitp"><path d="M${f1(c.x - w2 / 2 + 4)} ${f1(by - h2 / 2)}H${f1(c.x + w2 / 2)}L${f1(c.x + w2 / 2 - 4)} ${f1(by + h2 / 2)}H${f1(c.x - w2 / 2)}Z" fill="${P < 0 ? '#0d0f13' : '#FFA51F'}" stroke="#1a1206" stroke-width="1"/><text x="${f1(c.x)}" y="${f1(by + (full ? 4.3 * U : 5.2))}" fill="${P < 0 ? '#fff' : '#1a1206'}" style="font-size:${full ? f1(12 * U) : 15}px">${P < 0 ? 'walka' : Math.round(P * 100) + '%'}</text></g>`; }
         // przejście na inny poziom: strzałka i numer poziomu, dotknięcie tam prowadzi
-        const pill = (x, dn) => { const to = lvName(L + (dn ? 1 : -1)), w2 = 34 * (full && !(pd && pu) ? 1.25 : 1), h2 = 17 * (full ? 1.25 : 1); return `<g class="pps" data-lv="${L + (dn ? 1 : -1)}"><rect x="${f1(x - w2 / 2)}" y="${f1(by - h2 / 2)}" width="${f1(w2)}" height="${f1(h2)}" fill="#0d0f13" stroke="rgba(255,255,255,.55)"/><path d="${dn ? `M${f1(x - w2 / 2 + 5)} ${f1(by - 3)}h8l-4 6.5z` : `M${f1(x - w2 / 2 + 5)} ${f1(by + 3.4)}h8l-4 -6.5z`}" fill="#fff"/><text x="${f1(x + 5.5)}" y="${f1(by + (full ? 5.4 : 4.6))}" style="font-size:${full ? 15.5 : 13}px">${to}</text></g>`; };
-        const px = pd && pu ? 18.5 : 0;
+        const pill = (x, dn) => {
+          const to = lvName(L + (dn ? 1 : -1)), z = full ? U * .82 : 1, w2 = (pd && pu && full ? 27 : 34) * z, h2 = 17 * z, a = x - w2 / 2 + (pd && pu && full ? 3 : 5) * z;
+          return `<g class="pps" data-lv="${L + (dn ? 1 : -1)}"><rect x="${f1(x - w2 / 2)}" y="${f1(by - h2 / 2)}" width="${f1(w2)}" height="${f1(h2)}" fill="#0d0f13" stroke="rgba(255,255,255,.55)" stroke-width="${f1(z)}"/><path d="M${f1(a)} ${f1(by + (dn ? -3 : 3.4) * z)}h${f1(8 * z)}l${f1(-4 * z)} ${f1((dn ? 6.5 : -6.5) * z)}z" fill="#fff"/><text x="${f1(x + 5.5 * z)}" y="${f1(by + 4.6 * z)}" style="font-size:${f1(13 * z)}px">${to}</text></g>`;
+        };
+        const px = pd && pu ? (full ? 14 * U * .82 : 18.5) : 0;
         if (pd) h += pill(c.x - px, true); if (pu) h += pill(c.x + px, false);
       }
       h = h.replace('<g class="t2', `<g data-sl="${emb}" class="t2`);
@@ -1044,7 +1059,7 @@
       }
       if (here && b.live) arr += `<polygon points="${hexPts(x, y, s * .96)}" fill="none" stroke="#FFA51F" stroke-width="3.6"/>`;
       const low = here && !passOf(b.t) && !up(b.t) && S.battles.some(z => z !== b && z.from === b.t && z.dir === 'bok' && z.t.r < b.t.r && (z.att === me || z.live)); // z tego terenu wychodzi strzałka w górę
-      const txt = !here ? 'atak ' + (b.t.L > L ? '▼ ' : '▲ ') + lvName(b.t.L) : b.live ? null : mine ? fmtWhen(b.at) : '', cw2 = full ? 0 : b.live && here ? 40 : txt ? txt.length * 6.1 + 6 : 0, bw = 22 * u + cw2, bh = 20 * u, by = y + s * (low ? (full ? .42 : .56) : full ? -.62 : -.84), bx = x - bw / 2, on = b.live;
+      const txt = !here ? 'atak ' + (b.t.L > L ? '▼ ' : '▲ ') + lvName(b.t.L) : b.live ? null : mine ? fmtWhen(b.at) : '', cw2 = full ? 0 : b.live && here ? 40 : txt ? txt.length * 6.1 + 6 : 0, bw = 22 * u + cw2, bh = 20 * u, by = y + s * (low ? (full ? .26 : .56) : full ? -.62 : -.84), bx = x - bw / 2, on = b.live;
       bt2 += `<g class="wbdg" data-k="${(here ? b.t : b.from).key}"><rect x="${f1(bx)}" y="${f1(by - bh / 2)}" width="${f1(bw)}" height="${f1(bh)}" fill="${on ? '#FFA51F' : '#0d0f13'}" stroke="${on ? '#1a1206' : mine ? '#FFA51F' : 'rgba(255,255,255,.7)'}" stroke-width="1.6"/><path d="M${f1(bx + 5.5 * u)} ${f1(by - 5.5 * u)}l${f1(11 * u)} ${f1(11 * u)}m0 ${f1(-11 * u)}l${f1(-11 * u)} ${f1(11 * u)}" stroke="${on ? '#1a1206' : '#fff'}" stroke-width="${f1(2.6 * u)}"/>${cw2 ? `<text x="${f1(bx + 21 * u + cw2 / 2 - 2)}" y="${f1(by + 4.8)}" fill="${on ? '#1a1206' : '#fff'}"${on && here ? ` data-cm="${b.at + DUR}"` : ''}>${txt === null ? minLeft(b) : txt}</text>` : ''}</g>`;
     });
     // symulacja: szarża i uderzenie (opóźnienia ujemne, żeby animacja szła dalej po przerysowaniu)
@@ -1062,7 +1077,7 @@
     }
     g += ordL + arr + bt2; // obrys wyboru, strzałki, na wierzchu plakietki
     // droga do celu (odcinki na tym poziomie)
-    if (S.path && S.path.length > 1) {
+    if (S.path && S.path.length > 1 && (!full || $('#sheet').classList.contains('open'))) {
       const pos = t => [SQ3 * s * (t.q + t.r / 2) * AX, 1.5 * s * t.r];
       let d = '';
       for (let i = 1; i < S.path.length; i++) {
@@ -1076,8 +1091,8 @@
     // kadr tylko na tereny tego poziomu, żeby heksy były jak największe (v11: na każdym ekranie, potem kadr rośnie do kształtu ekranu)
     let vb = [-xw, -yh, 2 * xw, 2 * yh];
     {
-      const tc = cells.filter(c => c.t || candAll.includes(c) || digCells.includes(c)), pad = s * 1.2;
-      let x0 = Math.min(...tc.map(c => c.x)) - pad, x1 = Math.max(...tc.map(c => c.x)) + pad;
+      const tc = cells.filter(c => c.t || candAll.includes(c) || digCells.includes(c)), pad = s * 1.2, padX = s * AX * .95;
+      let x0 = Math.min(...tc.map(c => c.x)) - padX, x1 = Math.max(...tc.map(c => c.x)) + padX;
       let y0 = Math.min(...tc.map(c => c.y)) - pad, y1 = Math.max(...tc.map(c => c.y)) + pad;
       const w = x1 - x0, h = y1 - y0;
       if (touchMap() && S.zoom && h < w * .8) { const d = (w * .8 - h) / 2; y0 -= d; y1 += d; }
@@ -1190,7 +1205,7 @@
     cand.forEach(c => {
       const sel = on(c), col = CLANS[me].color;
       g += `<g class="dg" data-dig="${c.q},${c.r}"><polygon points="${hexPts(c.x, c.y, s * .9)}" fill="rgba(12,9,6,.5)" stroke="${sel ? '#FFA51F' : col}" stroke-width="${sel ? 3.5 : 2.2}"${sel ? '' : ' stroke-dasharray="7 5"'}/>`
-        + icoAt('war-pick', c.x, c.y - s * .14, 24) + `<text class="dg-t" x="${f1(c.x)}" y="${f1(c.y + s * .45)}">Kop</text></g>`;
+        + (touchMap() && !S.zoom ? icoAt('war-pick', c.x, c.y, 17 * UIK) : icoAt('war-pick', c.x, c.y - s * .14, 24) + `<text class="dg-t" x="${f1(c.x)}" y="${f1(c.y + s * .45)}">Kop</text>`) + '</g>';
     });
     digsL.forEach(d => {
       const c = cells.find(x => x.q === d.q && x.r === d.r); if (!c) return;
@@ -2163,7 +2178,7 @@
   $('#rpStart').addEventListener('click', () => enterReplay(0));
 
   // ---------- v6: zakładki, przekrój → poziom → karta ----------
-  const narrow = () => matchMedia('(max-width: 759px)').matches;
+  const narrow = () => matchMedia('(max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px)').matches;
   // v12: telefon trzymany poziomo: mapa jak na telefonie (czytelne heksy, przesuwana palcem), przekrój jako pasek poziomów z boku
   const LAND = '(orientation: landscape) and (max-height: 520px)';
   const landPhone = () => matchMedia(LAND).matches;
@@ -2238,14 +2253,19 @@
     const md = S.replay !== null ? 'kto' : S.mode;
     document.querySelectorAll('#lvMode button').forEach(b => { const on = b.dataset.m === md; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     const most = top[0] ? [...new Set(ts.map(t => t.owner).filter(c => c !== null))].map(c => ({ c, n: ts.filter(t => t.owner === c).length })).sort((a, b) => b.n - a.n)[0] : null;
+    const soon = S.battles.filter(b => !b.live && b.t.L === L).sort((a, b) => a.at - b.at), has = f => ts.some(t => explored(t) && f(t));
     let tx = '';
-    if (md === 'kto') tx = (my.length ? `${C}Macie tu ${my.length} ${plural(my.length, 'teren', 'tereny', 'terenów')} z ${ts.length}.` : `Nie macie tu żadnego terenu.`) + (live.length ? ' ' + live.map(b => `<b>Trwa walka: ${b.t.name}</b>, ${CLANS[b.att].tag} ${b.def !== null ? `atakują ${CLANS[b.def].tag}` : b.bot !== null ? 'czyszczą ją z botów' : 'kopią chodnik'}.`).join(' ') : most && most.n > my.length && most.n > 1 ? ` Najwięcej mają ${CLANS[most.c].name}: ${most.n}.` : '');
+    if (md === 'kto') tx = (my.length ? `${C}Macie tu ${my.length} ${plural(my.length, 'teren', 'tereny', 'terenów')} z ${ts.length}.` : `Nie macie tu żadnego terenu.`) + (live.length ? ' ' + live.map(b => `<b>Trwa walka: ${b.t.name}</b>, ${CLANS[b.att].tag} ${b.def !== null ? `atakują ${CLANS[b.def].tag}` : b.bot !== null ? 'czyszczą ją z botów' : 'kopią chodnik'}.`).join(' ') : soon.length ? ` ${soon.length} ${plural(soon.length, 'umówiona walka', 'umówione walki', 'umówionych walk')}, najbliższa ${fmtWhen(soon[0].at).replace(/^(Dziś|Jutro)/, m => m.toLowerCase()).replace(' ', '\u00a0')}.` : most && most.n > my.length && most.n > 1 ? ` Najwięcej mają ${CLANS[most.c].name}: ${most.n}.` : '');
     else if (md === 'co') { const n = ts.filter(t => t.owner !== S.me && explored(t) && sources(t, S.me).length && !battleOn(t)).length; tx = n ? `Z białym obrysem: ${n} ${plural(n, 'teren', 'tereny', 'terenów')}, na które możecie ruszyć. Procent to szansa przy pełnym składzie.` : 'Z tego poziomu nie macie teraz dokąd ruszyć.'; }
     else tx = `Liczba to punkty na dzień dla klanu, który trzyma teren. Obok złoże, jeśli jest${isFinal() && L === NL - 1 ? `. Finał: punkty ×${FINX}` : ''}.`;
     $('#lvSub').innerHTML = tx;
     document.body.classList.toggle('map-near', touchMap() && S.zoom);
-    $('#lvKey').innerHTML = md === 'kto' ? `<span>${C}Wy</span><span><i class="kq kc"></i>inne klany</span><span><i class="kq kb"></i>boty</span><span><i class="kq kf"></i>wolne</span><span><i class="kw">✕</i>walka</span><span><i class="kp">▼ ${lvName(Math.min(NL - 1, L + 1))}</i>przejście</span>`
-      : md === 'co' ? `<span>${C}Wy</span><span><i class="kq kt"></i>możecie ruszyć</span><span><i class="kq kd" style="border-color:${CLANS[S.me].color}"></i>możecie kopać</span>` : ORES.map((o, i) => ts.some(t => t.ore === i && explored(t)) ? `<span><i class="ko" style="background:${o.color};color:${o.ink}">${o.sym}</i>${o.name.toLowerCase()}</span>` : '').join('');
+    let candN = 0; for (let r = -R2; r <= R2; r++) for (let q = -R2; q <= R2; q++) if (digOk(L, q, r) && digFrom(L, q, r, S.me).length) candN++;
+    // klucz objaśnia tylko to, co jest teraz na tym poziomie
+    const K = (c, h) => c ? `<span>${h}</span>` : '';
+    $('#lvKey').innerHTML = md === 'kto' ? K(my.length, C + 'Wy') + K(has(t => t.owner !== null && t.owner !== S.me), '<i class="kq kc"></i>inne klany') + K(has(t => t.owner === null && t.bot !== null), '<i class="kq kb"></i>boty') + K(has(t => isFree(t)), '<i class="kq kf"></i>wolne')
+        + K(live.length, '<i class="kw">✕</i>walka trwa') + K(soon.length, '<i class="kw um">✕</i>walka umówiona') + K(has(t => passOf(t) || up(t)), `<i class="kp">${L < NL - 1 ? '▼ ' + lvName(L + 1) : '▲ ' + lvName(L - 1)}</i>przejście`) + K(ts.some(t => !explored(t)), '<i class="kw nz">?</i>nieodkryte')
+      : md === 'co' ? `<span>${C}Wy</span><span><i class="kq kt"></i>możecie ruszyć</span>${candN ? `<span><i class="kq kd" style="border-color:${CLANS[S.me].color}"></i>możecie kopać</span>` : ''}` : ORES.map((o, i) => ts.some(t => t.ore === i && explored(t)) ? `<span><i class="ko" style="background:${o.color};color:${o.ink}">${o.sym}</i>${o.name.toLowerCase()}</span>` : '').join('');
     const [u, d] = document.querySelectorAll('.lv-nav button');
     u.disabled = L === 0; d.disabled = L === NL - 1;
     document.body.classList.toggle('in-level', S.focus !== null);

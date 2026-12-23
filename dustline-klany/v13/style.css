@@ -408,7 +408,7 @@ html.ul-open { overflow: hidden; }
 .ul-x:hover { background: #2e2e2e; }
 
 /* ---------- telefon: jeden ekran naraz ---------- */
-@media (max-width: 759px) {
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) {
   body:not(.in-level) .level { display: none; }
   body.in-level .strata { display: none; }
   /* napisy na heksach większe, bo mapa jest mniejsza */
@@ -440,7 +440,7 @@ html.ul-open { overflow: hidden; }
   .bt-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .orc { display: table-cell; }
 }
-@media (min-width: 760px) {
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) {
   :root { --pad: 18px; }
   .top { display: flex; gap: 12px; padding-top: 14px; }
   .brand { font-size: 22px; margin-right: 6px; }
@@ -634,7 +634,7 @@ body::after { content: none; }
    napisy kamery + logo w jednym wierszu, mapa / klan / pomoc w drugim, tytuł mniejszy bez podtytułu;
    na ekranie poziomu tytuł znika całkiem (zostaje wysokość 0, żeby przewijanie do zakładek liczyło się dalej od .hero) */
 .osd-brand { display: none; }
-@media (max-width: 759px) {
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) {
   .osd { padding-top: max(6px, env(safe-area-inset-top)); font-size: 12px; }
   .osd-brand { display: inline; font-size: 13px; letter-spacing: .3em; color: #fff; }
   .top { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto; gap: 6px; padding-top: 6px; padding-bottom: 0; }
@@ -670,7 +670,7 @@ body::after { content: none; }
 .help-btn { height: 44px; padding: 0 6px; border-color: rgba(255,255,255,.4); }
 .help-btn b { width: 30px; height: 30px; border-width: 1px; }
 .as-l { display: none !important; }
-@media (max-width: 759px) {
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) {
   .top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
   .help-btn { width: 44px; justify-content: center; }
   .help-btn b { border: 0; background: none; font-size: 20px; }
@@ -681,7 +681,7 @@ body::after { content: none; }
   .as .dd-l { left: 42px; }
   #asEmb { left: 6px; }
 }
-@media (min-width: 760px) {
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) {
   .mapsel { width: 280px; }
   .as { width: 280px; margin-left: auto; }
   .help-btn { padding: 0 14px 0 7px; }
@@ -870,7 +870,7 @@ h4 { font-family: var(--cond); font-weight: 700; letter-spacing: .12em; color: v
 .foot { color: var(--muted); }
 
 /* telefon: znak gry i pomoc w pierwszym wierszu, mapa i klan w drugim */
-@media (max-width: 759px) {
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) {
   .top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: 12px; }
   .brand { display: flex; grid-area: 1 / 1; }
   .help-btn { grid-area: 1 / 2; justify-self: end; width: auto; }
@@ -881,7 +881,7 @@ h4 { font-family: var(--cond); font-weight: 700; letter-spacing: .12em; color: v
   .kick { font-size: 10.5px; letter-spacing: .16em; }
   .title { font-size: 32px; }
 }
-@media (min-width: 760px) {
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) {
   .logo { font-size: 30px; }
   .logo i { height: 27px; width: 8px; }
   .brand { margin-right: 14px; }
@@ -890,7 +890,7 @@ h4 { font-family: var(--cond); font-weight: 700; letter-spacing: .12em; color: v
 }
 .dd::after { content: none; }
 .brand small { white-space: nowrap; }
-@media (max-width: 759px) { .brand small { font-size: 9px; letter-spacing: .2em; padding-left: 13px; } }
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) { .brand small { font-size: 9px; letter-spacing: .2em; padding-left: 13px; } }
 .lv-pill { padding: 6px 10px 6px 18px; }
 .lv-pill::before { left: 3px; margin-top: -8.5px; }
 
@@ -910,11 +910,11 @@ h4 { font-family: var(--cond); font-weight: 700; letter-spacing: .12em; color: v
 .map-box { position: relative; border-top: 1px solid rgba(255,255,255,.12); }
 .map-box .map-wrap { border-top: 0; }
 .zoom-btn { display: none; }
-@media (min-width: 760px) {
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) {
   .map-box { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .map-box .map-wrap { flex: 1; min-height: 0; }
 }
-@media (max-width: 759px) {
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) {
   .map-wrap.zoom { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .map-wrap.zoom::-webkit-scrollbar { display: none; }
   .map-wrap.zoom #map2d { max-width: none; }
@@ -956,18 +956,18 @@ h4 { font-family: var(--cond); font-weight: 700; letter-spacing: .12em; color: v
   .brand small { font-size: 9.5px; }
   .hint { font-size: 12px; letter-spacing: .14em; }
 }
-@media (max-width: 759px) {
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) {
   .zoom-btn { position: static; order: 2; margin-left: auto; height: 38px; }
   .lv-nav { order: 3; margin-left: 0; }
 }
-@media (max-width: 759px) {
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) {
   .lv-pill { order: 4; }
   .back, .zoom-btn { background: rgba(44,48,58,.95); }
   .zoom-btn .zi-in { background: linear-gradient(var(--acc), var(--acc)) 4px 2px / 2px 6px no-repeat; }
 }
 /* karta terenu */
 .nb text { font-family: var(--cond); font-weight: 700; font-size: 11px; }
-@media (max-width: 759px) {
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) {
   .nb { max-width: 360px; }
   .nb .lab { font-size: 13px; fill: #c4bdb1; }
   .row2 .go { font-size: 14px; letter-spacing: .03em; padding: 12px 10px; white-space: nowrap; }
@@ -1018,7 +1018,7 @@ header.top .kick b + b { display: block; }
 .legend-box[open] { right: 10px; }
 .legend-box .legend { max-height: 42vh; overflow: auto; padding: 2px 14px 14px; }
 
-@media (max-width: 759px) {
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) {
   /* górny pasek: znak gry i sezon, pod spodem mapa i klan */
   header.top { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: max(8px, env(safe-area-inset-top)) 12px 12px; }
   header.top::after { left: 12px; right: 12px; }
@@ -1049,7 +1049,7 @@ header.top .kick b + b { display: block; }
   .legend-box[open] ~ .zoom-btn, .map-box:has(.legend-box[open]) .zoom-btn { visibility: hidden; }
 }
 
-@media (min-width: 760px) {
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) {
   /* szerzej: zakładki w kolumnie po lewej, wszystko na wysokość okna */
   body { grid-template-columns: 92px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top" "nav main"; }
   header.top { padding: 10px 18px 14px; }
@@ -1090,7 +1090,7 @@ header.top .kick b + b { display: block; }
 .help-credits { margin: 22px 0 0; font: 500 14px/1.4 var(--cond); color: var(--muted); }
 .help-credits a { color: var(--text); }
 
-@media (max-width: 759px) {
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) {
   /* górny pasek */
   .brand small { font-size: 11px; letter-spacing: .22em; }
   header.top .kick { font-size: 12.5px; letter-spacing: .08em; line-height: 1.4; }
@@ -1123,7 +1123,7 @@ header.top .kick b + b { display: block; }
   .help-lead { font-size: 18px; }
   .rule-grid p { font-size: 16px; line-height: 1.4; }
 }
-@media (max-width: 759px) {
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) {
   .val .v-lv { font-size: 14px; }
   .battle-box h4 span { font-size: 14px; }
 }
@@ -1162,15 +1162,15 @@ header.top .kick p { margin: 0; }
 .cp-row button.on { background: var(--amber); color: var(--ink); box-shadow: none; }
 .cp-row button.on small { color: rgba(26,18,6,.75); }
 .cp-n { margin: 10px 0 0; font: 500 14px/1.35 var(--cond); color: var(--muted); }
-@media (min-width: 760px) {
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) {
   header.top .kick { flex-direction: row; align-items: center; gap: 12px; }
   .clk-pop { right: auto; left: 0; }
 }
 
 /* zakładki: pięć na telefonie */
 .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-@media (max-width: 759px) { .tabs button { letter-spacing: .06em; font-size: 13px; } }
-@media (min-width: 760px) { .tabs { grid-template-columns: none; } }
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) { .tabs button { letter-spacing: .06em; font-size: 13px; } }
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) { .tabs { grid-template-columns: none; } }
 .tabs button b.alarm { background: var(--bad); color: #fff; }
 
 /* powiadomienie o zdarzeniu */
@@ -1182,7 +1182,7 @@ header.top .kick p { margin: 0; }
 .toast b { font-weight: 800; }
 .toast.alarm { border-left-color: var(--bad); background: linear-gradient(90deg, rgba(120,30,20,.95), rgba(23,26,32,.97) 70%); }
 .toast.good { border-left-color: var(--good); }
-@media (min-width: 760px) { .toast { left: 110px; right: auto; bottom: 18px; width: 440px; } }
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) { .toast { left: 110px; right: auto; bottom: 18px; width: 440px; } }
 
 /* powtórka: pasek nad mapą poziomu */
 .replay { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px auto; gap: 8px; align-items: center; margin: 0 10px 8px; padding: 8px;
@@ -1197,7 +1197,7 @@ header.top .kick p { margin: 0; }
 .rp-t { font: 500 15px/1.25 var(--cond); color: var(--text); }
 body.in-replay #card .blk, body.in-replay #card .battle-box { display: none; }
 body.in-replay .tabs button:not([data-tab="mapa"]) { opacity: .55; }
-@media (max-width: 759px) { .replay { margin: 0 8px 6px; padding: 6px; grid-template-columns: 40px minmax(0, 1fr) 40px; } .replay .rp-x { grid-column: 1 / -1; height: 36px; } .replay button { height: 40px; } }
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) { .replay { margin: 0 8px 6px; padding: 6px; grid-template-columns: 40px minmax(0, 1fr) 40px; } .replay .rp-x { grid-column: 1 / -1; height: 36px; } .replay button { height: 40px; } }
 .log-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
 .rp-start { height: 38px; padding: 0 16px; border: 0; background: rgba(23,26,32,.95); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); color: var(--text);
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); font: 700 14px var(--cond); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
@@ -1510,7 +1510,7 @@ body.in-replay .tabs button:not([data-tab="mapa"]) { opacity: .55; }
 .ov-f .go { flex: 1; min-height: 50px; margin: 0; padding: 10px 14px; font-size: 17px; letter-spacing: .06em; }
 .ov h3 { margin: 16px 0 8px; font-size: 16px; letter-spacing: .1em; }
 .ov .note { margin: 10px 0 0; font: 500 16px/1.35 var(--cond); color: var(--muted); }
-@media (min-width: 760px) {
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) {
   .ov { place-items: center; padding: 24px; }
   .ov-box { width: min(1080px, 100%); height: auto; max-height: calc(100vh - 48px); border: 1px solid rgba(255,255,255,.24); box-shadow: 0 30px 80px rgba(0,0,0,.8); }
   .ov-plan .ov-box { width: min(640px, 100%); }
@@ -1565,7 +1565,7 @@ body.in-replay .tabs button:not([data-tab="mapa"]) { opacity: .55; }
 .fv-feed .hit { margin: 0 3px; color: var(--muted); }
 .pm { display: inline-block; width: 9px; height: 9px; margin-right: 5px; background: var(--mc); }
 .fv-feed li.e-over, .fv-feed li.e-back, .fv-feed li.e-breach, .fv-feed li.e-end, .fv-feed li.e-clear { background: rgba(255,255,255,.05); }
-@media (min-width: 760px) {
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) {
   .fv { grid-template-columns: minmax(0, 1.55fr) minmax(220px, 1fr); gap: 22px; }
   .fv-plan { max-width: calc((100vh - 390px) * 1.2); margin: 0 auto; min-width: 320px; }
 }
@@ -1587,7 +1587,7 @@ body.in-replay .tabs button:not([data-tab="mapa"]) { opacity: .55; }
 .rp-tb th { padding: 4px 0; font: 600 13.5px var(--cond); color: var(--muted); text-align: right; text-transform: none; letter-spacing: 0; background: none; border: 0; } .rp-tb th:first-child { text-align: left; }
 .rp-tb td { padding: 5px 0; border-top: 1px solid rgba(255,255,255,.08); text-align: right; font-variant-numeric: tabular-nums; } .rp-tb td:first-child { text-align: left; } .rp-tb th:nth-child(n+2), .rp-tb td:nth-child(n+2) { width: 74px; }
 .rp-tb tr.you td { font-weight: 800; } .rp-tb em { padding: 1px 6px; background: var(--acc); color: var(--ink); font: 800 11px var(--cond); font-style: normal; } .rp-tb small { color: var(--muted); }
-@media (min-width: 760px) { .rp-col { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 28px; align-items: start; } }
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) { .rp-col { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 28px; align-items: start; } }
 
 /* nagrody i finał */
 .goals { list-style: none; margin: 0; padding: 0; }
@@ -1602,7 +1602,7 @@ body.in-replay .tabs button:not([data-tab="mapa"]) { opacity: .55; }
 .fin-r .emb2.fr { width: 28px; height: 31px; } .fin-r b { font-weight: 700; } .fin-r em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; } .fin-r span { color: var(--muted); }
 .fin-me { margin: 12px 0 0; font: 700 21px/1.25 var(--cond); }
 .fin-s { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; } .fin-s > div { display: flex; flex-direction: column-reverse; } .fin-s dt { font: 500 14.5px/1.15 var(--cond); color: var(--muted); } .fin-s dd { margin: 0; font: 800 30px/1.1 var(--cond); }
-@media (min-width: 760px) { .fin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; } .fin-me { margin-top: 0; } }
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) { .fin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; } .fin-me { margin-top: 0; } }
 
 /* telefon poziomo */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -1641,7 +1641,7 @@ body.in-replay .lv-mode { display: none; }
 .kw { width: 17px; background: var(--acc); color: var(--ink); } .kp { padding: 0 5px; background: #0d0f13; border: 1px solid rgba(255,255,255,.55); color: #fff; } .ko { width: 24px; border: 1px solid rgba(0,0,0,.6); }
 .lv-key { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 5px 14px; margin: 0; padding: 26px 12px 10px; background: linear-gradient(rgba(10,8,6,0), rgba(10,8,6,.92) 45%); font: 500 14.5px/1.2 var(--cond); color: var(--text); pointer-events: none; }
 .lv-key span { display: inline-flex; align-items: center; white-space: nowrap; }
-@media (max-width: 759px) { .lv-key { padding-bottom: 12px; } .map-box .zoom-btn { bottom: auto; top: 10px; right: 10px; left: auto; position: absolute; } }
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) { .lv-key { padding-bottom: 12px; } .map-box .zoom-btn { bottom: auto; top: 10px; right: 10px; left: auto; position: absolute; } }
 #map2d .t2-name { font: 700 13px var(--cond); letter-spacing: .01em; text-transform: none; }
 #map2d .t2.me .t2-name { font-weight: 800; }
 #map2d .t2.nt .t2-name { font-weight: 600; }
@@ -1663,8 +1663,8 @@ body.in-replay .lv-mode { display: none; }
   .lv-key { padding: 18px 170px 8px 12px; font-size: 13.5px; }
 }
 #map2d .t2.nt .hitp text, #map2d .t2.nt .pps text { stroke: none; }
-@media (max-width: 759px) { .map-box .zoom-btn { height: 38px; padding: 0 12px; } }
-@media (max-width: 759px) { .map-near .lv-key { display: none; } }
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) { .map-box .zoom-btn { height: 38px; padding: 0 12px; } }
+@media (max-width: 759px) and (orientation: portrait), (max-width: 759px) and (min-height: 521px) { .map-near .lv-key { display: none; } }
 /* piętra */
 .fl-cap { margin: 0; padding: 8px 12px 10px; font: 500 15px/1.3 var(--cond); color: var(--text); }
 .board { background: #08080a; }
@@ -1675,9 +1675,38 @@ body.in-replay .lv-mode { display: none; }
 .board.focus .ul-band:not(.sel) .ul-dim { opacity: .28; }
 .lv-stack { display: grid; align-content: center; gap: 2px; width: 20px; } .lv-stack b { height: 4px; background: #4a4e57; } .lv-stack b.on { background: var(--acc); height: 6px; }
 .lv-nav { align-items: center; }
-@media (min-width: 760px) { .fl-cap { font-size: 14px; } }
+@media (min-width: 760px), (orientation: landscape) and (max-height: 520px) { .fl-cap { font-size: 14px; } }
 @media (max-width: 759px) and (orientation: portrait) {
   body:not(.in-level) .pane-mapa:not([hidden]) { height: 100%; min-height: 420px; }
   .pane-mapa .strata { height: 100%; } .pane-mapa .board { aspect-ratio: auto; flex: 1; min-height: 0; }
   .fl-c + .fl-n { font-size: 23px; }
+}
+.kw.um { background: #0d0f13; color: #fff; border: 1px solid rgba(255,255,255,.7); } .kw.nz { background: #1b1917; color: #a39c90; border: 1px solid rgba(255,255,255,.25); }
+.lv-say { text-wrap: pretty; }
+/* mniejsze telefony poziomo: w pasku zostaje zegar i oba wybory */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 800px) {
+  header.top .kick p { display: none; }
+  header.top .mapsel, header.top .as { flex: 1 1 0; width: auto; min-width: 0; margin-left: 0; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 800px) {
+  .lv-nav { display: none; } /* piętra są na pasku po lewej */
+  .pane-mapa .level { grid-template-columns: minmax(0, 1fr) auto; }
+  .pane-mapa .lv-mode button { padding: 0 12px; font-size: 15px; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 620px) {
+  header.top .clk small { display: none; }
+  .pane-mapa .lv-head { padding-right: 0; } .pane-mapa .lv-mode button { padding: 0 10px; font-size: 14.5px; }
+}
+/* ranking poziomo: połowa ekranu mieści dwie karty w rzędzie */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hero-clans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-clans li { grid-template-columns: auto minmax(0, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .tabs { grid-template-columns: minmax(0, 1fr); }
+  .tabs button { letter-spacing: .05em; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 800px) {
+  .hero-clans li { column-gap: 8px; padding: 8px 6px; }
+  .hero-clans div b { font-size: 13.5px; letter-spacing: 0; }
 }
