@@ -15,7 +15,11 @@ const Paint = (() => {
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   for (const k in PAINTS) { const p = PAINTS[k]; p.id = k; p.b = rgb(p.base); p.d = rgb(p.deep); p.l = rgb(p.light); p.k = p.raw ? 0 : 1; }
   const table = document.getElementById('table'), flood = document.getElementById('flood'), meta = document.querySelector('meta[name=theme-color]');
-  const s = { a: PAINTS.goly, b: PAINTS.goly, x: 0, y: 0, r: 0, max: 1, e: 1 }; // a: kolor pod spodem, b: kolor, który się rozlewa, r: promień plamy
+  const s = { a: PAINTS.goly, b: PAINTS.goly, x: 0, y: 0, r: 0, w: 0, max: 1, e: 1 }; // a: kolor pod spodem, b: kolor, który się rozlewa, r: promień plamy, w: jej obrót
+  // plama ma stały kształt i tylko rośnie, więc przeglądarka skaluje gotową warstwę, a nie wycina ją co klatkę; wzór brzegu jak front() w swiatlo.js
+  const U = 360;
+  flood.style.clipPath = `polygon(${Array.from({ length: 200 }, (_, i) => { const t = i * Math.PI / 100, f = U * (1 + .045 * Math.sin(3 * t + .7) + .03 * Math.sin(5 * t + 2.1) + .018 * Math.sin(8 * t + 4.2)); return `${(400 + Math.cos(t) * f).toFixed(1)}px ${(400 + Math.sin(t) * f).toFixed(1)}px`; }).join()})`;
+  const spread = () => { flood.style.transform = `translate(${s.x - 400}px,${s.y - 400}px) rotate(${s.w}rad) scale(${(s.r / U).toFixed(4)})`; };
   let run = null, at = { x: innerWidth / 2, y: innerHeight / 2 };
   addEventListener('pointerdown', e => { at = { x: e.clientX, y: e.clientY }; }, { passive: true, capture: true });
 
@@ -35,8 +39,8 @@ const Paint = (() => {
     s.b = p; dressed = false;
     if (still) { dress(p); return settle(); }
     const o = from || at; s.x = o.x; s.y = o.y; s.r = 0; s.e = 0;
-    s.max = Math.hypot(Math.max(o.x, innerWidth - o.x), Math.max(o.y, innerHeight - o.y)) + 20;
-    flood.style.background = p.base; flood.style.visibility = 'visible'; flood.style.clipPath = 'circle(0px at 0 0)';
+    s.max = Math.hypot(Math.max(o.x, innerWidth - o.x), Math.max(o.y, innerHeight - o.y)) / .9 + 20; s.w = Math.random() * 6.28;
+    flood.style.background = p.base; flood.style.visibility = 'visible'; spread();
     run = { t0: performance.now() + wait, dur };
   }
   function tick(now) {
@@ -44,7 +48,7 @@ const Paint = (() => {
     const q = Math.min(1, Math.max(0, (now - run.t0) / run.dur)), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
     if (!dressed && q > .06) dress(s.b); // tekst przechodzi na nowy tusz dopiero, gdy farba ruszy
     s.e = e; s.r = s.max * e;
-    if (q >= 1) settle(); else flood.style.clipPath = `circle(${s.r.toFixed(1)}px at ${s.x}px ${s.y}px)`;
+    if (q >= 1) settle(); else spread();
     return true;
   }
   return { state: s, flow, tick, center: () => ({ x: innerWidth / 2, y: innerHeight * .46 }) };

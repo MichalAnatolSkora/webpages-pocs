@@ -11,9 +11,17 @@ void main(){ vec2 l=q*uS; l=vec2(l.x*uR.x-l.y*uR.y,l.x*uR.y+l.y*uR.x); float z=1
   // wspólne: ile słońca dochodzi do punktu (0 cień, 1 pełne słońce); przy zachmurzeniu wszędzie tyle samo
   const SUN = `precision highp float; precision highp int; in vec2 g; in vec2 k; uniform sampler2D uW; uniform vec4 uK; uniform float uSun; uniform vec2 uD;
 float sun(){ float w=texture(uW,g).r; if(uK.z>2.) w=mix(w,.86,1.-smoothstep(.55,1.25,length(k))); return mix(.55,w,uSun); }`;
+  // brzeg rozlewającej się farby: ujemny w środku plamy, dodatni na zewnątrz; ten sam kształt ma #flood w farba.js
+  const FRONT = `uniform vec4 uF; float front(vec2 p){ vec2 a=p-uF.xy; float t=atan(a.y,a.x)-uF.w; return length(a)-uF.z*(1.+.045*sin(3.*t+.7)+.03*sin(5.*t+2.1)+.018*sin(8.*t+4.2)); }`;
   const F_BASE = `#version 300 es
-${SUN} in vec2 v; in vec2 p; out vec4 o; uniform sampler2D uB; uniform vec3 uTint; uniform float uDepth;
-void main(){ float s=sun(); float g=(.906-texture(uB,p/vec2(1536.,1024.)).g)*1.5; float a=clamp((1.-s)*mix(.17,.235,uSun)*uDepth+g,0.,1.); vec3 warm=vec3(1.,.9,.7)*s*s*.075*uSun; o=vec4(uTint*a+warm*(1.-a),a); }`;
+${SUN} ${FRONT} in vec2 v; in vec2 p; out vec4 o; uniform vec3 uTint; uniform float uDepth;
+// tynk liczony, a nie ze zdjęcia: na jednolitym kolorze kompresja zdjęcia była widoczna jako kwadraty. Ziarno rozbija też stopnie przejść.
+float h(vec2 q){ q=fract(q*vec2(.1031,.1030)); q+=dot(q,q.yx+33.33); return fract((q.x+q.y)*q.x); }
+float n(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); }
+void main(){ float s=sun(); mat2 R=mat2(.8,.6,-.6,.8); vec2 q=p/210.; float g=(n(q)*.5+n(R*q*2.3+7.)*.3+n(R*R*q*5.1+19.)*.2-.5)*.05+(h(floor(gl_FragCoord.xy)+.5)-.5)*.014+.008; float a=clamp((1.-s)*mix(.17,.235,uSun)*uDepth+g,0.,1.); vec3 warm=vec3(1.,.9,.7)*s*s*.075*uSun;
+ // farba ma grubość: na brzegu łapie światło, a tuż za nim kładzie cień
+ if(uF.z>0.&&uF.z<9e4){ float d=front(p), w=min(1.,uF.z/60.); a=min(1.,a+(d>0.?.3*exp(-d/7.):.1*exp(d/22.))*w); warm+=vec3(1.)*.2*w*smoothstep(-7.,-3.,d)*(1.-smoothstep(-2.5,0.,d)); }
+ o=vec4(uTint*a+warm*(1.-a),a); }`;
   // cień: ciągnie się od podstawy rzeczy w stronę przeciwną do słońca, a im dalej, tym bardziej się rozmywa
   const F_SHADOW = `#version 300 es
 ${SUN} in vec2 v; in vec2 p; out vec4 o; uniform sampler2D uA; uniform vec4 uCell; uniform vec2 uAt,uR,uSize; uniform float uLen,uLift,uO,uSheet,uCl; uniform int uN; uniform vec3 uTint;
@@ -32,25 +40,29 @@ void main(){ float s=sun(),m=0.,n=float(uN);
      Malowanie: z fotografii zostaje sam rysunek (jasność względem średniej tej rzeczy), a kolor daje farba.
      Farba przychodzi kołem: wewnątrz promienia uF.z rzecz ma już nowy odcień, na zewnątrz jeszcze stary. */
   const F_THING = `#version 300 es
-${SUN} in vec2 v; in vec2 p; out vec4 o; uniform sampler2D uX,uA; uniform vec4 uCell; uniform vec2 uR,uSize; uniform float uCl,uO,uSheet,uGloss,uRaw,uMean; uniform vec3 uAb,uAd,uAl,uBb,uBd,uBl,uF; uniform vec2 uKk;
-void main(){ vec4 c=texture(uX,v,-.45); vec2 n=vec2(0.);
+${SUN} ${FRONT} in vec2 v; in vec2 p; out vec4 o; uniform sampler2D uX,uA; uniform vec4 uCell; uniform vec2 uR,uSize; uniform float uCl,uO,uSheet,uGloss,uRaw,uMean; uniform vec3 uAb,uAd,uAl,uBb,uBd,uBl; uniform vec2 uKk;
+void main(){ vec4 c=texture(uX,v,-.45); vec2 n=vec2(0.); float k=0.; vec3 lo=vec3(0.);
  if(uSheet>.5){ vec2 l=(v-.5)*uSize,d=abs(l)-uSize*.5+3.; float e=length(max(d,0.))+min(max(d.x,d.y),0.)-3.; c*=1.-smoothstep(-.9,.1,e);
-  n=vec2(smoothstep(-2.2,0.,abs(l.x)-uSize.x*.5)*sign(l.x),smoothstep(-2.2,0.,abs(l.y)-uSize.y*.5)*sign(l.y))*.5; }
+  k=.8; lo=mix(uAd,uBd,uF.z>9e4?1.:0.); n=vec2(smoothstep(-2.2,0.,abs(l.x)-uSize.x*.5)*sign(l.x),smoothstep(-2.2,0.,abs(l.y)-uSize.y*.5)*sign(l.y))*.5; }
  else { if(c.a<.004) discard;
-  float f=1.-smoothstep(uF.z-5.,uF.z+5.,distance(p,uF.xy)), k=mix(uKk.x,uKk.y,f)*(1.-uRaw);
+  float f=uF.z>9e4?1.:1.-smoothstep(-2.,2.,front(p)); k=mix(uKk.x,uKk.y,f)*(1.-uRaw);
   if(k>.002){ vec3 W=vec3(.3,.59,.11); float L=dot(c.rgb,W)/c.a, M=uMean;
    // ciemne rzeczy mają mniej światła w zdjęciu, więc ich rysunek trzeba mocniej wydobyć niż jasnych
-   float d=(L-M)/(.2+.62*M); vec3 b=mix(uAb,uBb,f),lo=mix(uAd,uBd,f),hi=mix(uAl,uBl,f);
-   vec3 q=d<0.?mix(b,lo,1.-exp(d*1.35)):mix(b,hi,(1.-exp(-d*1.25))*.85); c.rgb=mix(c.rgb,q*c.a,k); } vec2 u=uCell.xy+((v-.5)*uSize/uCl+.5)*uCell.zw, e=uCell.zw/150.;
+   float d=(L-M)/(.2+.62*M); vec3 b=mix(uAb,uBb,f),hi=mix(uAl,uBl,f); lo=mix(uAd,uBd,f);
+   // rzecz zachowuje swoją jasność: granatowy sweter jest głębszym tonem farby, koperta prawie białym
+   b=M<.42?mix(b,lo,(.42-M)*1.25):mix(b,hi,(M-.42)*1.45);
+   vec3 q=d<0.?mix(b,lo*.86,1.-exp(d*1.35)):mix(b,mix(hi,vec3(1.),.25),(1.-exp(-d*1.25))*.85); c.rgb=mix(c.rgb,q*c.a,k); } vec2 u=uCell.xy+((v-.5)*uSize/uCl+.5)*uCell.zw, e=uCell.zw/150.;
   n=vec2(texture(uA,u-vec2(e.x,0.)).r-texture(uA,u+vec2(e.x,0.)).r,texture(uA,u-vec2(0.,e.y)).r-texture(uA,u+vec2(0.,e.y)).r)*2.6; }
  n=vec2(n.x*uR.x-n.y*uR.y,n.x*uR.y+n.y*uR.x);
  float s=sun(), h=clamp(dot(n,-uD),-1.,1.);
  vec3 lit=mix(vec3(.82,.84,.905),vec3(1.09,1.06,1.),s); lit=mix(vec3(.96,.97,1.),lit,uSun);
- vec3 r=c.rgb*lit*(1.+h*mix(.1,.34,s*uSun));
+ // pomalowana rzecz ciemnieje w cieniu tą samą farbą co blat, więc nie szarzeje
+ vec3 pc=mix(c.rgb,lo*c.a,(1.-s)*mix(.1,.27,uSun))*(1.+.05*s*uSun);
+ vec3 r=mix(c.rgb*lit,pc,k)*(1.+h*mix(.1,.34,s*uSun));
  r+=c.a*uGloss*vec3(1.,.96,.88)*smoothstep(.28,.72,h)*(.1+.5*s*uSun)*.42;
  o=vec4(min(r,vec3(c.a)),c.a)*uO; }`;
 
-  let gl = null, cv = null, W = 1, H = 1, dpr = 1, P = {}, tex = new Map(), atlas = null, win = null, wall = null, cap = 2;
+  let gl = null, cv = null, W = 1, H = 1, dpr = 1, P = {}, tex = new Map(), atlas = null, win = null, cap = 2;
   const src = new Map(); // id → obraz, żeby odtworzyć scenę po utracie kontekstu
   const env = { gx: 0, gy: 0, gr: 0, gz: 1, sun: 0, kx: 0, ky: 0, krx: 0, kry: 0, dx: .64, dy: .77 };
   let R = null; // opis atlasu wypukłości
@@ -74,18 +86,18 @@ void main(){ vec4 c=texture(uX,v,-.45); vec2 n=vec2(0.);
   }
   function setup() {
     P = { base: prog(F_BASE), shadow: prog(F_SHADOW), thing: prog(F_THING) };
-    Object.values(P).forEach(({ p, u }) => { gl.useProgram(p); gl.uniform1i(u.uW, 0); if (u.uA) gl.uniform1i(u.uA, 1); if (u.uX) gl.uniform1i(u.uX, 2); if (u.uB) gl.uniform1i(u.uB, 3); });
+    Object.values(P).forEach(({ p, u }) => { gl.useProgram(p); gl.uniform1i(u.uW, 0); if (u.uA) gl.uniform1i(u.uA, 1); if (u.uX) gl.uniform1i(u.uX, 2); });
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, -.5, .5, -.5, -.5, .5, .5, .5]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    tex = new Map(); atlas = win = wall = null;
+    tex = new Map(); atlas = win = null;
     src.forEach((img, id) => put(id, img));
   }
   function put(id, img) {
     src.set(id, img);
     if (!gl || gl.isContextLost()) return;
-    if (id === '#okno') win = upload(img, false); else if (id === '#relief') atlas = upload(img, false); else if (id === '#blat') wall = upload(img, false);
+    if (id === '#okno') win = upload(img, false); else if (id === '#relief') atlas = upload(img, false);
     else { if (tex.has(id)) gl.deleteTexture(tex.get(id)); tex.set(id, upload(img)); }
   }
   function init(canvas, relief, again) {
@@ -119,9 +131,8 @@ void main(){ vec4 c=texture(uX,v,-.45); vec2 n=vec2(0.);
     const s = Paint.state, mix = (i, k, n) => (s.a.d[i] * k + (1 - k) * n) * (1 - s.e) + (s.b.d[i] * k + (1 - k) * n) * s.e, kk = s.a.k * (1 - s.e) + s.b.k * s.e;
     const tone = [0, 1, 2].map(i => mix(i, .62, 0));
     shared(P.shadow); gl.uniform3f(P.shadow.u.uTint, ...tone);
-    shared(P.thing); { const u = P.thing.u; gl.uniform3f(u.uAb, ...s.a.b); gl.uniform3f(u.uAd, ...s.a.d); gl.uniform3f(u.uAl, ...s.a.l); gl.uniform3f(u.uBb, ...s.b.b); gl.uniform3f(u.uBd, ...s.b.d); gl.uniform3f(u.uBl, ...s.b.l); gl.uniform2f(u.uKk, s.a.k, s.b.k); gl.uniform3f(u.uF, s.x, s.y, s.e < 1 ? s.r : 1e5); }
-    shared(P.base); gl.uniform3f(P.base.u.uTint, ...[0, 1, 2].map(i => mix(i, 1, 0))); gl.uniform1f(P.base.u.uDepth, 1 + .2 * kk);
-    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, wall); gl.activeTexture(gl.TEXTURE2);
+    shared(P.thing); { const u = P.thing.u; gl.uniform3f(u.uAb, ...s.a.b); gl.uniform3f(u.uAd, ...s.a.d); gl.uniform3f(u.uAl, ...s.a.l); gl.uniform3f(u.uBb, ...s.b.b); gl.uniform3f(u.uBd, ...s.b.d); gl.uniform3f(u.uBl, ...s.b.l); gl.uniform2f(u.uKk, s.a.k, s.b.k); gl.uniform4f(u.uF, s.x, s.y, s.e < 1 ? s.r : 1e5, s.w); }
+    shared(P.base); gl.uniform3f(P.base.u.uTint, ...[0, 1, 2].map(i => mix(i, 1, 0))); gl.uniform1f(P.base.u.uDepth, 1 + .2 * kk); gl.uniform4f(P.base.u.uF, s.x, s.y, s.e < 1 ? s.r : 1e5, s.w);
     let u = P.base.u;
     gl.uniform2f(u.uC, W / 2, H / 2); gl.uniform2f(u.uS, W, H); gl.uniform2f(u.uR, 1, 0); gl.uniform2f(u.uT, 0, 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -133,7 +144,7 @@ void main(){ vec4 c=texture(uX,v,-.45); vec2 n=vec2(0.);
       u = use(P.shadow);
       // prostokąt ciasno wokół cienia: rzecz, zapas na rozmycie i droga, na którą cień się ciągnie
       const L = Math.max(3, len), mid = lift + L / 2, pad = cell ? cl - Math.max(w, h) : 76;
-      gl.uniform2f(u.uC, c.x + env.dx * mid, c.y + env.dy * mid); gl.uniform1i(u.uN, Math.max(3, Math.min(7, Math.ceil(len / 4) + 1)));
+      gl.uniform2f(u.uC, c.x + env.dx * mid, c.y + env.dy * mid); gl.uniform1i(u.uN, Math.max(5, Math.min(14, Math.ceil(len / 2.4) + 2)));
       gl.uniform2f(u.uS, w + pad + Math.abs(env.dx * cs + env.dy * sn) * L, h + pad + Math.abs(env.dy * cs - env.dx * sn) * L); gl.uniform2f(u.uR, cs, sn); gl.uniform2f(u.uT, 0, 0);
       gl.uniform2f(u.uSize, w, h); gl.uniform1f(u.uLen, len); gl.uniform1f(u.uLift, lift); gl.uniform1f(u.uO, c.o); gl.uniform1f(u.uSheet, cell ? 0 : 1); gl.uniform1f(u.uCl, cl || 1);
       gl.uniform2f(u.uAt, c.x, c.y); if (cell) gl.uniform4f(u.uCell, cell[0], cell[1], R.w, R.h);

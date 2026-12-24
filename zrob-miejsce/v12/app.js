@@ -122,15 +122,20 @@
     if (v !== 'o-mnie') Object.assign(Light.env, { krx: 0, kry: 0 });
   }
   // o mnie: portret przy krawędzi ekranu, a po lewej to, co Agnieszka robi po godzinach
+  let portrait = null;
+  const loadMe = () => portrait || (portrait = Stage.load('media/portret.webp').then(im => { if (im) Stage.sheet('portret', im); }));
+  // odbitka z jej zdjęciem, a obok sześć rzeczy: każda to jeden kawałek historii
   function me() {
-    const r = rect('moje'), img = $('#me'), ph = Math.min(innerHeight - r.y - (phone.matches ? 4 : 10), (innerWidth - r.x) * (phone.matches ? .7 : .84)), pw = ph * 1071 / 992;
-    const x = innerWidth - pw * .955, y = innerHeight - ph;
-    img.style.width = `${pw}px`; img.style.height = `${ph}px`; img.style.transform = `translate(${x}px,${y}px)`;
+    loadMe();
+    const r = rect('moje'), P = TH.portret, h = Math.min(r.h, r.w / P.ratio), w = h * P.ratio, x = r.x + r.w - w / 2, y = r.y + r.h / 2, map = new Map([['portret', { x, y, h, z: 0 }]]);
     // na twarz pada równe światło, bez cienia ramy okna
-    Object.assign(Light.env, { kx: x + pw * .52, ky: y + ph * .5, krx: pw * .56, kry: ph * .62 });
-    const base = phone.matches ? .37 : .15;
-    Stage.go(new Map([['buty', .6], ['nozyczki', .3], ['aparat', 0]].map(([id, up], i) => [id, { x: x + pw * .005, y: innerHeight - ph * (base + up * (phone.matches ? .8 : 1)), h: ph * (phone.matches ? .23 : .26) * (id === 'aparat' ? .92 : 1), z: i }])), { dur: 1050, at: id => ({ buty: 60, nozyczki: 130, aparat: 200 }[id] || 0) });
+    Object.assign(Light.env, { kx: x, ky: y - h * .3, krx: w * .62, kry: h * .3 });
+    const li = $$('#story li'), side = phone.matches, max = Math.min(...li.map(l => { const q = rect(`m-${l.dataset.o}`); return Math.min(q.h, q.w); }));
+    li.forEach((l, i) => { const t = TH[l.dataset.o], q = rect(`m-${t.id}`), k = Math.min(max * t.k * .98, q.h, q.w / t.ratio); map.set(t.id, { x: side ? q.x + q.w / 2 : q.x + k * t.ratio / 2, y: side ? q.y + q.h / 2 : q.y + q.h - k / 2, h: k, z: i + 1 }); });
+    Stage.go(map, { dur: 1050, at: id => (id === 'portret' ? 0 : 160 + li.findIndex(l => l.dataset.o === id) * 80) });
   }
+  const tale = e => { const l = e.target.closest && e.target.closest('#story li'); Stage.lift(l ? l.dataset.o : null); };
+  $('#story').addEventListener('pointerover', tale); $('#story').addEventListener('pointerdown', tale); $('#story').addEventListener('pointerleave', () => Stage.lift(null));
   // obrazy, których na starcie nie widać, wczytują się, gdy ktoś wejdzie do działu albo gdy strona już stoi
   const wake = sel => $$(sel).forEach(i => { if (i.dataset.src) { i.src = phone.matches && i.dataset.small || i.dataset.src; i.removeAttribute('data-src'); } });
   const label = () => { $('#toggle').textContent = tidy ? 'Rozrzuć' : 'Zrób miejsce'; };
@@ -481,11 +486,11 @@
     $$('.nav a,.dock a').forEach(a => { if (a.hash === `#${v === 'produkt' ? 'sklep' : v}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $$('.nav,.dock').forEach(n => mark(n, $('[aria-current]', n)));
     document.title = v === 'start' ? 'Zrób Miejsce · Agnieszka Stojanowska, organizatorka przestrzeni, Wrocław' : `${v === 'produkt' ? bySlug[arg].title : NAMES[v]} · Zrób Miejsce`;
-    mega.classList.toggle('is-on', v === 'start'); drawer.classList.toggle('is-on', v === 'kontakt'); $('#me').classList.toggle('is-on', v === 'o-mnie');
+    mega.classList.toggle('is-on', v === 'start'); drawer.classList.toggle('is-on', v === 'kontakt');
     clearTimeout(autoT); light(v, first === true);
     if (VIEW[v]) paint(VIEW[v], first === true ? { from: Paint.center() } : {});
-    wake({ 'o-mnie': '#me', kontakt: '#drawer' }[v] || '#nic');
-    Stage.play(v === 'start' || v === 'o-mnie', v === 'start' ? () => { tidy = false; label(); } : null);
+    if (v === 'kontakt') wake('#drawer');
+    Stage.play(v === 'start', v === 'start' ? () => { tidy = false; label(); } : null);
     if (v === 'start') {
       if (first === true && !Stage.still) {
         // wejście: rzeczy spadają na hasło, po chwili same robią mu miejsce
@@ -519,6 +524,6 @@
   }).then(() => {
     fitMega(); show(true);
     // reszta działów dociąga się po powitaniu, chyba że ktoś oszczędza dane
-    if (!(navigator.connection || {}).saveData) setTimeout(() => Stage.idle(() => { wake('#me,#drawer'); loadPrints(); }), 4800);
+    if (!(navigator.connection || {}).saveData) setTimeout(() => Stage.idle(() => { wake('#drawer'); loadMe(); loadPrints(); }), 4800);
   });
 })();

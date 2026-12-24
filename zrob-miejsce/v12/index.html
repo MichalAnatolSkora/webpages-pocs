@@ -38,7 +38,6 @@
 <div class="table" id="table"></div><div class="table" id="flood"></div>
 <p class="mega" id="mega" aria-hidden="true"><span>Zrób</span> <span>miejsce</span></p>
 <img class="drawer" id="drawer" data-src="media/rzeczy/szuflada.webp" data-small="media/rzeczy/m/szuflada.webp" alt="">
-<img class="me" id="me" data-src="media/twarz.webp" width="1071" height="992" alt="">
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="stage" aria-hidden="true"></div>
 <div id="tag" hidden></div>
@@ -61,12 +60,18 @@
   <section class="view v-me" data-view="o-mnie">
     <div class="v-me__t">
       <h2 class="h">Cześć, jestem Agnieszka</h2>
-      <p>Nie oceniam, nie narzucam gotowych rozwiązań i nie oczekuję, że Twój dom będzie wyglądał jak z katalogu. Ma działać dla Ciebie.</p>
-      <p>Przez 8 lat pracowałam w korporacji, potem prowadziłam agroturystykę w Beskidzie Niskim. Dziś mam za sobą ponad 90 metamorfoz i 673 godziny pracy z klientkami.</p>
-      <p>Po godzinach chodzę po górach, szyję, robię zdjęcia i daję rzeczom drugie życie.</p>
-      <div class="acts"><a class="pill" href="#kontakt">Umów rozmowę ze mną</a><a class="lnk" href="#test">Jaki masz bałagan? Zrób test</a></div>
+      <p>Nie oceniam, nie narzucam gotowych rozwiązań i nie oczekuję, że Twój dom będzie wyglądał jak z katalogu. Ma działać dla Ciebie.</p>
+      <div class="acts"><a class="pill" href="#kontakt">Umów rozmowę ze mną</a><a class="lnk" href="#test"><span class="long">Jaki masz bałagan? </span>Zrób test</a></div>
     </div>
-    <div class="slot" data-slot="moje" role="img" aria-label="Agnieszka Stojanowska, uśmiechnięta, w okularach z żółtymi oprawkami"></div>
+    <ul class="story" id="story">
+      <li data-o="laptop"><span class="slot" data-slot="m-laptop"></span><span>8 lat w korporacji</span></li>
+      <li data-o="klucze"><span class="slot" data-slot="m-klucze"></span><span>agroturystyka w Beskidzie Niskim</span></li>
+      <li data-o="sweter"><span class="slot" data-slot="m-sweter"></span><span>ponad 90 metamorfoz<span class="long"> i 673 godziny pracy</span></span></li>
+      <li data-o="buty"><span class="slot" data-slot="m-buty"></span><span>po godzinach góry</span></li>
+      <li data-o="nozyczki"><span class="slot" data-slot="m-nozyczki"></span><span>szycie i drugie życie rzeczy</span></li>
+      <li data-o="aparat"><span class="slot" data-slot="m-aparat"></span><span>i robienie zdjęć</span></li>
+    </ul>
+    <div class="slot" data-slot="moje" role="img" aria-label="Agnieszka Stojanowska siedzi uśmiechnięta, w okularach z żółtymi oprawkami i żółtych ogrodniczkach we wzory"></div>
   </section>
 
   <section class="view v-offer" data-view="oferta">

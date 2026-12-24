@@ -18,6 +18,7 @@ const BODY = { sweter: [.3], koszula: [.16], skarpetki: [.12], recznik: [.22], c
 THINGS.forEach(t => { [t.thick, t.gloss = 0] = BODY[t.id]; });
 // papier na blacie: okładka produktu i odbitki rolek; tekstury wstawia app.js
 const SHEETS = ['okladka', 'f0', 'f1', 'f2', 'f3', 'f4', 'f5'].map((id, i) => ({ id, i: 30 + i, k: 1, sheet: true, thick: id === 'okladka' ? .05 : .014, gloss: 0, ratio: id === 'okladka' ? 3 / 4 : 9 / 16 }));
+SHEETS.push({ id: 'portret', i: 37, k: 1, sheet: true, thick: .02, gloss: 0, ratio: 762 / 1588 });
 const TH = Object.fromEntries([...THINGS, ...SHEETS].map(t => [t.id, t]));
 
 const Stage = (() => {
@@ -51,7 +52,7 @@ const Stage = (() => {
   const outline = im => { const c = document.createElement('canvas'); c.width = im.width / 2; c.height = im.height / 2; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, c.width, c.height); alpha = { d: x.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height, k: c.width / im.width }; };
   const ready = Promise.all([
     ...THINGS.map(t => photo(t, first)),
-    ...(gl ? ['okno', 'relief', 'blat'].map(n => load(`media/${n}.webp`).then(im => { if (!im) return; Light.put(`#${n}`, im); if (n === 'relief') idle(() => outline(im)); run(); })) : []),
+    ...(gl ? ['okno', 'relief'].map(n => load(`media/${n}.webp`).then(im => { if (!im) return; Light.put(`#${n}`, im); if (n === 'relief') idle(() => outline(im)); run(); })) : []),
   ]);
   if (!gl) cv.remove(); Light.size(W, H);
 
