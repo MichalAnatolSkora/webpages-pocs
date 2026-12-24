@@ -10,13 +10,13 @@ def t(d, x, y, s, f, c=INK, a='lm'): d.text((x * P, y * P), s, font=f, fill=c, a
 def box(d, x, y, w, h, r=.08, **k): d.rounded_rectangle([x * P, y * P, (x + w) * P, (y + h) * P], r * P, **k)
 def lin(d, x, y, w, c=HAIR): d.line([x * P, y * P, (x + w) * P, y * P], fill=c, width=4)
 
-im, d = karta(9.4, 3.3, BG); t(d, .42, .5, 'Zamówienie', S(.4))
+im, d = karta(9.4, 3.3, BG); t(d, .42, .44, 'Zamówienie', S(.4))
 for i, (n, c) in enumerate((('Kawa ziarnista, 1 kg', '89,00 zł'), ('Kubek, 2 szt.', '98,00 zł'))):
-    y = .92 + i * .78; box(d, .42, y, .64, .64, .07, fill=(232, 228, 215))
+    y = .78 + i * .73; box(d, .42, y, .64, .64, .07, fill=(232, 228, 215))
     if i == 0: d.polygon([(x * P, z * P) for x, z in ((.58, y + .11), (.90, y + .11), (.94, y + .55), (.54, y + .55))], fill=(74, 52, 40)); box(d, .63, y + .24, .22, .17, .02, fill=(240, 232, 214))
     else: d.arc([.78 * P, (y + .2) * P, .99 * P, (y + .44) * P], -90, 90, fill=ACC, width=int(.05 * P)); box(d, .54, y + .14, .34, .38, .05, fill=ACC)
     t(d, 1.24, y + .32, n, F(.25, 10)); t(d, 5.0, y + .32, c, F(.25), INK, 'rm')
-lin(d, .42, 2.52, 4.58); t(d, .42, 2.88, 'Razem', F(.3, 1)); t(d, 5.0, 2.88, '187,00 zł', F(.34, 1), INK, 'rm'); box(d, 5.5, .22, 3.6, 2.86, .16, outline=HAIR, width=5); im.save('tex/m_strona.png')
+lin(d, .42, 2.26, 4.58); t(d, .42, 2.53, 'Razem', F(.3, 1)); t(d, 5.0, 2.53, '187,00 zł', F(.34, 1), INK, 'rm'); box(d, 5.5, .22, 3.6, 2.86, .16, outline=HAIR, width=5); im.save('tex/m_strona.png')
 
 im, d = karta(3.5, 2.8, PAP); t(d, .26, .4, 'Płatność', S(.31))
 for i, n in enumerate(('Karta', 'BLIK', 'Przelew')):
