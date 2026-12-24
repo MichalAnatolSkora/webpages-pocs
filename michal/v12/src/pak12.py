@@ -20,7 +20,7 @@ def cien(m,l=0,r=0,d=0,g=0,moc=1):    # cien slabszy i bez ucietych krawedzi, pr
 co=sys.argv[1:] or ['mur','uslugi']
 if 'mur' in co:
     for n,o,sz in(('pan','mur',.24),('panm','mur-m',0)):
-        m=np.asarray(cien(Image.open(f'w2/{n}_000.png').convert('RGBA'),d=.12,l=.16 if sz==0 else 0,moc=.8)).copy()
+        m=np.asarray(cien(Image.open(f'w3/{n}_000.png').convert('RGBA'),d=.12,l=.16 if sz==0 else 0,moc=.8)).copy()
         xx=np.arange(m.shape[1])/m.shape[1]; druc=(m[...,0].astype(int)-m[...,2]>40)|(m[...,3]>250); g=S((xx-(.17 if sz else .08))/(.13 if sz else .3)); m[...,3]=np.where(druc,m[...,3],m[...,3]*g[None]).astype('uint8')   # pod samym szkicem prawie bez cienia
         if sz: x=np.arange(m.shape[1])/m.shape[1]; m[...,3]=(m[...,3]*(.30+.70*S(x/sz))).astype('uint8')       # pomysl wylania sie z tla
         enc(Image.fromarray(m),o,80)
