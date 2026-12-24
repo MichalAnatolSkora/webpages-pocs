@@ -57,7 +57,7 @@
       neutral: ['#6f665b', '#5f564c', '#51483f', '#453c34', '#3a322b', '#302923'],
       earth: ['#5e4937', '#51423a', '#483c34', '#3f352e', '#372e28', '#2e2622'],
       strata: ['#2a2723', '#24201c', '#1f1b18', '#1b1714', '#171311', '#130f0d'],
-      surf: ['Hałda', 'Wieża ciśnień', 'Rampa', 'Sortownia', 'Plac wagowy', 'Torowisko', 'Komin', 'Nastawnia', 'Skład drewna', 'Brama północna', 'Osadnik', 'Hangar', 'Warsztat', 'Bocznica', 'Łaźnia', 'Lampiarnia', 'Cechownia', 'Zwał', 'Kotłownia', 'Wagonownia', 'Szyb Anna', 'Magazyn', 'Rozdzielnia', 'Kantyna', 'Estakada', 'Silos', 'Dźwig', 'Parking'],
+      surf: ['Zsyp', 'Wieża ciśnień', 'Rampa', 'Sortownia', 'Plac wagowy', 'Torowisko', 'Komin', 'Nastawnia', 'Skład drewna', 'Brama północna', 'Suszarnia', 'Hangar', 'Warsztat', 'Bocznica', 'Łaźnia', 'Lampiarnia', 'Cechownia', 'Zwał', 'Kotłownia', 'Wagonownia', 'Szyb Anna', 'Magazyn', 'Rozdzielnia', 'Kantyna', 'Estakada', 'Silos', 'Dźwig', 'Parking'],
       under: ['Komora', 'Chodnik', 'Przekop', 'Upadowa', 'Pochylnia', 'Ślepy szyb', 'Wyrobisko', 'Krypta', 'Przecinka', 'Podszybie', 'Rząpie', 'Dowierzchnia', 'Ocios', 'Filar', 'Zawał', 'Wnęka', 'Kaplica', 'Strzałowa', 'Sztolnia'],
       obst: {
         skala: { name: 'Lita skała', what: 'lita skała; przejścia nie ma, ale da się wykuć nową komorę', kind: 'rock', base: '#62594f' },
@@ -110,7 +110,7 @@
       neutral: ['#7a7262', '#6c6556', '#5e584b', '#524c41', '#464138', '#3b362f'],
       earth: ['#80776a', '#6e665a', '#5f584d', '#524c43', '#46413a', '#3a3631'],
       strata: ['#2d2b27', '#282622', '#23211e', '#1e1c1a', '#1a1816', '#151312'],
-      surf: ['Krawędź', 'Rampa', 'Kruszarka', 'Przesiewacz', 'Waga', 'Biuro', 'Taśmociąg', 'Zwał', 'Wiata', 'Magazyn', 'Strzelnica', 'Punkt widokowy', 'Brama', 'Warsztat', 'Silos', 'Łamacz', 'Barak', 'Stacja paliw', 'Kantorek', 'Kotłownia', 'Hałda grysu', 'Plac', 'Dźwig', 'Estakada', 'Wieża', 'Wiaty', 'Sortownia', 'Parking'],
+      surf: ['Urwisko', 'Rampa', 'Kruszarka', 'Przesiewacz', 'Waga', 'Biuro', 'Taśmociąg', 'Zwał', 'Garaż', 'Magazyn', 'Strzelnica', 'Punkt widokowy', 'Brama', 'Warsztat', 'Silos', 'Łamacz', 'Barak', 'Stacja paliw', 'Kantorek', 'Kotłownia', 'Hałda grysu', 'Plac', 'Dźwig', 'Estakada', 'Wieża', 'Wiaty', 'Sortownia', 'Parking'],
       under: ['Półka', 'Taras', 'Wnęka', 'Grota', 'Komora', 'Kaskada', 'Syfon', 'Galeria', 'Kanion', 'Próg', 'Nisza', 'Studzienka', 'Przewężenie', 'Kotlina', 'Sala', 'Komin', 'Szczelina', 'Zakole', 'Bród'],
       obst: {
         wapien: { name: 'Wapień', what: 'lita ściana wapienia; przejścia nie ma, ale da się wykuć nową półkę', kind: 'rock', base: '#8d8473' },
@@ -165,7 +165,7 @@
       earth: ['#4f4a3a', '#6a6863', '#5e5c57', '#53514d', '#484743', '#3d3c39'],
       strata: ['#262722', '#232321', '#1f1f1d', '#1b1b1a', '#171716', '#131312'],
       surf: ['Polana', 'Wartownia', 'Brama', 'Wieża obserwacyjna', 'Rampa', 'Garaż', 'Kanciapa', 'Ambona', 'Pagórek', 'Wjazd', 'Szlaban', 'Radar', 'Antena', 'Śmietnik', 'Bunkier wejściowy', 'Zbiornik', 'Agregat', 'Wiata', 'Leśniczówka', 'Ognisko', 'Kapliczka', 'Dukt', 'Przesieka', 'Okop', 'Stanowisko', 'Magazyn', 'Parking', 'Rów'],
-      under: ['Korytarz', 'Śluza', 'Dyżurka', 'Łączność', 'Zbrojownia', 'Kantyna', 'Sypialnia', 'Archiwum', 'Ambulatorium', 'Filtrownia', 'Rozdzielnia', 'Pompownia', 'Hala', 'Skład', 'Laboratorium', 'Sterownia', 'Kotłownia', 'Generator', 'Wentylatornia'],
+      under: ['Korytarz', 'Śluza', 'Dyżurka', 'Łączność', 'Zbrojownia', 'Kantyna', 'Sypialnia', 'Archiwum', 'Ambulatorium', 'Filtrownia', 'Rozdzielnia', 'Pompownia', 'Hala', 'Zaplecze', 'Laboratorium', 'Sterownia', 'Kotłownia', 'Generator', 'Wentylatornia'],
       obst: {
         beton: { name: 'Beton', what: 'zbrojony beton; wiertło się tępi po metrze', kind: 'concrete', base: '#6f6d68' },
         las: { name: 'Gęsty las', what: 'świerki i jeżyny; tędy nie przejdzie drużyna', kind: 'forest', base: '#2c3622' },
@@ -435,6 +435,7 @@
   const hm = m => { const x = ((m % 1440) + 1440) % 1440; return p2(Math.floor(x / 60)) + ':' + p2(x % 60); };
   const dayName = d => { const t = dayOf(S.now); return d === t ? 'Dziś' : d === t + 1 ? 'Jutro' : d === t - 1 ? 'Wczoraj' : DOW[(d + 4) % 7]; };
   const fmtWhen = m => dayName(dayOf(m)) + ' ' + hm(m);
+  const whenIn = m => { const t = fmtWhen(m); return t[0].toLowerCase() + t.slice(1); }; // w środku zdania małą literą
   function fmtIn(m) {
     let d = Math.round(m - S.now);
     if (d <= 0) return d > -DUR ? 'trwa' : 'po walce';
@@ -551,7 +552,7 @@
     const a = CLANS[S.me];
     say(t.owner === null
       ? `<b>${a.tag}</b> ruszają na ${t.bot !== null ? botAcc(BOTS[t.bot]) : 'wyprawę'} na teren ${t.name} (${fmtWhen(at)}).`
-      : `<b>${a.tag}</b> wyzwali ${CLANS[t.owner].tag} o teren ${t.name} na ${fmtWhen(at)}.`, t, 'quiet');
+      : `<b>${a.tag}</b> wyzwali ${CLANS[t.owner].tag} o teren ${t.name} na ${whenIn(at)}.`, t, 'quiet');
     syncOrders(b);
     return b;
   }
@@ -595,7 +596,7 @@
     let h = `<div class="c-code">${t.L === 0 ? 'powierzchnia' : 'poziom −' + t.L} · ${lv.name.toLowerCase()}</div>
       <div class="c-name">${ex ? t.name : 'Nieodkryty'}</div>
       <div class="c-meta">${t.L === 0 ? 'Na powierzchni' : `<b>${lv.depth} m</b> pod ziemią`} · teren daje <b>${ex ? ptsOf(t) : '?'} pkt</b> dziennie${ex && ptsOf(t) !== t.pts ? ' <em class="fx3">finał ×' + FINX + '</em>' : ''}</div>
-      <div class="val">${ex ? `<span class="v-lv">poziom +${lv.tok}</span>${t.ore !== null ? `<span class="v-plus">+</span>${chip(t.ore, 'big')}<span class="v-ore"><b>${ORES[t.ore].name}</b> +${ORES[t.ore].pts}</span>` : '<span class="v-none">bez złoża</span>'}` : '<span class="v-none">złoże nieznane, trzeba zejść i sprawdzić</span>'}</div>`;
+      <div class="val">${ex ? `${t.ore !== null ? `<span class="v-lv">za poziom +${lv.tok}</span><span class="v-plus">+</span>${chip(t.ore, 'big')}<span class="v-ore"><b>${ORES[t.ore].name}</b> +${ORES[t.ore].pts}</span>` : '<span class="v-none">bez złoża</span>'}` : '<span class="v-none">złoże nieznane, trzeba zejść i sprawdzić</span>'}</div>`;
     if (o) h += `<div class="own">${embSVG(t.owner, 'big')}<div><div class="who">${o.name}</div><div class="sub">trzymają od ${t.held} ${plural(t.held, 'dnia', 'dni', 'dni')} · ${t.def} ${plural(t.def, 'obrona', 'obrony', 'obron')} · ${o.members} graczy${alliesOf(t.owner).length ? ` · sojusz z ${alliesOf(t.owner).map(c => CLANS[c].tag).join(', ')}` : ''}</div></div></div>`;
     else if (bt && ex) h += `<div class="own"><span class="emb bot" style="background-color:${bt.color}">${icoSVG(bt.icon)}</span><div><div class="who">${bt.name} <span class="bot-l">bot</span></div><div class="sub">${bt.what} · siła ${'●'.repeat(bt.power)}${'○'.repeat(3 - bt.power)} · same nie atakują</div></div></div>`;
     else if (ex) h += `<div class="own">${sw(null)}<div><div class="who">Wolny teren</div><div class="sub">nikt jeszcze nie dokopał się do komnaty</div></div></div>`;
@@ -604,7 +605,7 @@
     if (b) {
       const a = CLANS[b.att], d = b.def !== null ? CLANS[b.def] : null, bb = b.bot !== null ? BOTS[b.bot] : null;
       h += `<div class="battle-box${b.live ? ' live' : ''}"><h4>${b.live ? '<i class="dot"></i>Walka trwa' : d ? 'Walka umówiona' : bb ? 'Wyprawa na boty' : 'Wyprawa'} <span>${b.live ? `${hm(b.at)}–${hm(b.at + DUR)} · koniec <i data-cd="${b.at + DUR}">${fmtIn(b.at + DUR)}</i>` : `${fmtWhen(b.at)} · <i data-cd="${b.at}">${fmtIn(b.at)}</i>`}</span></h4>
-        <p><b>${a.tag}</b> ${d ? 'atakuje' : bb ? 'idzie na ' + botAcc(bb) : 'idzie'} ${DIRL[b.dir]} (z ${b.from.name}) · ${FMTS[b.fmt]}${b.st === 'wait' ? ' · czeka na potwierdzenie ' + d.tag : ''}</p>
+        <p><b>${a.tag}</b> ${d ? 'atakują' : bb ? 'idą na ' + botAcc(bb) : 'idą'} ${DIRL[b.dir]}, z terenu ${b.from.name} · ${FMTS[b.fmt]}${b.st === 'wait' ? ' · czeka na potwierdzenie ' + d.tag : ''}</p>
         <p class="note">W grze: ${d ? GAME[b.dir] : bb ? BOTGAME : 'kto pierwszy dokopie się do pustej komnaty i utrzyma ją 2 minuty.'}</p>
         ${b.via !== undefined && b.via !== null ? `<p class="note">Idą przez teren sojusznika: ${CLANS[b.via].tag}.</p>` : ''}
         ${b.live ? `<button class="go" data-oact="watch" data-b="${b.id}">Oglądaj walkę</button>` : `<button class="go ghost" data-oact="skipto" data-b="${b.id}">Przewiń do tej walki</button>`}</div>`;
@@ -724,8 +725,8 @@
         const [x, yy] = at(t), ex = explored(t), own = ex && t.owner !== null, mine = own && t.owner === S.me;
         b += `<polygon points="${hx(x, yy, s * (own ? 1 : .9))}" fill="${!ex ? '#1b1917' : own ? (mine ? CLANS[t.owner].color : mixH(CLANS[t.owner].color, '#2b2824', .28)) : t.bot !== null ? '#77736c' : '#453e36'}"${own ? '' : ' stroke="rgba(0,0,0,.5)" stroke-width=".7"'}/>${mine ? `<polygon points="${hx(x, yy, s * .84)}" fill="none" stroke="#fff" stroke-width="1.1"/>` : ''}`;
       });
-      b += `<text class="fl-t" x="${LC + 9}" y="${f1(y + 18)}">${LEVELS[L].name}</text><text class="bm-1" x="${LC + 9}" y="${f1(y + 37)}">${my ? `Wasze: ${my} z ${ts.length}` : ts.some(t => t.owner !== null) ? 'Nie macie terenu' : 'Same boty'}</text>`
-        + (live || bs.length ? `<text class="bm-2${live ? ' on' : ''}" x="${LC + 9}" y="${f1(y + 53)}">${live ? 'Trwa walka' : `${bs.length} ${plural(bs.length, 'umówiona walka', 'umówione walki', 'umówionych walk')}`}</text>` : '')
+      b += `<text class="fl-t" x="${LC + 9}" y="${f1(y + 21)}">${LEVELS[L].name}</text><text class="bm-1" x="${LC + 9}" y="${f1(y + 40)}">${my || ts.some(t => t.owner !== null) ? `Wasze: ${my} z ${ts.length}` : 'Same boty'}</text>`
+        + (live || bs.length ? `<text class="bm-2${live ? ' on' : ''}" x="${LC + 9}" y="${f1(y + 56)}">${live ? 'Trwa walka' : `${bs.length} ${plural(bs.length, 'umówiona walka', 'umówione walki', 'umówionych walk')}`}</text>` : '')
         + `<rect class="ul-dim" x="0" y="${f1(y)}" width="${W}" height="${f1(fh)}" fill="#050506"/></g>`;
     }
     // przejścia: linia od terenu do terenu pod nim
@@ -1021,10 +1022,10 @@
         if (o && hd2 && !(mode === 'co' && !mine)) { h += embNest(t.owner, c.x - w / 2, ey - w * .54, w); emb = 1; }
         else if (bot && hd2 && !reach.has(t)) { h += ico(BOTS[t.bot].icon, c.x, ey, full ? 16 * U : 22, dim ? '#5d5a54' : '#23211e'); emb = 1; }
         else if (t.crate && mode === 'kto') { h += ico('wooden-crate', c.x, ey, full ? 14 * U : 24, '#e0a43a', 'stroke="#0b0b0d" stroke-width="36" paint-order="stroke"'); emb = 1; }
-        const P = mode === 'co' ? reach.get(t) : undefined, pd = mode === 'kto' && passOf(t), pu = mode === 'kto' && up(t), low = P !== undefined || pd || pu;
+        const P = mode === 'co' ? reach.get(t) : undefined, pd = mode === 'kto' && passOf(t), pu = mode === 'kto' && up(t), low = P >= 0 || pd || pu;
         h += name(c.y + (emb ? s * .3 : low ? s * .02 : 5));
         const by = full ? c.y + (P !== undefined ? 0 : emb ? s * .42 : battleOn(t) ? s * .3 : s * .1) : c.y + (emb ? s * .58 : s * .42);
-        if (P !== undefined && !(full && P < 0)) { const w2 = full ? 33 * U : 46, h2 = full ? 16 * U : 20; h += `<g class="hitp"><path d="M${f1(c.x - w2 / 2 + 4)} ${f1(by - h2 / 2)}H${f1(c.x + w2 / 2)}L${f1(c.x + w2 / 2 - 4)} ${f1(by + h2 / 2)}H${f1(c.x - w2 / 2)}Z" fill="${P < 0 ? '#0d0f13' : '#FFA51F'}" stroke="#1a1206" stroke-width="1"/><text x="${f1(c.x)}" y="${f1(by + (full ? 4.3 * U : 5.2))}" fill="${P < 0 ? '#fff' : '#1a1206'}" style="font-size:${full ? f1(12 * U) : 15}px">${P < 0 ? 'walka' : Math.round(P * 100) + '%'}</text></g>`; }
+        if (P >= 0) { const w2 = full ? 33 * U : 46, h2 = full ? 16 * U : 20; h += `<g class="hitp"><path d="M${f1(c.x - w2 / 2 + 4)} ${f1(by - h2 / 2)}H${f1(c.x + w2 / 2)}L${f1(c.x + w2 / 2 - 4)} ${f1(by + h2 / 2)}H${f1(c.x - w2 / 2)}Z" fill="#FFA51F" stroke="#1a1206" stroke-width="1"/><text x="${f1(c.x)}" y="${f1(by + (full ? 4.3 * U : 5.2))}" fill="#1a1206" style="font-size:${full ? f1(12 * U) : 15}px">${Math.round(P * 100)}%</text></g>`; }
         // przejście na inny poziom: strzałka i numer poziomu, dotknięcie tam prowadzi
         const pill = (x, dn) => {
           const to = lvName(L + (dn ? 1 : -1)), z = full ? U * .82 : 1, w2 = (pd && pu && full ? 27 : 34) * z, h2 = 17 * z, a = x - w2 / 2 + (pd && pu && full ? 3 : 5) * z;
@@ -1046,13 +1047,14 @@
     const bPath = b => {
       const [x1, y1] = P2(b.from), [x2, y2] = P2(b.t);
       if (b.dir !== 'bok') { const on = b.t.L === L, [x, y] = on ? [x2, y2] : [x1, y1]; return { d: `M${f1(x)} ${f1(y - s * .9)}L${f1(x)} ${f1(y - s * .2)}` }; }
-      return { d: `M${f1(x1 + (x2 - x1) * .36)} ${f1(y1 + (y2 - y1) * .36)}L${f1(x1 + (x2 - x1) * .54)} ${f1(y1 + (y2 - y1) * .54)}` };
+      const up2 = Math.abs(y2 - y1) < 1 ? s * .4 : 0; // strzałka w poziomie idzie nad nazwą terenu, nie po niej
+      return { d: `M${f1(x1 + (x2 - x1) * .36)} ${f1(y1 + (y2 - y1) * .36 - up2)}L${f1(x1 + (x2 - x1) * .54)} ${f1(y1 + (y2 - y1) * .54 - up2)}` };
     };
     if (mode !== 'pkt') S.battles.forEach((b, idx) => {
       if (S.replay !== null || (b.t.L !== L && b.from.L !== L) || (S.fx && S.fx.b === b)) return;
       const mine = b.att === me || b.def === me, col = CLANS[b.att].color, here = b.t.L === L, [x, y] = P2(here ? b.t : b.from);
       if (!here && (!mine || mode === 'co' || battleOn(b.from))) return;
-      if (mode === 'co' && b.att !== me) return;
+      if (mode === 'co' && b.att !== me && !(here && reach.has(b.t))) return;
       if (here && b.dir === 'bok' && (b.live || mine)) {
         defs += `<marker id="a2m${idx}" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff" stroke="#0b0b0d" stroke-width="1"/></marker>`;
         arr += `<path d="${bPath(b).d}" stroke="#0a0806" stroke-width="12" stroke-linecap="round"/><path d="${bPath(b).d}" stroke="#fff" stroke-width="7" stroke-linecap="round" marker-end="url(#a2m${idx})"/>`;
@@ -1270,7 +1272,7 @@
     if (!d) return;
     S.digs = S.digs.filter(x => x !== d);
     const t = makeChamber(d.L, d.q, d.r, d.c);
-    say(`<b>${CLANS[d.c].tag}</b> wykopali nową komorę ${t.name} na ${lvName(d.L)}. Nikt jej nie zajmował, bo wcześniej nic tu nie było.${t.ore !== null ? ` Przy kopaniu trafili na złoże: ${ORES[t.ore].name.toLowerCase()}.` : ''}`);
+    say(`<b>${CLANS[d.c].tag}</b> wykopali nową komorę na ${lvName(d.L)}. Nikt jej nie zajmował, bo wcześniej nic tu nie było.${t.ore !== null ? ` Przy kopaniu trafili na złoże: ${ORES[t.ore].name.toLowerCase()}.` : ''}`);
     S.flash.set(t.key, performance.now());
     if (S.dig && S.dig.L === d.L && S.dig.q === d.q && S.dig.r === d.r) { S.dig = null; S.sel = t; }
     renderAll();
@@ -1298,7 +1300,7 @@
   if (!CLEAN) {
     const spots = c => { const out = []; for (let L = 0; L < NL; L++) for (let r = -R2; r <= R2; r++) for (let q = -R2; q <= R2; q++) if (hd(q, r) <= R2 && digOk(L, q, r) && digFrom(L, q, r, c).length) out.push([L, q, r]); return out.sort((a, b) => (b[0] > 0) - (a[0] > 0) || a[0] - b[0]); };
     const g0 = spots(3)[0];
-    if (g0) { const t = makeChamber(...g0, 3); t.held = 3; t.build = { id: 1, done: true, left: 0 }; BUILDS[1].apply(t); S.log.unshift({ at: atOf(0, 9, 20), k: t.key, html: `<b>${CLANS[3].tag}</b> wykopali nową komorę ${t.name} i postawili w niej magazyn urobku.` }); }
+    if (g0) { const t = makeChamber(...g0, 3); t.held = 3; t.build = { id: 1, done: true, left: 0 }; BUILDS[1].apply(t); S.log.unshift({ at: atOf(0, 9, 20), k: t.key, html: `<b>${CLANS[3].tag}</b> wykopali nową komorę na ${lvName(t.L)} i postawili w niej magazyn urobku.` }); }
     const z = spots(1).find(([L, q, r]) => !(g0 && L === g0[0] && q === g0[1] && r === g0[2]));
     if (z) { S.digs.push({ c: 1, L: z[0], q: z[1], r: z[2], days: 2, left: 1 }); S.log.unshift({ at: atOf(0, 10, 5), html: `<b>${CLANS[1].tag}</b> kopią nową komorę na ${lvName(z[0])}, skończą jutro.` }); }
   }
@@ -1312,7 +1314,7 @@
     { name: 'zwiadowca', col: '#a6d94a' },
     { name: 'saper', col: '#e8c24a' },
   ];
-  const NICKS = ['Kilof', 'Szpadel', 'Węgielek', 'Bury', 'Hałda', 'Kaganek', 'Stempel', 'Zgrzyt', 'Lont', 'Rdzawy', 'Mrok', 'Ćwiek', 'Grot', 'Pyłek', 'Sztygar',
+  const NICKS = ['Kilof', 'Szpadel', 'Węgielek', 'Bury', 'Młot', 'Kaganek', 'Stempel', 'Zgrzyt', 'Lont', 'Rdzawy', 'Mrok', 'Ćwiek', 'Grot', 'Pyłek', 'Sztygar',
     'Wiertło', 'Bryła', 'Ruda', 'Iskra', 'Szyber', 'Łom', 'Żużel', 'Krater', 'Kopacz', 'Nitka', 'Borsuk', 'Tur', 'Ryś', 'Mors', 'Wydra', 'Puchacz', 'Gruz', 'Smar',
     'Klucz', 'Hak', 'Bosak', 'Kurz', 'Sadza', 'Grafit', 'Kwarc', 'Pirat', 'Sowa', 'Dzik', 'Jeż'];
   const ROST = new Map();
@@ -1404,8 +1406,8 @@
     const b = newBattle({ att: c, def: f.t.owner, bot: f.t.bot, t: f.t, from: f.s.from, dir: f.s.dir, via: f.s.via, at, fmt: Math.random() < .25 ? 1 : 0, st: f.t.owner === null ? 'exp' : 'wait' });
     syncOrders(b);
     const A = CLANS[c].tag, t = f.t;
-    if (b.def === S.me) say(`<b>${A}</b> wyzwali Was o teren ${t.name} na ${fmtWhen(at)}. Potwierdźcie termin i ustawcie obronę.`, t, 'alarm');
-    else say(b.def !== null ? `<b>${A}</b> wyzwali ${CLANS[b.def].tag} o teren ${t.name} na ${fmtWhen(at)}.` : `<b>${A}</b> szykują wyprawę na teren ${t.name} (${fmtWhen(at)}).`, t, 'quiet');
+    if (b.def === S.me) say(`<b>${A}</b> wyzwali Was o teren ${t.name} na ${whenIn(at)}. Potwierdźcie termin i ustawcie obronę.`, t, 'alarm');
+    else say(b.def !== null ? `<b>${A}</b> wyzwali ${CLANS[b.def].tag} o teren ${t.name} na ${whenIn(at)}.` : `<b>${A}</b> szykują wyprawę na teren ${t.name} (${fmtWhen(at)}).`, t, 'quiet');
     return true;
   }
   // gracze klanów zapisują się na rozkazy, gdy są w grze; Ty decydujesz sam
@@ -1626,7 +1628,7 @@
   const fighting = (a, b) => S.battles.some(x => (x.att === a && x.def === b) || (x.att === b && x.def === a));
   // czy klan c podpisze umowę z klanem f: 0..1 i powód
   function mood(c, f, kind) {
-    if (S.block[f] > S.now) return { v: 0, why: `po zerwanej umowie nikt ${f === S.me ? 'Wam' : 'im'} nie ufa, do ${fmtWhen(S.block[f])}` };
+    if (S.block[f] > S.now) return { v: 0, why: `po zerwanej umowie nikt ${f === S.me ? 'Wam' : 'im'} nie ufa, do ${whenIn(S.block[f])}` };
     if (kind === 'sojusz' && alliesOf(c).length) return { v: 0, why: 'mają już sojusz z ' + CLANS[alliesOf(c)[0]].tag };
     if (S.battles.some(x => x.live && ((x.att === c && x.def === f) || (x.att === f && x.def === c)))) return { v: 0, why: 'właśnie ze sobą walczycie' };
     const nb = borders(c, f), foe = CLANS.map((_, i) => i).filter(i => i !== c && i !== f && !pactOf(i, c) && !pactOf(i, f) && borders(c, i) > 1 && borders(f, i) > 1).sort((a, b) => borders(c, b) - borders(c, a))[0];
@@ -1696,7 +1698,7 @@
   }
   function pactCard(p) {
     const o = other(p, S.me), P = PACT[p.kind];
-    return `<div class="blk pact-blk"><h4>${P.name} z ${CLANS[o].tag}</h4><p>Do ${fmtWhen(p.until)}: ${P.what}. Tego terenu teraz nie zaatakujecie.</p>${S.role === 'lider' ? breakBtn(p) : ''}</div>`;
+    return `<div class="blk pact-blk"><h4>${P.name} z ${CLANS[o].tag}</h4><p>Do ${whenIn(p.until)}: ${P.what}. Tego terenu teraz nie zaatakujecie.</p>${S.role === 'lider' ? breakBtn(p) : ''}</div>`;
   }
   const breakBtn = p => S.brk === p ? `<p class="o-warn">Stracicie ${PACT[p.kind].fee} pkt i przez 3 dni nikt nic z Wami nie podpisze.</p><div class="o-lead"><button type="button" class="neg" data-oact="break2" data-c="${other(p, S.me)}">Zerwij mimo to</button><button type="button" data-oact="break0">Zostaw</button></div>` : `<div class="o-lead"><button type="button" class="neg" data-oact="break" data-c="${other(p, S.me)}">Zerwij umowę</button></div>`;
   // znacznik na mapie: heks w kolorze sojusznika z ogniwami, biała flaga przy Waszym rozejmie
@@ -1723,7 +1725,7 @@
     $('#pactRing').innerHTML = pactRing();
     $('#pacts').innerHTML = CLANS.map((c, i) => i).filter(i => i !== S.me).map(i => {
       const p = pactOf(i, S.me), out = S.offers.find(o => o.from === S.me && o.to === i), inc = S.offers.find(o => o.from === i && o.to === S.me), al = alliesOf(i).filter(x => x !== S.me);
-      const m = mood(i, S.me, 'rozejm'), st = p ? `<b>${PACT[p.kind].name}</b> do ${fmtWhen(p.until)}` : inc ? `Proponują <b>${inc.kind}</b>` : out ? `Czekacie na odpowiedź: ${out.kind}` : al.length ? `Sojusz z ${al.map(x => CLANS[x].tag).join(', ')}` : fighting(i, S.me) ? 'Macie umówioną walkę' : m.why[0].toUpperCase() + m.why.slice(1);
+      const m = mood(i, S.me, 'rozejm'), st = p ? `<b>${PACT[p.kind].name}</b> do ${whenIn(p.until)}` : inc ? `Proponują <b>${inc.kind}</b>` : out ? `Czekacie na odpowiedź: ${out.kind}` : al.length ? `Sojusz z ${al.map(x => CLANS[x].tag).join(', ')}` : fighting(i, S.me) ? 'Macie umówioną walkę' : m.why[0].toUpperCase() + m.why.slice(1);
       let ex = '';
       if (lead && pactOpen === i && !inc && !out) ex = `<div class="p-ex">${(p ? (p.kind === 'rozejm' ? ['sojusz'] : []) : ['rozejm', 'sojusz']).map(k => { const mo = mood(i, S.me, k), blocked = k === 'sojusz' && alliesOf(S.me).length; const w = MOODW(mo.v); return `<button type="button" class="p-opt" data-oact="propose" data-c="${i}" data-kind="${k}"${blocked || mo.v === 0 ? ' disabled' : ''}><b>${PACT[k].name} na ${PACT[k].days} dni</b><small>${PACT[k].what}</small><em class="${blocked ? 'no' : w[0]}">${blocked ? 'macie już sojusznika' : mo.v === 0 ? mo.why : w[1]}</em></button>`; }).join('')}${p ? breakBtn(p) : ''}</div>`;
       const btn = !lead || out ? '' : inc ? `<button type="button" class="p-b pri" data-oact="accept" data-o="${inc.id}">Przyjmij</button>` : `<button type="button" class="p-b" data-oact="pact" data-c="${i}" aria-expanded="${pactOpen === i}">${pactOpen === i ? 'Zwiń' : p ? 'Zmień' : 'Umowa'}</button>`;
@@ -1826,7 +1828,7 @@
       </div><div class="fv-side"><h3>Przebieg</h3><ol class="fv-feed" id="fvFeed"></ol></div></div>`;
     const foot = live ? `<button type="button" class="go ghost" data-oact="fvrun" id="fvRun">${S.run ? 'Pauza' : 'Wznów'}</button><button type="button" class="go" data-oact="fvend">Do końca walki</button>`
       : `<button type="button" class="go ghost" data-oact="fvagain" id="fvRun">${OV.run ? 'Pauza' : OV.t >= 20 ? 'Od początku' : 'Odtwarzaj'}</button><button type="button" class="go" data-oact="fvrep">Raport</button>`;
-    shell(b.t.name, `${live ? '<i class="dot"></i>Walka trwa' : 'Powtórka walki'} · ${b.def !== null ? 'atak' : 'wyprawa'} ${DIRL[b.dir]}, z: ${b.from.name}`, body, foot, 'ov-fight');
+    shell(b.t.name, `${live ? '<i class="dot"></i>Walka trwa' : 'Powtórka walki'} · ${b.def !== null ? 'atak' : 'wyprawa'} ${DIRL[b.dir]}, z terenu ${b.from.name}`, body, foot, 'ov-fight');
     let feedN = -1, last = performance.now(), prev = 0;
     const root = ovEl;
     const tick = now => {
@@ -1845,7 +1847,7 @@
         const m = Math.floor(mf), sc = WALKA.score(s, mf), c = WALKA.ctrlAt(s, mf);
         WALKA.frame(s, root, mf);
         $('#fvA').textContent = s.mode === 'wolny' ? '' : sc[0]; $('#fvD').textContent = s.mode === 'wolny' ? '' : sc[1]; $('#fvM').textContent = m;
-        $('#fvP').textContent = Math.round(c) + '%'; $('#fvBar').style.width = c.toFixed(1) + '%';
+        $('#fvP').textContent = (s.mode === 'wolny' ? '' : CLANS[b.att].tag + ' ') + Math.round(c) + '%'; $('#fvBar').style.width = c.toFixed(1) + '%';
         const evs = s.ev.filter(e => e.m <= m && (e.k !== 'end' || mf >= 20));
         if (evs.length !== feedN) { feedN = evs.length; $('#fvFeed').innerHTML = evs.slice().reverse().map(e => `<li class="e-${e.k}"><span class="mono">${e.m}.</span><span>${evText(b, s, e)}</span></li>`).join(''); }
       }
@@ -1951,7 +1953,7 @@
     const head = `<div class="pl-h">${mini(t, 92)}<div><b>${t.name}</b><span>${whose(t)} · ${lvTxt(t.L)} · +${ptsOf(t)} pkt na dzień</span></div></div>`;
     f.slot = Math.min(f.slot, sl.length - 1);
     if (st === 2) return shell('Zaplanuj atak', '', dots + head + `<p class="pl-q">Kiedy walczycie?</p><div class="opts">${sl.map((x, i) => `<button type="button" class="opt ${i === f.slot ? 'on' : ''}" data-oact="planset" data-f="slot" data-i="${i}" aria-pressed="${i === f.slot}">${fmtWhen(x)}<small>${fmtIn(x)}</small></button>`).join('')}</div>
-      ${src.length > 1 ? `<p class="pl-q">Którędy?</p><div class="opts">${src.map((x, i) => `<button type="button" class="opt ${x === s ? 'on' : ''}" data-oact="planset" data-f="src" data-i="${i}" aria-pressed="${x === s}">${DIRL[x.dir]}<small>z: ${x.from.name}${x.via !== undefined ? ' · sojusznik ' + CLANS[x.via].tag : ''}</small></button>`).join('')}</div>` : ''}
+      ${src.length > 1 ? `<p class="pl-q">Którędy?</p><div class="opts">${src.map((x, i) => `<button type="button" class="opt ${x === s ? 'on' : ''}" data-oact="planset" data-f="src" data-i="${i}" aria-pressed="${x === s}">${DIRL[x.dir]}<small>z terenu ${x.from.name}${x.via !== undefined ? ' · sojusznik ' + CLANS[x.via].tag : ''}</small></button>`).join('')}</div>` : ''}
       <p class="note">W grze: ${t.bot !== null ? BOTGAME : t.owner === null ? 'kto pierwszy dokopie się do pustej komory i utrzyma ją 2 minuty.' : GAME[s.dir]}</p>`,
       `<button type="button" class="go ghost" data-oact="planback">Wstecz</button><button type="button" class="go" data-oact="plannext">Dalej</button>`, 'ov-plan');
     const q = planSquad(f, sl[f.slot]), p = chance(t, q.sq.length / q.need, .75);
@@ -1969,7 +1971,7 @@
     const me = S.me, you = YOU(), lead = S.role === 'lider', out = [], mine = S.orders.filter(o => o.c === me && o.b).sort((a, z) => a.b.at - z.b.at);
     const add = x => out.push(x), nm = t => t.name;
     if (S.ended) return [{ kind: 'obrona', title: `Sezon ${SNO} zakończony`, sub: 'Zobaczcie podium, nagrody i podsumowanie.', b: [['Podium', 'podium']] }];
-    if (lead) mine.filter(o => o.kind === 'obrona' && o.b.st === 'wait').forEach(o => add({ al: 1, kind: 'obrona', t: o.t, lab: 'Obrona · ' + lvTxt(o.t.L), title: nm(o.t), sub: `${CLANS[o.b.att].tag} wyzwali Was na ${fmtWhen(o.b.at)}. Bez potwierdzenia oddacie teren.`, b: [['Potwierdź i zbierz skład', 'conffill', `data-o="${o.id}"`]] }));
+    if (lead) mine.filter(o => o.kind === 'obrona' && o.b.st === 'wait').forEach(o => add({ al: 1, kind: 'obrona', t: o.t, lab: 'Obrona · ' + lvTxt(o.t.L), title: nm(o.t), sub: `${CLANS[o.b.att].tag} wyzwali Was na ${whenIn(o.b.at)}. Bez potwierdzenia oddacie teren.`, b: [['Potwierdź i zbierz skład', 'conffill', `data-o="${o.id}"`]] }));
     mine.filter(o => o.b.live).forEach(o => add({ kind: o.kind, t: o.t, live: 1, lab: 'Walka trwa · ' + lvTxt(o.t.L), title: nm(o.t), sub: `${o.kind === 'obrona' ? `Bronicie się przed ${CLANS[o.b.att].tag}` : o.b.def !== null ? `Atakujecie ${CLANS[o.b.def].tag}` : o.b.bot !== null ? 'Czyścicie komorę z botów' : 'Kopiecie się do komory'}, koniec <i data-cd="${o.b.at + DUR}">${fmtIn(o.b.at + DUR)}</i>.`, b: [['Oglądaj walkę', 'watch', `data-b="${o.b.id}"`]] }));
     if (lead) S.offers.filter(o => o.to === me).forEach(o => add({ kind: 'warta', c: o.from, lab: 'Propozycja', title: `${CLANS[o.from].name}: ${o.kind} na ${PACT[o.kind].days}&nbsp;dni`, sub: `${PACT[o.kind].what[0].toUpperCase() + PACT[o.kind].what.slice(1)}.`, b: [['Przyjmij', 'accept', `data-o="${o.id}"`], ['Odrzuć', 'reject', `data-o="${o.id}"`]] }));
     if (lead) {
@@ -1991,7 +1993,7 @@
         <div class="nw-p">${x.t ? mini(x.t) : x.c !== undefined ? embSVG(x.c, 'ne') : embSVG(rows[0], 'ne')}</div>
         <div class="nw-b">${x.lab ? `<span class="nw-l">${x.lab}</span>` : ''}<b>${x.title}</b><p>${x.sub}</p></div>
         <div class="nw-a">${x.b.map(([l, a, at], i) => `<button type="button" class="go${i || xi ? ' ghost' : ''}" data-oact="${a}" ${at || ''}>${l}</button>`).join('')}</div></li>`).join('')
-      || `<li class="nw none"><div class="nw-b"><b>Wszystko załatwione</b><p>${nx ? `Następna walka klanu: ${nx.t.name}, ${fmtWhen(nx.at)}.` : 'Klan nie ma umówionych walk.'}</p></div>${nx ? `<div class="nw-a"><button type="button" class="go ghost" data-oact="skipto" data-b="${nx.id}">Przewiń do tej walki</button></div>` : ''}</li>`;
+      || `<li class="nw none"><div class="nw-b"><b>Wszystko załatwione</b><p>${nx ? `Następna walka klanu: ${nx.t.name}, ${whenIn(nx.at)}.` : 'Klan nie ma umówionych walk.'}</p></div>${nx ? `<div class="nw-a"><button type="button" class="go ghost" data-oact="skipto" data-b="${nx.id}">Przewiń do tej walki</button></div>` : ''}</li>`;
     $('#nowMore').textContent = list.length > 3 ? `Potem jeszcze ${list.length - 3} ${plural(list.length - 3, 'sprawa', 'sprawy', 'spraw')}.` : '';
     $('#nNow').textContent = S.ended ? '' : list.length ? Math.min(3, list.length) : '';
     $('#nNow').classList.toggle('alarm', list.some(x => x.al));
@@ -2055,8 +2057,8 @@
   // ---------- zakładka Klan ----------
   function orderLI(o, inCard) {
     const b = o.b, t = o.t, you = YOU(), mine = o.c === S.me, lead = mine && S.role === 'lider', ros = roster(o.c);
-    const vs = !b ? 'pilnować przejścia i komory' : o.kind === 'obrona' ? `${CLANS[b.att].tag} atakuje ${DIRL[b.dir]}` : b.def !== null ? `na ${CLANS[b.def].tag}, ${DIRL[b.dir]} (${b.from.name})` : b.bot !== null ? `na ${botAcc(BOTS[b.bot])}, z: ${b.from.name}` : `wolny teren, z: ${b.from.name}`;
-    const when = b && b.live ? `${hm(b.at)}–${hm(b.at + DUR)} · koniec <i data-cd="${b.at + DUR}">${fmtIn(b.at + DUR)}</i>` : b ? `${fmtWhen(b.at)} · <i data-cd="${b.at}">${fmtIn(b.at)}</i>` : `do ${fmtWhen(o.until)}`;
+    const vs = !b ? 'pilnować przejścia i komory' : o.kind === 'obrona' ? `${CLANS[b.att].tag} atakują ${DIRL[b.dir]}` : b.def !== null ? `na ${CLANS[b.def].tag}, ${DIRL[b.dir]}, z terenu ${b.from.name}` : b.bot !== null ? `na ${botAcc(BOTS[b.bot])}, z terenu ${b.from.name}` : `wolny teren, z terenu ${b.from.name}`;
+    const when = b && b.live ? `${hm(b.at)}–${hm(b.at + DUR)} · koniec <i data-cd="${b.at + DUR}">${fmtIn(b.at + DUR)}</i>` : b ? `${fmtWhen(b.at)} · <i data-cd="${b.at}">${fmtIn(b.at)}</i>` : `${dayName(dayOf(o.until))} do ${hm(o.until)}`;
     const wait = b && b.st === 'wait', confirm = wait && o.kind === 'obrona';
     const st = b && b.live ? null : confirm ? ['alarm', 'potwierdź termin'] : wait ? ['wait', 'czeka na ' + CLANS[b.def].tag] : b && b.st === 'ok' ? ['ok', 'potwierdzona'] : null;
     const p = b ? winP(b) : null, myP = p === null ? null : o.kind === 'obrona' ? 1 - p : p;
@@ -2255,17 +2257,18 @@
     const most = top[0] ? [...new Set(ts.map(t => t.owner).filter(c => c !== null))].map(c => ({ c, n: ts.filter(t => t.owner === c).length })).sort((a, b) => b.n - a.n)[0] : null;
     const soon = S.battles.filter(b => !b.live && b.t.L === L).sort((a, b) => a.at - b.at), has = f => ts.some(t => explored(t) && f(t));
     let tx = '';
-    if (md === 'kto') tx = (my.length ? `${C}Macie tu ${my.length} ${plural(my.length, 'teren', 'tereny', 'terenów')} z ${ts.length}.` : `Nie macie tu żadnego terenu.`) + (live.length ? ' ' + live.map(b => `<b>Trwa walka: ${b.t.name}</b>, ${CLANS[b.att].tag} ${b.def !== null ? `atakują ${CLANS[b.def].tag}` : b.bot !== null ? 'czyszczą ją z botów' : 'kopią chodnik'}.`).join(' ') : soon.length ? ` ${soon.length} ${plural(soon.length, 'umówiona walka', 'umówione walki', 'umówionych walk')}, najbliższa ${fmtWhen(soon[0].at).replace(/^(Dziś|Jutro)/, m => m.toLowerCase()).replace(' ', '\u00a0')}.` : most && most.n > my.length && most.n > 1 ? ` Najwięcej mają ${CLANS[most.c].name}: ${most.n}.` : '');
+    if (md === 'kto') tx = (my.length ? `${C}Macie tu ${my.length} ${plural(my.length, 'teren', 'tereny', 'terenów')} z ${ts.length}.` : `Nie macie tu żadnego terenu.`) + (live.length ? ' ' + live.map(b => `<b>Trwa walka: ${b.t.name}</b>, ${CLANS[b.att].tag} ${b.def !== null ? `atakują ${CLANS[b.def].tag}` : b.bot !== null ? 'czyszczą ją z botów' : 'kopią chodnik'}.`).join(' ') : soon.length ? ` ${soon.length} ${plural(soon.length, 'umówiona walka', 'umówione walki', 'umówionych walk')}, najbliższa ${whenIn(soon[0].at).replace(/^(Dziś|Jutro)/, m => m.toLowerCase()).replace(' ', '\u00a0')}.` : most && most.n > my.length && most.n > 1 ? ` Najwięcej mają ${CLANS[most.c].name}: ${most.n}.` : '');
     else if (md === 'co') { const n = ts.filter(t => t.owner !== S.me && explored(t) && sources(t, S.me).length && !battleOn(t)).length; tx = n ? `Z białym obrysem: ${n} ${plural(n, 'teren', 'tereny', 'terenów')}, na które możecie ruszyć. Procent to szansa przy pełnym składzie.` : 'Z tego poziomu nie macie teraz dokąd ruszyć.'; }
     else tx = `Liczba to punkty na dzień dla klanu, który trzyma teren. Obok złoże, jeśli jest${isFinal() && L === NL - 1 ? `. Finał: punkty ×${FINX}` : ''}.`;
     $('#lvSub').innerHTML = tx;
     document.body.classList.toggle('map-near', touchMap() && S.zoom);
     let candN = 0; for (let r = -R2; r <= R2; r++) for (let q = -R2; q <= R2; q++) if (digOk(L, q, r) && digFrom(L, q, r, S.me).length) candN++;
     // klucz objaśnia tylko to, co jest teraz na tym poziomie
+    const xOn = b => b.att === S.me || (b.t.owner !== S.me && explored(b.t) && sources(b.t, S.me).length > 0);
     const K = (c, h) => c ? `<span>${h}</span>` : '';
     $('#lvKey').innerHTML = md === 'kto' ? K(my.length, C + 'Wy') + K(has(t => t.owner !== null && t.owner !== S.me), '<i class="kq kc"></i>inne klany') + K(has(t => t.owner === null && t.bot !== null), '<i class="kq kb"></i>boty') + K(has(t => isFree(t)), '<i class="kq kf"></i>wolne')
         + K(live.length, '<i class="kw">✕</i>walka trwa') + K(soon.length, '<i class="kw um">✕</i>walka umówiona') + K(has(t => passOf(t) || up(t)), `<i class="kp">${L < NL - 1 ? '▼ ' + lvName(L + 1) : '▲ ' + lvName(L - 1)}</i>przejście`) + K(ts.some(t => !explored(t)), '<i class="kw nz">?</i>nieodkryte')
-      : md === 'co' ? `<span>${C}Wy</span><span><i class="kq kt"></i>możecie ruszyć</span>${candN ? `<span><i class="kq kd" style="border-color:${CLANS[S.me].color}"></i>możecie kopać</span>` : ''}` : ORES.map((o, i) => ts.some(t => t.ore === i && explored(t)) ? `<span><i class="ko" style="background:${o.color};color:${o.ink}">${o.sym}</i>${o.name.toLowerCase()}</span>` : '').join('');
+      : md === 'co' ? `<span>${C}Wy</span><span><i class="kq kt"></i>możecie ruszyć</span>${candN ? `<span><i class="kq kd" style="border-color:${CLANS[S.me].color}"></i>możecie kopać</span>` : ''}${K(live.some(xOn), '<i class="kw">✕</i>walka trwa')}${K(soon.some(xOn), '<i class="kw um">✕</i>walka umówiona')}` : ORES.map((o, i) => ts.some(t => t.ore === i && explored(t)) ? `<span><i class="ko" style="background:${o.color};color:${o.ink}">${o.sym}</i>${o.name.toLowerCase()}</span>` : '').join('');
     const [u, d] = document.querySelectorAll('.lv-nav button');
     u.disabled = L === 0; d.disabled = L === NL - 1;
     document.body.classList.toggle('in-level', S.focus !== null);
@@ -2297,7 +2300,7 @@
       const mine = all.filter(t => t.owner === i);
       return { c, i, per, tok: mine.reduce((s, t) => s + ptsOf(t), 0), ores: ORES.map((_, o) => mine.filter(t => t.ore === o).length) };
     }).sort((a, b) => b.tok - a.tok);
-    $('#clans').innerHTML = `<thead><tr><th>Klan</th>${LEVELS.map((_, L) => `<th class="lvc">${lvName(L)}</th>`).join('')}<th class="orc">Złoża</th><th class="tok">Pkt</th></tr></thead><tbody>` +
+    $('#clans').innerHTML = `<thead><tr><th>Klan</th>${LEVELS.map((_, L) => `<th class="lvc">${lvName(L)}</th>`).join('')}<th class="orc">Złoża</th><th class="tok">Pkt/dzień</th></tr></thead><tbody>` +
       rows.map(({ c, i, per, tok, ores }, k) => `<tr class="${i === S.me ? 'me' : ''}">
         <td><div class="vs"><b class="rk"${k < 3 ? ` style="background:${RANKC[k]}"` : ''}>${k + 1}</b>${embSVG(i, 'sm')}<span class="cn">${c.name}</span></div></td>
         ${per.map(n => `<td class="lvc${n ? '' : ' z'}">${n || '·'}</td>`).join('')}
@@ -2363,7 +2366,7 @@
 
   function renderHeroClans() {
     const rows = CLANS.map((c, i) => { const m = all.filter(t => t.owner === i); return { c, i, n: m.length, pts: m.reduce((a, t) => a + ptsOf(t), 0), tot: S.season[i], deep: Math.max(...m.map(t => t.L), 0) }; }).sort((a, b) => b.tot - a.tot);
-    $('#heroClans').innerHTML = rows.map((r, k) => `<li class="${r.i === S.me ? 'me' : ''}${k < 3 ? ' top' : ''}"><span class="hc-e">${embSVG(r.i, 'hc')}<b class="rk" style="${k < 3 ? `background:${RANKC[k]}` : ''}">${k + 1}</b></span><div><b>${r.c.name}</b><span class="mono">${r.n} ${plural(r.n, 'teren', 'tereny', 'terenów')} · do ${lvName(r.deep)} · +${r.pts} pkt na dzień</span></div><span class="hc-pts">${r.tot}<small>pkt</small></span></li>`).join('');
+    $('#heroClans').innerHTML = rows.map((r, k) => `<li class="${r.i === S.me ? 'me' : ''}${k < 3 ? ' top' : ''}"><span class="hc-e">${embSVG(r.i, 'hc')}<b class="rk" style="${k < 3 ? `background:${RANKC[k]}` : ''}">${k + 1}</b></span><div><b>${r.c.name}</b><span class="mono"><i>${r.n} ${plural(r.n, 'teren', 'tereny', 'terenów')} · </i>+${r.pts} dziennie</span></div><span class="hc-pts">${r.tot}<small>pkt</small></span></li>`).join('');
     $('#asEmb').innerHTML = embSVG(S.me, 'as');
   }
   function renderAll() {
