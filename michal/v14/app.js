@@ -13,7 +13,15 @@
   let saved; try { saved = localStorage.getItem('st-lang'); } catch {} if (saved === 'en') setLang('en');
 
   /* ktore urzadzenie widac od srodka: przyciski obok rysunku i urzadzenia w murze */
-  const pick = k => { document.querySelectorAll('.modul img').forEach(i => { i.hidden = i.dataset.modul !== k; }); document.querySelectorAll('.wybor button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modul === k)); };
+  const views = [...document.querySelectorAll('.modul img')], bricks = [...document.querySelectorAll('.wybor button')];
+  let want = '';
+  async function pick(k) {
+    want = k; bricks.forEach(b => b.setAttribute('aria-pressed', b.dataset.modul === k));
+    const next = views.find(i => i.dataset.modul === k); next.loading = 'eager';
+    try { await next.decode(); } catch {}
+    if (want === k) views.forEach(i => { i.hidden = i !== next; });   /* poprzedni rysunek zostaje, dopoki nowy nie jest gotowy */
+  }
+  new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); views.forEach(i => { i.loading = 'eager'; }); } }, { rootMargin: '600px' }).observe(document.getElementById('proces'));
   document.querySelectorAll('.wybor button, .u').forEach(b => b.addEventListener('click', () => pick(b.dataset.modul)));
 
   /* aktywna jest sekcja, ktora przecina linie 40% wysokosci okna (najwyzej 330 px); na samym dole zawsze Kontakt */
