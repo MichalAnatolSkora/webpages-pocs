@@ -139,5 +139,18 @@ if TR=='linie':
         elif typ=='I': g=n.new('ShaderNodeObjectInfo'); q=n.new('ShaderNodeTexWhiteNoise'); q.noise_dimensions='1D'; l.new(g.outputs['Random'],q.inputs['W']); l.new(q.outputs['Color'],e.inputs[0])
         return m
     for t in 'NI': sc.view_layers[0].material_override=nad(t); r.filepath=f'{OUT}_{t}.png'; bpy.ops.render.render(write_still=True)
+    # A: czerwony = pismo (ekrany i napisy), zielony = drobnica rysowana samym obrysem
+    sc.view_layers[0].material_override=None; pis=set()
+    for o in sc.objects:
+        if o.type=='FONT': o.data.materials.clear(); m=bpy.data.materials.new('pismo'); m.use_nodes=True; o.data.materials.append(m)
+    for m in list(bpy.data.materials):
+        if not m.use_nodes: continue
+        n=m.node_tree.nodes; l=m.node_tree.links; tx=[q for q in n if q.type=='TEX_IMAGE' and q.image and '/m_' in q.image.filepath.replace(chr(92),'/')]
+        ou=[q for q in n if q.type=='OUTPUT_MATERIAL']; [n.remove(q) for q in ou[1:]]; ou=ou[0] if ou else n.new('ShaderNodeOutputMaterial'); e=n.new('ShaderNodeEmission'); [l.remove(q) for i in ou.inputs for q in list(i.links)]; l.new(e.outputs[0],ou.inputs['Surface']); e.inputs[0].default_value=(0,0,0,1)
+        if m.name.startswith('pismo'): e.inputs[0].default_value=(1,0,0,1)
+        elif m.name.split('.')[0] in('cap','res','solder'): e.inputs[0].default_value=(0,1,0,1)
+        elif m.name.split('.')[0] in('flex','copper') or m in [M.get('flex'),M.get('copper')]: e.inputs[0].default_value=(0,0,1,1)
+        elif tx: im=bpy.data.images.load(os.path.abspath(tx[0].image.filepath.replace('/m_','/p_'))); im.colorspace_settings.name='Non-Color'; q=n.new('ShaderNodeTexImage'); q.image=im; c_=n.new('ShaderNodeCombineColor'); l.new(q.outputs[0],c_.inputs[0]); l.new(c_.outputs[0],e.inputs[0])
+    r.filepath=f'{OUT}_A.png'; bpy.ops.render.render(write_still=True)
 else: render(lambda f:None,OUT,0,0,size,SPP,1,J,cam)
 sys.stdout.flush(); os._exit(0)
