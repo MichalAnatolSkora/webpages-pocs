@@ -79,11 +79,11 @@
     const two = W / H < 1.05;
     mega.classList.toggle('is-two', two); mega.classList.add('is-measured'); mega.style.width = 'auto'; mega.style.fontSize = '100px';
     const w = mega.offsetWidth, fs = Math.min((W - 2 * m) / w * 100, H * (two ? .2 : .36));
-    mega.style.width = `${w * fs / 100 + 2}px`; mega.style.fontSize = `${fs}px`; mega.style.lineHeight = two ? .86 : 1;
-    const h = fs * (two ? 1.82 : .98), gap = $('.v-start__gap');
+    mega.style.width = `${w * fs / 100 + 2}px`; mega.style.fontSize = `${fs}px`; mega.style.lineHeight = two ? .94 : 1;
+    const h = fs * (two ? 2.02 : .98), gap = $('.v-start__gap');
     gap.style.height = `${h}px`;
     const g = gap.getBoundingClientRect();
-    mega.style.transform = `translate(${(W - w * fs / 100) / 2}px,${g.top + (h - fs * (two ? 1.72 : 1)) / 2 - fs * .02}px)`;
+    mega.style.transform = `translate(${(W - w * fs / 100) / 2}px,${g.top + (h - fs * (two ? 1.88 : 1)) / 2 - fs * .02}px)`;
     mega.classList.add('is-still'); mega.classList.remove('is-measured'); mega.offsetWidth; mega.classList.remove('is-still');
   }
   /* jedna kolejność na wszystko: najpierw to, co zjeżdża ze stołu, potem rzędy od lewej, góra i dół na zmianę.
@@ -93,7 +93,7 @@
     const rows = (n, r) => [Stage.knoll(UP.slice(0, n), a, { gap, rows: r }), Stage.knoll(DOWN.slice(0, n), b, { gap, rows: r })];
     let set = rows(8, small ? 2 : 0), n = 8;
     // na wąskim ekranie jeden rząd po pięć, jeśli dzięki temu rzeczy są wyraźnie większe
-    if (small) { const five = rows(5, 1); if (five[1].get('buty').h > set[1].get('buty').h * 1.15) { set = five; n = 5; } }
+    if (small) { const five = rows(5, 1); if (five[1].get('buty').h > set[1].get('buty').h * 1.02) { set = five; n = 5; } }
     const map = new Map([...set[0], ...set[1]]), away = ALL.filter(id => !map.has(id));
     return { map, away, order: [...away, ...UP.slice(0, n).flatMap((id, i) => [id, DOWN[i]])], a, b };
   }
@@ -243,11 +243,11 @@
     g.fillStyle = fg; g.textBaseline = 'alphabetic';
     if ('letterSpacing' in g) g.letterSpacing = '-3px';
     let fs = 128, lines;
-    const wrap = () => { g.font = `800 ${fs}px Text`; const out = ['']; p.title.replace(/ (\S{1,2}) /g, ' $1\u00a0').split(' ').forEach(w => { const n = (out[out.length - 1] + ' ' + w).trim(); if (g.measureText(n).width > W - 2 * M && out[out.length - 1]) out.push(w); else out[out.length - 1] = n; }); return out; };
+    const wrap = () => { g.font = `800 ${fs}px Text`; g.wordSpacing = `${fs * .09}px`; const out = ['']; p.title.replace(/ (\S{1,2}) /g, ' $1\u00a0').split(' ').forEach(w => { const n = (out[out.length - 1] + ' ' + w).trim(); if (g.measureText(n).width > W - 2 * M && out[out.length - 1]) out.push(w); else out[out.length - 1] = n; }); return out; };
     do { lines = wrap(); fs -= 4; } while ((lines.length > 4 || lines.some(l => g.measureText(l).width > W - 2 * M)) && fs > 60); fs += 4;
     lines.forEach((l, i) => g.fillText(l, M, M + fs * .86 + i * fs * 1.06));
     if ('letterSpacing' in g) g.letterSpacing = '0px';
-    g.font = '400 40px Text'; const y = M + fs * .86 + (lines.length - 1) * fs * 1.06 + 84; g.globalAlpha = .86; g.fillText(p.sub, M, y);
+    g.wordSpacing = '0px'; g.font = '400 40px Text'; const y = M + fs * .86 + (lines.length - 1) * fs * 1.06 + 84; g.globalAlpha = .86; g.fillText(p.sub, M, y);
     g.globalAlpha = 1; g.font = '600 32px Text'; g.fillText('Zrób Miejsce', M, H - M);
     return c;
   }
