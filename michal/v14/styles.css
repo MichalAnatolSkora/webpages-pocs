@@ -87,6 +87,7 @@ a.m{font-weight:500;font-size:clamp(15px,1.75cqw,34px);line-height:1.2;letter-sp
   .oferta{display:block;padding:0 var(--pad);margin-top:14px;scroll-margin-top:0}.oferta article,.oferta article:nth-child(n){padding:18px 0 20px;border-top:1px solid rgba(20,20,19,.2)}.oferta h2{font-size:22px}.oferta p,.oferta .line{font-size:16px}
   .proces{--x:50vw;--h:62vw;--u:calc(var(--h)/.39);margin-top:44px;scroll-margin-top:16px}.scena{background:none}.wybor{position:static;width:auto;padding:0 var(--pad)}.wybor{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.wybor h2,.wybor p{grid-column:1/-1;margin:0}.wybor p{margin-bottom:6px}.wybor button{margin:0;min-height:56px;padding:8px 12px;font-size:17px}.wybor button img{display:none}
   .scena{display:flex;flex-direction:column}.wybor{order:-1}.granica,.modul{background:linear-gradient(90deg,transparent 50%,var(--alt) 50%)}.granica{margin-top:16px;padding-top:14px;font-size:15px}
+  .modul img[data-modul=teren]{--s:.64!important}
   .proces ol{grid-template-columns:1fr;gap:0;border-top:0;margin-top:14px}.proces li{padding:15px 0 17px 38px;border-top:1px solid rgba(20,20,19,.2)}.proces li:first-child{border-top:0}.proces li::before,.proces li:nth-child(5)::after{top:22px}.proces li:nth-child(5)::after{left:0;top:38px}
   .omnie{grid-template-columns:1fr;margin-top:48px}.omnie img{height:auto}.omnie>div{padding:26px 20px 0}.omnie p{margin-top:10px;line-height:1.5}
   .kontakt{margin-top:48px;padding-top:16px}.dane h2{font-size:min(28px,6.9vw)}.tel{font-size:min(14.6vw,21svh,90px);margin:10px 0 0 -.03em}.prawa{padding-top:14px}.linki{gap:10px 24px}.linki a:first-child{margin-right:calc(100% - 270px)}.legal{margin-top:14px}
@@ -94,3 +95,4 @@ a.m{font-weight:500;font-size:clamp(15px,1.75cqw,34px);line-height:1.2;letter-sp
   .u{width:37%;height:16.8%;left:3.6%;border-radius:2vw}.u1,.u3{left:50.6%}.u0{top:36.6%}.u1{top:39%}.u2{top:68.2%}.u3{top:70.6%}
 }
 @media (max-width:375px){.haslo p{font-size:14px}.haslo>div{gap:14px}}
+@media (max-width:345px){h1{font-size:28px}}

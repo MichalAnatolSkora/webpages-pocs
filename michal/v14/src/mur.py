@@ -78,13 +78,7 @@ def przytnij(me):
     bm=bmesh.new(); bm.from_mesh(me)
     for co,no in(((BX,0,0),(1,0,0)),((-BX,0,0),(-1,0,0)),((0,BY,0),(0,1,0)),((0,-BY,0),(0,-1,0)),((0,0,1.2),(0,0,-1))): bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=co,plane_no=no,clear_outer=True)
     bm.to_mesh(me); bm.free(); me.update()
-te=teren_os('tekstura'); zm=mat('zdj',0xffffff,.92); zn=zm.node_tree.nodes; zt=zn.new('ShaderNodeTexImage'); zt.image=bpy.data.images.load(HERE+'/tex/zamek.png'); gm=zn.new('ShaderNodeGamma'); gm.inputs[1].default_value=1.12; zm.node_tree.links.new(zt.outputs[0],gm.inputs[0]); zm.node_tree.links.new(gm.outputs[0],zn['Principled BSDF'].inputs['Base Color'])
-for o in ms:
-    o.data.transform(Matrix.Translation((CX,CY,0))@TT@o.matrix_world); przytnij(o.data); o.parent=te; o.matrix_basis=Matrix(); o.matrix_parent_inverse=Matrix(); o.data.materials.clear(); o.data.materials.append(zm)
-Zmin=1.2; Zmax=max(v.co.z for o in ms for v in o.data.vertices); print('LOG teren z',round(Zmin,2),round(Zmax,2))
-for o in ms: o.location.z=-Zmin
-def cokol(e,m='shell2'): rbox(2*BX,2*BY,.12,m,e,(0,0,-.03),.02,.01)
-cokol(te)
+exec(open(HERE+'/zamek2.py').read())
 if TRYB=='teren' or os.environ.get('ALL'):
     bm=bmesh.new()
     for o in ms: bm.from_mesh(o.data)
@@ -119,7 +113,7 @@ smd(g,8.6,3.4,.08,110,31,[(-.6,.1,2.2,2.2),(1.4,.5,1.2,1.5),(2.8,-.4,1.3,1.3),(-
 # ------------------------------------------------ polozenia: zlozone, rozlozone, opoznienie
 ZZ={'kamera':{'pierscien':(.12,16.2,0),'czolo':(0,12.6,.03),'tubus':(-.75,8.9,.06),'s3':(-1.05,7.0,.08),'s2':(-1.35,5.9,.08),'s1':(-1.6,4.8,.08),'matryca':(-2.45,2.0,.08),'hat':(-3.1,-1.3,.07),'chlod':(-3.85,-4.1,.05),'rpi':(-4.2,-6.8,.03),'korpus':(0,-9.4,0)},
  'sklep':{'czolo':(0,13.4,0),'forma':(-.62,9.0,.05),'strona':(-.85,5.4,.07),'kod':(-1.4,.8,.08),'operator':(-2.2,-3.8,.06),'lista':(-2.9,-8.2,.03),'korpus':(0,-10.2,0)},
- 'teren':{'czolo':(0,13.6,0),'tekstura':(0,9.3,.05),'siatka':(0,2.6,.07),'punkty':(0,-4.1,.05),'korpus':(0,-10.0,0)},
+ 'teren':{'czolo':(0,13.6,0),'tekstura':(0,float(os.environ.get('TZ',9.3)),.05),'siatka':(0,2.6,.07),'punkty':(0,-4.1,.05),'korpus':(0,-10.0,0)},
  'glos':{'czolo':(0,13.4,0),'mikrofony':(-.75,8.6,.05),'membrana':(-1.0,4.9,.07),'kosz':(-1.1,1.3,.07),'plyta':(-3.4,-4.6,.04),'korpus':(0,-8.4,0)}}
 for kk,z in ZZ.items():
     for q,(a,b,d) in z.items(): L[kk][q].location.z=a

@@ -110,9 +110,6 @@ s=open('mur.py').read(); s=s[:s.index("if __name__=='__main__':")]
 if TR!='linie':
     a=s.index('LOGO=['); b=s.index('\n',a); s=s[:a]+'LOGO=U'+s[b:]; s=s.replace('(x+w0/2-14,0,','(x+w0/2-DX,0,')
 KZ_=float(os.environ.get('KZ',8)); zc=1.2*KZ_/8
-if TR!='linie':                   # caly zamek zamiast wycinka, obrocony przodem
-    os.environ.setdefault('KZ','7.0'); os.environ.setdefault('CX','0'); os.environ.setdefault('CY','0'); zc=1.2*float(os.environ['KZ'])/8; kr=float(os.environ.get('KR',0))
-    a="((0,0,1.2),(0,0,-1))"; assert a in s; s=s.replace(a,f"((0,0,{zc}),(0,0,-1))").replace("Zmin=1.2;",f"Zmin={zc};"); a="Matrix.Translation((CX,CY,0))@TT"; assert a in s; s=s.replace(a,f"Matrix.Translation((CX,CY,0))@Matrix.Rotation(math.radians({kr}),4,'Z')@TT")
 # rysunek techniczny: krawedzie z tylu jasniejsze niz z przodu
 a="    for z in(-.05,-T+.05): wire([(x,y,z) for x,y in p+p[:3]],r,m,g)"; assert a in s; s=s.replace(a,"    for z in(-.05,-T+.05): wire([(x,y,z) for x,y in p+p[:3]],r if z>-1 else r*.8,m if z>-1 else 'szkt',g)")
 a="(sx*(w/2-.17),sy*(d/2-.17),-T+.05)],r,m,g)"; assert a in s; s=s.replace(a,a.replace('r,m,g)',"r*.8,'szkt',g)")).replace("M['szk']=mat(","M['szkt']=mat('szkt',0xcf9a82,.6); M['szk']=mat(",1)
@@ -175,8 +172,11 @@ if TR=='linie':
         m=bpy.data.materials.new(typ); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; n.clear(); e=n.new('ShaderNodeEmission'); o=n.new('ShaderNodeOutputMaterial'); l.new(e.outputs[0],o.inputs[0])
         if typ=='N': g=n.new('ShaderNodeNewGeometry'); q=n.new('ShaderNodeVectorMath'); q.operation='MULTIPLY_ADD'; q.inputs[1].default_value=(.5,)*3; q.inputs[2].default_value=(.5,)*3; l.new(g.outputs['Normal'],q.inputs[0]); l.new(q.outputs[0],e.inputs[0])
         elif typ=='I': g=n.new('ShaderNodeObjectInfo'); q=n.new('ShaderNodeTexWhiteNoise'); q.noise_dimensions='1D'; l.new(g.outputs['Random'],q.inputs['W']); l.new(q.outputs['Color'],e.inputs[0])
+        elif typ=='Z': g=n.new('ShaderNodeCameraData'); q=n.new('ShaderNodeMapRange'); q.inputs[1].default_value=40; q.inputs[2].default_value=90; l.new(g.outputs['View Z Depth'],q.inputs[0]); l.new(q.outputs[0],e.inputs[0])
         return m
-    for t in 'NI': sc.view_layers[0].material_override=nad(t); r.filepath=f'{OUT}_{t}.png'; bpy.ops.render.render(write_still=True)
+    for t in ('NIZ' if MODUL=='teren' else 'NI'): r.image_settings.color_depth='16' if t=='Z' else '8'; sc.view_layers[0].material_override=nad(t); r.filepath=f'{OUT}_{t}.png'; bpy.ops.render.render(write_still=True)
+    r.image_settings.color_depth='8'
+    if MODUL=='teren': iz=bpy.data.images.load(os.path.abspath(f'{OUT}_Z.png')); iz.colorspace_settings.name='Non-Color'; q=np.empty(iz.size[0]*iz.size[1]*4,np.float32); iz.pixels.foreach_get(q); np.save(f'{OUT}_Z.npy',q.reshape(iz.size[1],iz.size[0],4)[::-1,:,0]); bpy.data.images.remove(iz)
     # A: czerwony = pismo (ekrany i napisy), zielony = drobnica rysowana samym obrysem
     sc.view_layers[0].material_override=None; pis=set()
     for o in sc.objects:
@@ -190,5 +190,13 @@ if TR=='linie':
         elif m.name.split('.')[0] in('flex','copper') or m in [M.get('flex'),M.get('copper')]: e.inputs[0].default_value=(0,0,1,1)
         elif tx: im=bpy.data.images.load(os.path.abspath(tx[0].image.filepath.replace('/m_','/p_'))); im.colorspace_settings.name='Non-Color'; q=n.new('ShaderNodeTexImage'); q.image=im; c_=n.new('ShaderNodeCombineColor'); l.new(q.outputs[0],c_.inputs[0]); l.new(c_.outputs[0],e.inputs[0])
     r.filepath=f'{OUT}_A.png'; bpy.ops.render.render(write_still=True)
+    if MODUL=='teren':            # T: sam zamek ze zdjec, z niego okna i mury na rysunku
+        for m in list(bpy.data.materials):
+            if not m.use_nodes: continue
+            n=m.node_tree.nodes; l=m.node_tree.links; e=[q for q in n if q.type=='EMISSION']; z=[q for q in n if q.type=='TEX_IMAGE' and q.image and 'zamek2' in q.image.filepath]
+            if not e: continue
+            [l.remove(q) for i in e[-1].inputs for q in list(i.links)]; e[-1].inputs[0].default_value=(0,0,0,1)
+            if m.name.startswith('zdj') and z: mx=n.new('ShaderNodeVectorMath'); mx.operation='MULTIPLY_ADD'; mx.inputs[1].default_value=(.8,)*3; mx.inputs[2].default_value=(.2,)*3; z[0].image.colorspace_settings.name='Non-Color'; l.new(z[0].outputs[0],mx.inputs[0]); l.new(mx.outputs[0],e[-1].inputs[0])
+        r.filepath=f'{OUT}_T.png'; bpy.ops.render.render(write_still=True)
 else: render(lambda f:None,OUT,0,0,size,SPP,1,J,cam)
 sys.stdout.flush(); os._exit(0)
