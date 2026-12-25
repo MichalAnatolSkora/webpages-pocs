@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zrób Miejsce · Agnieszka Stojanowska, organizatorka przestrzeni, Wrocław</title>
+<meta name="description" content="Odgracam, układam i zostawiam system, który trzyma się na co dzień. W domach i firmach, we Wrocławiu i online.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Zrób Miejsce · Agnieszka Stojanowska">
+<meta property="og:description" content="Odgracam, układam i zostawiam system, który trzyma się na co dzień. W domach i firmach, we Wrocławiu i online.">
+<meta property="og:image" content="https://michalanatolskora.github.io/webpages-pocs/zrob-miejsce/v17/media/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preload" href="fonts/fs.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%232036D6' stroke-width='7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- v17: najprościej, jak się da. Biel, kobaltowe tytuły i jedna rzecz na ekranie. Nic się nie przewija. -->
+<a class="skip" href="#kontakt">Przejdź do kontaktu</a>
+<header class="top">
+  <a class="logo" href="#start">Zrób Miejsce</a>
+  <nav class="nav" aria-label="Główne menu">
+    <a href="#o-mnie">O mnie</a><a href="#oferta">Oferta</a><a href="#realizacje">Realizacje</a><a href="#sklep">Sklep</a><a href="#kontakt">Kontakt</a>
+  </nav>
+  <div class="tools">
+    <a href="#konto">Konto</a>
+    <a href="#koszyk">Koszyk<b id="count" hidden></b></a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="view v-start" data-view="start">
+    <h1 class="sr">Zrób Miejsce. Agnieszka Stojanowska, organizatorka przestrzeni z Wrocławia</h1>
+    <p class="big" aria-hidden="true">Zrób <span>miejsce<i data-pic="mis"></i></span></p>
+    <div class="hello"><p>Odgracam, układam i zostawiam system, który trzyma się na co dzień. W domach i firmach, we Wrocławiu i online.</p><a class="pill" href="#kontakt">Umów bezpłatną rozmowę</a></div>
+  </section>
+
+  <section class="view v-me" data-view="o-mnie">
+    <div class="face"><img id="face" data-src="media/portret.webp" width="702" height="1528" alt="Agnieszka Stojanowska siedzi uśmiechnięta, w okularach z żółtymi oprawkami i żółtych ogrodniczkach we wzory"></div>
+    <div class="me"><h2 class="h">Cześć, jestem Agnieszka</h2><p class="lead">Nie oceniam, nie narzucam gotowych rozwiązań i nie oczekuję, że Twój dom będzie wyglądał jak z katalogu. Ma działać dla Ciebie.</p>
+      <ul class="story"><li>8 lat w korporacji</li><li>agroturystyka w Beskidzie Niskim</li><li>ponad 90 metamorfoz i 673 godziny pracy</li><li>po godzinach góry, szycie i robienie zdjęć</li></ul>
+      <div class="acts"><a class="pill" href="#kontakt">Umów rozmowę ze mną</a><a class="lnk" href="#test">Jaki masz bałagan?</a></div></div>
+  </section>
+
+  <section class="view v-offer" data-view="oferta">
+    <h2 class="h">Oferta</h2>
+    <div class="ways tabs" id="ways" role="group" aria-label="Rodzaj pracy"></div>
+    <ul class="cols" id="cols"></ul>
+  </section>
+
+  <section class="view v-work" data-view="realizacje">
+    <div class="row"><h2 class="h">Realizacje</h2><a class="lnk" href="https://www.instagram.com/zrob_miejsce/" target="_blank" rel="noopener">Instagram</a></div>
+    <ul class="reels" id="reels"></ul>
+    <figure class="quote"><blockquote id="quote"></blockquote></figure>
+  </section>
+
+  <section class="view v-shop" data-view="sklep">
+    <div class="row"><h2 class="h">Sklep</h2><div class="tabs" id="seg" role="group" aria-label="Rodzaj produktu"></div></div>
+    <ul class="shelf" id="shelf"></ul>
+  </section>
+
+  <section class="view v-prod" data-view="produkt"><div class="k"></div><div class="b"></div></section>
+  <section class="view v-form" data-view="kontakt"><div class="k"></div><div class="b"></div></section>
+  <section class="view v-quiz" data-view="test"><div class="k"></div><div class="b" aria-live="polite"></div></section>
+  <section class="view v-cart" data-view="koszyk"><div class="k"></div><div class="b"></div></section>
+  <section class="view v-cart" data-view="kasa"><div class="k"></div><div class="b"></div></section>
+  <section class="view v-cart" data-view="zamowienie"><div class="k"></div><div class="b"></div></section>
+  <section class="view v-cart" data-view="konto"><div class="k"></div><div class="b"></div></section>
+</main>
+
+<nav class="dock" aria-label="Menu na telefonie">
+  <a href="#o-mnie">O mnie</a><a href="#oferta">Oferta</a><a href="#realizacje">Realizacje</a><a href="#sklep">Sklep</a><a href="#kontakt">Kontakt</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="nojs">Zrób Miejsce, Agnieszka Stojanowska. Telefon: 600 000 000, e-mail: hej@przyklad.pl</p></noscript>
+<script src="data.js"></script><script src="sizes.js"></script><script src="app.js"></script>
+</body>
+</html>

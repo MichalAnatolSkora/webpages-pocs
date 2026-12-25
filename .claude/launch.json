@@ -536,6 +536,12 @@
       "port": 8205
     },
     {
+      "name": "zrob-miejsce-v17",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8206", "--directory", "zrob-miejsce/v17"],
+      "port": 8206
+    },
+    {
       "name": "dustline-klany-v1",
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8185", "--directory", "dustline-klany/v1"],
