@@ -24,15 +24,9 @@
   new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); views.forEach(i => { i.loading = 'eager'; }); } }, { rootMargin: '600px' }).observe(document.getElementById('proces'));
   document.querySelectorAll('.wybor button, .u').forEach(b => b.addEventListener('click', () => pick(b.dataset.modul)));
 
-  /* fragmenty kodu */
-  const tabs = [...document.querySelectorAll('.pliki button')], files = [...document.querySelectorAll('.edytor figure')];
-  tabs.forEach(b => b.addEventListener('click', () => {
-    tabs.forEach(t => t.setAttribute('aria-pressed', t === b)); files.forEach(f => { f.hidden = f.dataset.kod !== b.dataset.kod; });
-  }));
-
   /* aktywna jest sekcja, ktora przecina linie 40% wysokosci okna (najwyzej 330 px); na samym dole zawsze Kontakt */
   const nav = document.querySelector('.nav'), links = [...nav.querySelectorAll('a[href^="#"]:not(.logo)')];
-  const spots = ['start', 'technologie', 'proces', 'o-mnie', 'kontakt'].map(id => document.getElementById(id));
+  const spots = ['start', 'proces', 'o-mnie', 'kontakt'].map(id => document.getElementById(id));
   let wait = false;
   function mark() {
     wait = false;

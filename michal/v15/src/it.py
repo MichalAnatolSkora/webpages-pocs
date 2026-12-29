@@ -1,11 +1,9 @@
 # uklad: kazdy blok = (x, szerokosc, rzad, rodzaj)
-if TR=='rzad':
-    U=[u for u in U if u[3] in('kamera','sklep','teren','glos')]+[(0,5.5,0,'srv'),(16.5,2.25,0,'port'),(29.75,2.25,0,'went'),(43,2.25,0,'port'),(56.25,9.5,0,'srv'),
-     (0,2.25,1,'szkic'),(3.25,5.5,1,'szkic'),(9.75,5.5,1,'szkic'),(16.25,12,1,'srv'),(29.25,12,1,'cs'),(42.25,5.5,1,'sw'),(48.75,12,1,'srv'),(61.75,4.25,1,'srv'),
-     (32.5,5.5,2,'szkic'),(39,12,2,'py'),(52,5.5,2,'sw'),(58.5,7.5,2,'srv'),(42.25,5.5,3,'szkic'),(48.75,12,3,'ci'),(61.75,4.25,3,'srv')]
-elif TR=='rzadm':
-    U=[u for u in U if u[3] in('kamera','sklep','teren','glos')]+[(0,5.5,0,'srv'),(16.5,2.25,0,'went'),(29.75,9,0,'srv'),(0,5.5,2,'srv'),(16.5,2.25,2,'port'),(29.75,9,2,'srv'),
-     (0,8,1,'srv'),(9,12,1,'cs'),(22,5.5,1,'sw'),(28.5,10,1,'srv'),(3.25,5.5,3,'szkic'),(9.75,5.5,3,'szkic'),(16.25,12,3,'ci'),(29.25,9,3,'srv'),(13,5.5,4,'szkic'),(19.5,5.5,4,'szkic'),(26,12,4,'srv')]
+DV=('kamera','sklep','teren','glos')
+if TR=='rzad':            # tylko cztery urzadzenia, na nich jeden serwer i jeden ekran
+    U=[u for u in U if u[3] in DV]+[(25,12,1,'srv'),(38,12,1,'py')]
+elif TR=='rzadm':         # telefon: dwa na dwa i ekran na gorze
+    U=[(x,w,{2:1}.get(r,r),m) for x,w,r,m in U if m in DV]+[(11.6,12,2,'py')]; H=3*RZ
 elif TR in('kon3','kon3m'):
     U=[(x,w,r,m or ('port' if w<2.5 else 'sw' if (r,round(x)) in((1,53),(3,22)) else 'srv')) for x,w,r,m in U if r in sl]
     U+=[(0,12,2,'srv'),(13,12,2,'py'),(26,5.5,2,'sw'),(32.5,12,2,'srv'),(45.5,5.5,2,'sw'),(52,12,2,'ci'),(65,6.5,2,'srv'),
@@ -23,12 +21,11 @@ def dioda(g,x,y,m='zie',s=.085): return rbox(s,s,.03,m,g,(x,y,.045),.02,.006)
 def dysk(w,h,g,x,y):          # kieszen dysku: perforacja, uchwyt, dwie diody
     rbox(w,h,.12,'kiesz',g,(x,y,.05),.05,.02); rbox(w-.74,h-.12,.02,m5,g,(x-.24,y,.115),.03,.004,uv=True)
     rbox(.2,h-.14,.1,'zatrz',g,(x+w/2-.18,y,.13),.04,.02); [rbox(.075,.075,.02,'zie' if j or _los.random()<.7 else 'bur',g,(x+w/2-.42,y-.09+j*.18,.115),.015,.004) for j in(0,1)]
-def srv(w,g):                 # dwa serwery 2U jeden na drugim
+def srv(w,g):                 # spokojny serwer: dwie polki, po cztery gladkie kieszenie
     for y in(-1.045,1.045):
-        pudlo(w,2.02,g,y); panel(w-.26,1.76,g,y); bok=.62; x0=-w/2+.13+bok; sz=w-.26-bok-.12; n=max(1,round(sz/2.35)); dw=sz/n; dh=1.76/3
-        cyl(.13,.05,'alu',g,(-w/2+.42,y+.5,.05),b=.015,n=28); dioda(g,-w/2+.42,y+.12); dioda(g,-w/2+.42,y-.08,'bur'); rbox(.3,.13,.03,'gniazdo',g,(-w/2+.42,y-.5,.035),.02,.004)
-        for i in range(n):
-            for j in range(3): dysk(dw-.07,dh-.07,g,x0+dw*(i+.5),y+(j-1)*dh)
+        pudlo(w,2.02,g,y); panel(w-.26,1.76,g,y); bok=.75; x0=-w/2+.13+bok; sz=w-.26-bok-.14; n=max(1,round(sz/2.9)); dw=sz/n
+        cyl(.15,.05,'alu',g,(-w/2+.5,y+.2,.05),b=.015,n=28); dioda(g,-w/2+.5,y-.3,s=.11)
+        for i in range(n): x=x0+dw*(i+.5); rbox(dw-.12,1.5,.12,'kiesz',g,(x,y,.05),.07,.025); rbox(.16,1.1,.08,'zatrz',g,(x+dw/2-.27,y,.12),.05,.02)
 def gniazda(w,g,y,rz=2,dol=False):    # rzedy gniazd RJ45; zwraca srodki
     n=int((w-.6)/.56); o=[]
     for j in range(rz):
@@ -51,9 +48,9 @@ def sw(w,g):                  # switch na gorze, panel krosowy na dole, miedzy n
 def port(w,g): pudlo(w,4.11,g); panel(w-.26,3.85,g); gniazda(w-.3,g,0,6)
 def went(w,g): pudlo(w,4.11,g); panel(w-.26,3.85,g); rbox(w-.62,3.0,.03,m5w,g,(0,.28,.04),.08,.005,uv=True); cyl(.14,.05,'alu',g,(-w/2+.5,-1.58,.05),b=.015,n=28); dioda(g,-w/2+.9,-1.58); dioda(g,-w/2+1.12,-1.58,'bur'); rbox(.5,.2,.03,'gniazdo',g,(w/2-.62,-1.58,.04),.03,0)
 def ekr(tex):
-    def f(w,g): o=pudlo(w,4.11,g); cut(o,[rbox(w-.4,3.72,.5,None,g,(0,0,0),.12,0)]); rbox(w-.42,3.70,.05,'dark',g,(0,0,-.2),.1,0); rbox(w-.52,3.6,.04,TX(tex,1.55),g,(0,0,-.17),.08,0,uv=True)
+    def f(w,g): o=pudlo(w,4.11,g); cut(o,[rbox(w-.4,3.72,.5,None,g,(0,0,0),.12,0)]); rbox(w-.42,3.70,.05,'dark',g,(0,0,-.2),.1,0); rbox(w-.52,3.6,.04,TX(tex,2.0),g,(0,0,-.17),.08,0,uv=True)
     return f
-BLOK=dict(srv=srv,sw=sw,port=port,went=went,cs=ekr('m5_cs'),py=ekr('m5_py'),ci=ekr('m5_ci'))
+BLOK=dict(srv=srv,sw=sw,port=port,went=went,cs=ekr('m6_zam'),py=ekr('m6_roz'),ci=ekr('m6_wdr'))
 def szkic_wn(w,g):            # w szkicu widac, co tu stanie: dwa serwery z kieszeniami
     if TR[:3]=='kon' or w<4: return
     r=.026; k=lambda x0,y0,x1,y1:[wire([a,a,b,b],r,'szk',g) for a,b in(((x0,y0,-.05),(x1,y0,-.05)),((x1,y0,-.05),(x1,y1,-.05)),((x1,y1,-.05),(x0,y1,-.05)),((x0,y1,-.05),(x0,y0,-.05)))]

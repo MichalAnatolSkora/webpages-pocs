@@ -146,7 +146,7 @@ elif TR in('kon','konm'):
     AZ=math.radians(16 if TR=='kon' else 18); EL=math.radians(9); sz,hh=(44,19.4) if TR=='kon' else (20,24)
     orto(AZ,EL,(1.0,-2.5,H/2-.4),sz,hh); size=(PX,round(PX*hh/sz)); slonce(1.6); pod.scale=(8,8,1)
 elif TR in('rzad','rzadm'):
-    AZ=math.radians(16 if TR=='rzad' else 18); EL=math.radians(9); sz,hh=(float(os.environ.get('SZ',53.5)),23.5) if TR=='rzad' else (float(os.environ.get('SZ',26.8)),27.5)
+    AZ=math.radians(16 if TR=='rzad' else 18); EL=math.radians(9); sz,hh=(float(os.environ.get('SZ',53.5)),23.5) if TR=='rzad' else (float(os.environ.get('SZ',26.8)),18.5)
     orto(AZ,EL,(float(os.environ.get('CX0',0)),-2.5,H/2-.6),sz,hh); swiatla(H*1.1); size=(PX,round(PX*hh/sz)); [setattr(e.location,'y',-1.5) for e,g in MOD.values()]
     slonce(1.55); pod.scale=(8,8,1)
 elif TR in('kon3','kon3m'):
