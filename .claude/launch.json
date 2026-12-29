@@ -530,6 +530,12 @@
       "port": 8203
     },
     {
+      "name": "zrob-miejsce-v15",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8204", "--directory", "zrob-miejsce/v15"],
+      "port": 8204
+    },
+    {
       "name": "zrob-miejsce-v16",
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8205", "--directory", "zrob-miejsce/v16"],
