@@ -11,18 +11,24 @@ def box(d, x, y, w, h, r=.08, **k): d.rounded_rectangle([x * P, y * P, (x + w) *
 def lin(d, x, y, w, c=HAIR): d.line([x * P, y * P, (x + w) * P, y * P], fill=c, width=4)
 
 im, d = karta(9.4, 3.3, BG); t(d, .42, .44, 'Order', S(.4))
-for i, (n, c) in enumerate((('Coffee beans, 1 kg', '89.00 PLN'), ('Mug, 2 pcs', '98.00 PLN'))):
-    y = .78 + i * .73; box(d, .42, y, .64, .64, .07, fill=(232, 228, 215))
-    if i == 0: d.polygon([(x * P, z * P) for x, z in ((.58, y + .11), (.90, y + .11), (.94, y + .55), (.54, y + .55))], fill=(74, 52, 40)); box(d, .63, y + .24, .22, .17, .02, fill=(240, 232, 214))
-    else: d.arc([.78 * P, (y + .2) * P, .99 * P, (y + .44) * P], -90, 90, fill=ACC, width=int(.05 * P)); box(d, .54, y + .14, .34, .38, .05, fill=ACC)
+def kanapka(im, y, mieso):      # podluzna bagietka po skosie: dol, mieso, zielenina, gora z nacieciami
+    B = (196, 134, 70); Q = 4; w, h = int(.70 * P * Q), int(.30 * P * Q); k = Image.new('RGBA', (w, w), (0, 0, 0, 0)); e = ImageDraw.Draw(k); o = (w - h) / 2
+    def r(x0, y0, x1, y1, q, c): e.rounded_rectangle([x0 * w, o + y0 * h, x1 * w, o + y1 * h], q * h, fill=c)
+    r(.04, .66, .96, 1, .17, B); r(.07, .50, .93, .60, .05, mieso)
+    for j in range(9): e.ellipse([(.03 + j * .104) * w, o + .32 * h, (.14 + j * .104) * w, o + .50 * h], fill=(92, 128, 62))
+    r(0, -.12, 1, .32, .22, B)
+    for j in range(4): e.line([(.20 + j * .17) * w, o + .16 * h, (.27 + j * .17) * w, o - .02 * h], fill=(240, 214, 170), width=int(.07 * h))
+    k = k.rotate(32, Image.BICUBIC, expand=True); k = k.crop(k.getbbox()); k.thumbnail((int(.56 * P),) * 2, Image.LANCZOS); im.paste(k, (int(.74 * P - k.width / 2), int((y + .32) * P - k.height / 2)), k)
+for i, (n, c) in enumerate((('Chicken bánh mì', '25.00 PLN'), ('Char siu bánh mì', '30.00 PLN'))):
+    y = .78 + i * .73; box(d, .42, y, .64, .64, .07, fill=(232, 228, 215)); kanapka(im, y, (150, 84, 36) if i == 0 else ACC)
     t(d, 1.24, y + .32, n, F(.25, 10)); t(d, 5.0, y + .32, c, F(.25), INK, 'rm')
-lin(d, .42, 2.26, 4.58); t(d, .42, 2.53, 'Total', F(.3, 1)); t(d, 5.0, 2.53, '187.00 PLN', F(.34, 1), INK, 'rm'); box(d, 5.5, .22, 3.6, 2.86, .16, outline=HAIR, width=5); im.save('tex/m_strona.png')
+lin(d, .42, 2.26, 4.58); t(d, .42, 2.53, 'Total', F(.3, 1)); t(d, 5.0, 2.53, '55.00 PLN', F(.34, 1), INK, 'rm'); box(d, 5.5, .22, 3.6, 2.86, .16, outline=HAIR, width=5); im.save('tex/m_strona.png')
 
 im, d = karta(3.5, 2.8, PAP); t(d, .26, .4, 'Payment', S(.31))
 for i, n in enumerate(('Card', 'BLIK', 'Transfer')):
     on = i == 0; box(d, .26 + i * 1.01, .74, .94, .46, .07, outline=ACC if on else HAIR, width=8 if on else 5); t(d, .73 + i * 1.01, .98, n, F(.2, 10), ACC if on else INK, 'mm')
 box(d, .26, 1.34, 2.96, .44, .07, outline=HAIR, width=5); t(d, .4, 1.57, 'Card number', F(.19), DIM); im.save('tex/m_forma.png')
-im, d = karta(2.96, .56, ACC); t(d, 1.48, .28, 'Pay 187.00 PLN', F(.235, 10), (255, 252, 246), 'mm'); im.save('tex/m_przycisk.png')
+im, d = karta(2.96, .56, ACC); t(d, 1.48, .28, 'Pay 55.00 PLN', F(.235, 10), (255, 252, 246), 'mm'); im.save('tex/m_przycisk.png')
 im, d = karta(5.0, .5, (62, 64, 68)); box(d, .24, .23, .16, .13, .02, fill=(225, 224, 218)); d.arc([.265 * P, .12 * P, .375 * P, .34 * P], 180, 360, fill=(225, 224, 218), width=6); t(d, .55, .26, 'Your shop / checkout', F(.24), (228, 227, 221)); im.save('tex/m_adres.png')
 
 K, W, O, G, C = (214, 122, 86), (226, 223, 212), (222, 184, 120), (125, 122, 114), (158, 186, 160)
@@ -34,7 +40,7 @@ for i, l in enumerate(kod):
 im.save('tex/m_kod.png')
 
 im, d = karta(8.9, 3.45, BG); X = (.4, 2.4, 4.6, 6.6)
-for i, r in enumerate((('1046', 'card', '187.00 PLN', 1), ('1045', 'BLIK', '54.00 PLN', 1), ('1044', 'transfer', '320.00 PLN', 0), ('1043', 'card', '89.00 PLN', 1))):
+for i, r in enumerate((('1046', 'card', '55.00 PLN', 1), ('1045', 'BLIK', '25.00 PLN', 1), ('1044', 'transfer', '85.00 PLN', 0), ('1043', 'card', '30.00 PLN', 1))):
     y = .1 + i * .82
     if i: lin(d, .4, y, 8.1)
     [t(d, a, y + .42, s, F(.27, 10 if a == .4 else 0)) for a, s in zip(X, r[:3])]
