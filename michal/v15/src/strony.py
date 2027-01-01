@@ -12,8 +12,10 @@ def strona(l):
         t = t.replace('<html lang="pl">', '<html lang="en">').replace('Wrocław. NIP', 'Wrocław, Poland. NIP'); t = re.sub(r'(?<=[" ])(img/|styles\.css|app\.js)', r'../\1', t)
     t = re.sub(r' data-en(-alt|-content)?="[^"]*"', '', t)
     opis = re.search(r'name="description" content="([^"]*)"', t)[1]
+    uslugi = [(html.unescape(n), html.unescape(d).replace('\u00a0', ' ')) for n, d in re.findall(r'<article id="\w+">\s*<h[23]>(.*?)</h[23]>\s*<p>(.*?)</p>', t, re.S)]
     dane = {'@context': 'https://schema.org', '@type': 'ProfessionalService', 'name': 'StableTech Michał Skóra', 'url': A[l], 'description': opis, 'telephone': '+48505533851',
             'address': {'@type': 'PostalAddress', 'addressLocality': 'Wrocław', 'addressCountry': 'PL'}, 'founder': {'@type': 'Person', 'name': 'Michał Skóra'},
+            'areaServed': 'PL', 'makesOffer': [{'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': n, 'description': d}} for n, d in uslugi],
             'sameAs': ['https://github.com/MichalAnatolSkora', 'https://www.instagram.com/stabletech4b/']}
     g = [f'<link rel="canonical" href="{A[l]}">'] + [f'<link rel="alternate" hreflang="{k}" href="{v}">' for k, v in (*A.items(), ('x-default', A['en']))] + ['<script type="application/ld+json">' + json.dumps(dane, ensure_ascii=False) + '</script>']
     t = t.replace('<!-- ADRESY -->', '\n'.join(g))

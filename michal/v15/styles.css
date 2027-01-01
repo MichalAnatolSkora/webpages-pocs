@@ -40,6 +40,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .oferta h2{font-weight:600;font-size:clamp(19px,1.6vw,27px);letter-spacing:-.018em;line-height:1.3}
 .oferta p{margin-top:5px;color:var(--mid);font-size:clamp(15px,1.04vw,19px);line-height:1.47}.oferta .line{margin-top:11px;font-size:clamp(15px,1.04vw,19px)}
 
+/* reszta uslug: te same cztery kolumny, bez grafiki */
+.wiecej{display:grid;grid-template-columns:repeat(3,20.46vw) 21.8vw;column-gap:3.35vw;margin:clamp(40px,3.6vw,76px) var(--pad) 0;padding-top:clamp(20px,1.8vw,36px);border-top:1px solid rgba(20,20,19,.25)}
+.wiecej h2,.wiecej h3{font-weight:600;font-size:clamp(19px,1.6vw,27px);letter-spacing:-.018em;line-height:1.3}.wiecej h2{color:var(--acc)}.wiecej p{margin-top:5px;color:var(--mid);font-size:clamp(15px,1.04vw,19px);line-height:1.47}
+
 /* jak pracuje: jedno urzadzenie, z lewej szkic, z prawej gotowe; pod spodem piec krokow */
 .proces{--x:57vw;--h:min(36vw,57svh);--u:calc(var(--h)/.3516);margin-top:clamp(64px,6vw,120px)}
 .scena{position:relative;background:linear-gradient(90deg,transparent var(--x),var(--alt) var(--x));padding-bottom:1vw}
@@ -69,7 +73,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .prawa{padding-bottom:1.1vw}.linki{display:flex;flex-wrap:wrap;gap:14px 38px}.legal{font-size:15px;color:var(--dim);margin-top:16px}
 
 /* bardzo szerokie okna: haslo rosnie razem z murem, zeby gorny szkic nie wchodzil pod menu */
-@media (min-width:1921px){h1{font-size:min(5vw,170px)}.haslo{padding-top:min(1.7vw,44px);min-height:15.2vw}.haslo p{font-size:min(1vw,28px)}.oferta h2{font-size:min(1.4vw,38px)}.oferta p,.oferta .line{font-size:min(1vw,26px)}}
+@media (min-width:1921px){h1{font-size:min(5vw,170px)}.haslo{padding-top:min(1.7vw,44px);min-height:15.2vw}.haslo p{font-size:min(1vw,28px)}.oferta h2{font-size:min(1.4vw,38px)}.oferta p,.oferta .line{font-size:min(1vw,26px)}.wiecej h2,.wiecej h3{font-size:min(1.4vw,38px)}.wiecej p{font-size:min(1vw,26px)}}
 @media (min-width:1241px) and (max-width:1420px){.dane{column-gap:24px}.tel{font-size:min(8.7vw,21svh)}.linki{gap:14px 26px}.legal{font-size:14px}}
 @media (max-width:1240px){.dane{grid-template-columns:1fr}.prawa{padding:18px 0 0}.haslo p{max-width:19ch;font-size:15px}}
 @media (max-width:860px){
@@ -79,6 +83,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .haslo{padding-top:30px;width:auto}.haslo>div{gap:18px;margin-top:20px}.haslo p{font-size:15px;line-height:1.35;max-width:none}.pill{padding:12px clamp(14px,5.6vw,22px) 13px}
   .mur{margin-top:14px}
   .oferta{display:block;padding:0 var(--pad);margin-top:14px;scroll-margin-top:0}.oferta article,.oferta article:nth-child(n){padding:18px 0 20px;border-top:1px solid rgba(20,20,19,.2)}.oferta h2{font-size:22px}.oferta p,.oferta .line{font-size:16px}
+  .wiecej{display:block;margin-top:22px;padding-top:0;border-top:0}.wiecej h2{font-size:29px;font-weight:500;color:inherit;letter-spacing:-.03em;margin-bottom:14px}.wiecej article{padding:16px 0 20px;border-top:1px solid rgba(20,20,19,.2)}.wiecej h3{font-size:22px}.wiecej p{font-size:16px}
   .proces{--x:50vw;--h:62vw;--u:calc(var(--h)/.39);margin-top:44px;scroll-margin-top:16px}.scena{background:none}.wybor{position:static;width:auto;padding:0 var(--pad)}.wybor{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.wybor h2{grid-column:1/-1;margin:0}.wybor button{margin:0;min-height:56px;padding:8px 12px;font-size:17px}
   .scena{display:flex;flex-direction:column}.wybor{order:-1}.granica,.modul{background:linear-gradient(90deg,transparent 50%,var(--alt) 50%)}.granica{margin-top:16px;padding-top:14px;font-size:15px}
   .modul img[data-modul=teren]{--s:.64!important}
