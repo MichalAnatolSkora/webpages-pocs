@@ -1,16 +1,6 @@
 (() => {
-  /* strona jest statyczna: skrypt przelacza jezyk, wybiera urzadzenie w "Jak pracuje" i zaznacza w menu, gdzie jestes */
-  const root = document.documentElement, btn = document.querySelector('.lang'), els = [...document.querySelectorAll('[data-en]')];
-  const imgs = [...document.querySelectorAll('[data-en-alt]')], title = { pl: document.title, en: 'StableTech — IT company from Wrocław | Michał Skóra' };
-  els.forEach(el => { el.dataset.pl = el.textContent; }); imgs.forEach(el => { el.dataset.plAlt = el.alt; });
-  function setLang(l) {
-    root.lang = l; els.forEach(el => { el.textContent = el.dataset[l]; }); imgs.forEach(el => { el.alt = el.dataset[l + 'Alt']; });
-    document.title = title[l];
-    btn.textContent = l === 'pl' ? 'EN' : 'PL'; btn.setAttribute('aria-label', l === 'pl' ? 'Switch to English' : 'Przełącz na polski');
-    try { localStorage.setItem('st-lang', l); } catch {}
-  }
-  btn.addEventListener('click', () => setLang(root.lang === 'pl' ? 'en' : 'pl'));
-  let saved; try { saved = localStorage.getItem('st-lang'); } catch {} if (saved === 'en') setLang('en');
+  /* strona jest statyczna: skrypt wybiera urzadzenie w "Jak pracuje" i zaznacza w menu, gdzie jestes */
+  const root = document.documentElement, lang = document.querySelector('.lang');
 
   /* ktore urzadzenie widac od srodka: przyciski obok rysunku i urzadzenia w murze */
   const views = [...document.querySelectorAll('.modul img')], bricks = [...document.querySelectorAll('.wybor button')];
@@ -34,6 +24,7 @@
     const now = end ? 'kontakt' : spots.filter(s => s.getBoundingClientRect().top <= line).pop()?.id;
     links.forEach(a => a.hash === '#' + now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
     nav.classList.toggle('jedzie', scrollY > 8);
+    lang.hash = now && now !== 'start' ? now : '';   /* druga wersja jezykowa otwiera sie w tym samym miejscu */
   }
   const ask = () => { if (!wait) { wait = true; requestAnimationFrame(mark); } };
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); mark();
